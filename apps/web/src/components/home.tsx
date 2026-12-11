@@ -1,0 +1,21 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type CSSProperties, type FormEvent } from "react";
+import { CATEGORIES, buildCatalogueUrl } from "@/lib/catalogue";
+import { useApi } from "@/lib/use-api";
+import type { Stats, WorkPage } from "@/lib/types";
+import { AtlasArt, WorldMark } from "./art";
+import { Icon } from "./icon";
+import { WorkCard } from "./work-card";
+import { ErrorState, LoadingCards, SectionTitle, EmptyState } from "./common";
+export function Home() {
+  const stats = useApi<Stats>("/api/v1/catalog/stats"); const works = useApi<WorkPage>("/api/v1/works?limit=6");
+  const [query, setQuery] = useState(""); const router = useRouter();
+  const search = (e: FormEvent) => { e.preventDefault(); router.push(buildCatalogueUrl({ q: query })); };
+  return <><section className="hero container"><div className="hero-copy"><div className="eyebrow hero-eyebrow"><span className="eyebrow-line" />THE WARHAMMER READING ARCHIVE</div><h1>从一个名字，<br />走进一整个<span>世界。</span></h1><p className="hero-description">循着人物与派系的线索，找到值得读的故事。<br className="desktop-break" />从中古到遥远未来，为你的下一本小说找到起点。</p><form className="hero-search" onSubmit={search}><Icon name="search" size={20} /><label htmlFor="home-search" className="sr-only">搜索书名、人物或派系</label><input id="home-search" value={query} onChange={e => setQuery(e.target.value)} maxLength={200} placeholder="搜索书名、人物或派系…" /><button type="submit" aria-label="搜索书库"><Icon name="arrow" size={21} /></button></form><div className="hero-hints"><span>或者，从这里开始</span><Link href="/catalog?category=30k">荷鲁斯之乱</Link><Link href="/catalog?category=fantasy">中古战锤</Link><Link href="/recommend">帮我选一本<Icon name="arrow" size={13} /></Link></div><div className="hero-stats"><div><strong>{stats.data?.totalWorks ?? "—"}</strong><span>已收录作品</span></div><div><strong>{stats.data ? Object.keys(stats.data.categoryCounts).filter(k => stats.data!.categoryCounts[k] > 0).length : "—"}</strong><span>阅读分类</span></div><div><strong>{stats.data?.verifiedChineseEditions ?? "—"}</strong><span>已核实中文译本</span></div><span className="stats-note">每条档案<br />都保留来源</span></div>{stats.error && <p className="inline-error" role="status">书库统计暂不可用。<button className="inline-button" onClick={stats.retry}>重新读取</button></p>}</div><AtlasArt /><div className="hero-vertical">A GUIDE THROUGH WORLDS & STORIES</div></section>
+  <section className="world-section container"><SectionTitle eyebrow="CHOOSE YOUR WORLD" title="选择你的世界" description="四个入口，一份持续扩展的阅读档案。" /><div className="world-grid">{CATEGORIES.map(c => <Link href={buildCatalogueUrl({ category: c.id })} key={c.id} className={`world-card world-${c.id}`} style={{ "--world-color": c.color } as CSSProperties}><span className="world-roman">{c.roman}</span><WorldMark category={c.id} className="world-symbol" /><span className="world-english">{c.english}</span><h3>{c.name}</h3><p>{c.subtitle}</p><div className="world-card-bottom"><span>{stats.data ? `${stats.data.categoryCounts[c.id] ?? 0} 部作品` : "探索档案"}</span><Icon name="arrow" size={18} /></div></Link>)}</div></section>
+  <section className="catalogue-section container"><SectionTitle eyebrow="FROM THE ARCHIVE" title="翻开故事的第一页" description="从已整理的作品出发，查阅人物线索与中文版本。" link={{ href: "/catalog", label: "查看完整书库" }} />{works.loading ? <LoadingCards /> : works.error ? <ErrorState message={works.error} retry={works.retry} /> : works.data?.items.length ? <div className="book-grid">{works.data.items.map(work => <WorkCard work={work} key={work.id} />)}</div> : <EmptyState title="档案正在建立" message="当前书库尚无已发布作品，完成书目导入后会显示在这里。" action={false} />}</section>
+  <section className="journey-banner container"><div className="journey-emblem"><Icon name="compass" size={54} /></div><div><span className="eyebrow">YOUR NEXT CHAPTER</span><h2>告诉我们，你想从哪里开始。</h2><p>一个人物，一支派系，或一个感兴趣的时代。<br />结合中文版本与已读作品，整理适合你的候选书单。</p></div><Link href="/recommend" className="button button-primary">寻找我的下一本<Icon name="arrow" size={18} /></Link></section>
+  <section className="principles container"><div><Icon name="book" /><h3>作品与译本，分别整理</h3><p>辨明原作、中文版本与阅读渠道。</p></div><div><Icon name="shield" /><h3>每条信息，有源可循</h3><p>查看依据与核实时间，保留未知。</p></div><div><Icon name="bookmark" /><h3>让阅读，沿着兴趣继续</h3><p>保存书目，记录进度，逐步探索。</p></div></section></>;
+}

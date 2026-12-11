@@ -1,0 +1,234 @@
+name: LoreAtlas verification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  dataset:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 data/validate_seed.py
+      - run: python3 data/validate_routes.py
+      - run: python3 -m unittest discover -s data -p 'test_*.py' -v
+
+  catalogue:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        database: [h2, postgres]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: loreatlas
+          POSTGRES_PASSWORD: ci-only-ephemeral-password
+          POSTGRES_DB: loreatlas_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U loreatlas -d loreatlas_test"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: H2 integration tests
+        if: matrix.database == 'h2'
+        working-directory: apps/api
+        run: mvn -B verify
+      - name: PostgreSQL integration tests
+        if: matrix.database == 'postgres'
+        working-directory: apps/api
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://127.0.0.1:5432/loreatlas_test
+          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+          SPRING_DATASOURCE_USERNAME: loreatlas
+          SPRING_DATASOURCE_PASSWORD: ci-only-ephemeral-password
+        run: mvn -B verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: catalogue-tests-${{ matrix.database }}
+          path: apps/api/target/surefire-reports/
+
+  workflow:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+          python-version: "3.12"
+      - name: Create reports directory for this run
+        run: mkdir -p "$RUNNER_TEMP/loreatlas-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - run: uv sync --frozen
+      - name: Verify OpenAPI schemas, route coverage and generated snapshots
+        run: uv run --frozen python ../../scripts/check-contracts.py
+      - run: uv run --frozen pytest -q --junitxml="$RUNNER_TEMP/loreatlas-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/agent-tests.xml"
+      - name: Check evaluation metrics and frozen retrieval regressions
+        run: |
+          uv run --frozen pytest -q ../../evaluation/test_metrics.py ../../evaluation/test_review.py --junitxml="$RUNNER_TEMP/loreatlas-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/evaluation-tests.xml"
+          uv run --frozen pytest -q ../../scripts/test-planner-canary.py --junitxml="$RUNNER_TEMP/loreatlas-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/planner-canary-tests.xml"
+          uv run --frozen python ../../scripts/evaluate-retrieval.py --output "$RUNNER_TEMP/loreatlas-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/retrieval-regression.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: agent-tests
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/loreatlas-ci-${{ github.run_id }}-${{ github.run_attempt }}/
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  operations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Check configuration preservation, bounded diagnostics and safe restore behavior
+        run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate this runner's private local configuration
+        run: python3 scripts/configure.py
+      - name: Diagnose the actual Docker daemon and local prerequisites
+        run: python3 scripts/deploy.py doctor --json --output reports/deployment-m7-compose-doctor.json
+      - name: Build the real Dockerfiles and wait for the full dependency chain
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Verify same-release services and both frontend proxy routes
+        run: python3 scripts/deploy.py status --json --output reports/deployment-m7-compose-status.json
+      - name: Exercise backup and new-database restoration through Compose
+        run: |
+          python3 scripts/backup_restore_smoke.py --transport compose --output "$RUNNER_TEMP/loreatlas-backup-drill"
+          cp "$RUNNER_TEMP/loreatlas-backup-drill/report.json" reports/backup-restore-m7-compose.json
+      - name: Stop this isolated Compose stack without deleting its volume
+        if: always()
+        run: docker compose down
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-sanitized-verification
+          if-no-files-found: ignore
+          path: |
+            reports/deployment-m7-compose-doctor.json
+            reports/deployment-m7-compose-status.json
+            reports/backup-restore-m7-compose.json
+
+  full-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: loreatlas
+          POSTGRES_PASSWORD: ci-only-ephemeral-password
+          POSTGRES_DB: loreatlas_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U loreatlas -d loreatlas_e2e"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apps/web/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+          python-version: "3.12"
+      - name: Build the business API
+        working-directory: apps/api
+        run: mvn -B -DskipTests package
+      - name: Install the workflow service
+        working-directory: apps/agent
+        run: uv sync --frozen
+      - name: Build the production frontend
+        working-directory: apps/web
+        run: |
+          npm ci
+          npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Install browser verification
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Install PostgreSQL 16 backup client for application restore checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-16
+      - name: Verify real services, durable runs, OpenAPI and crash recovery
+        id: verify_stack
+        run: npm run test:stack
+        env:
+          DATABASE_URL: jdbc:postgresql://127.0.0.1:5432/loreatlas_e2e
+          DATABASE_USER: loreatlas
+          DATABASE_PASSWORD: ci-only-ephemeral-password
+          LOREATLAS_PG_BIN: /usr/lib/postgresql/16/bin
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.verify_stack.outcome != 'skipped' && steps.verify_stack.outcome != '' }}
+        with:
+          name: full-stack-verification
+          path: |
+            reports/system-m7-smoke.json
+            reports/account-m7-smoke.json
+            reports/review-m7-smoke.json
+            reports/retrieval-m7-smoke.json
+            reports/reading-plan-m7-smoke.json
+            reports/run-m7-smoke.json
+            reports/planner-canary-m7.json
+            reports/browser-m7-tests.json
+            reports/stack-m7-verification.json
+            reports/deployment-m7-status.json

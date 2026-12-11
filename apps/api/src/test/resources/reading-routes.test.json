@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "synthetic-reading-route-test",
+  "routes": [{
+    "id": "test-route",
+    "title": "Synthetic reading route",
+    "category": "40k",
+    "entityIds": ["route-entity"],
+    "summary": "Synthetic bibliographic fixture, not a real publication.",
+    "orderBasis": "editorial",
+    "orderExplanation": "Explicit test-only order.",
+    "sourceIds": ["route-source"],
+    "steps": [
+      {"workId": "route-work-one", "reason": "Synthetic first step", "evidenceIds": ["route-source"]},
+      {"workId": "route-work-two", "reason": "Synthetic second step", "evidenceIds": ["route-source"]},
+      {"workId": "route-work-three", "reason": "Synthetic third step", "evidenceIds": ["route-source"]}
+    ]
+  }]
+}

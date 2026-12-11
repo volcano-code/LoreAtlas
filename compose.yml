@@ -1,0 +1,74 @@
+name: loreatlas
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: loreatlas
+      POSTGRES_USER: loreatlas
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Run python3 scripts/configure.py first}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loreatlas -d loreatlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${LOREATLAS_DATABASE_NAME:-loreatlas}
+      DATABASE_USER: loreatlas
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run python3 scripts/configure.py first}
+      LOREATLAS_ADMIN_TOKEN: ${LOREATLAS_ADMIN_TOKEN:?Run python3 scripts/configure.py first}
+      LOREATLAS_AGENT_URL: http://agent:18081
+      LOREATLAS_ALLOWED_ORIGINS: ${LOREATLAS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      LOREATLAS_COOKIE_SECURE: ${LOREATLAS_COOKIE_SECURE:-false}
+      LOREATLAS_RUN_WORKER_ENABLED: ${LOREATLAS_RUN_WORKER_ENABLED:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:18080"
+    restart: unless-stopped
+
+  agent:
+    build:
+      context: apps/agent
+    environment:
+      LOREATLAS_CATALOGUE_URL: http://api:18080
+      LOREATLAS_AGENT_TIMEOUT_SECONDS: "12"
+      LOREATLAS_AGENT_CONCURRENCY: "8"
+      LOREATLAS_PLANNER_ENABLED: ${LOREATLAS_PLANNER_ENABLED:-false}
+      LOREATLAS_PLANNER_BASE_URL: ${LOREATLAS_PLANNER_BASE_URL:-}
+      LOREATLAS_PLANNER_MODEL: ${LOREATLAS_PLANNER_MODEL:-}
+      LOREATLAS_PLANNER_API_KEY: ${LOREATLAS_PLANNER_API_KEY:-}
+      LOREATLAS_PLANNER_ALLOW_LOCAL_HTTP: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18081:18081"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: apps/web
+      args:
+        CATALOGUE_API_URL: http://api:18080
+        AGENT_API_URL: http://agent:18081
+    depends_on:
+      api:
+        condition: service_healthy
+      agent:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

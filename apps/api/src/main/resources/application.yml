@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:18080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 2MB
+spring:
+  application:
+    name: loreatlas-catalogue
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/loreatlas}
+    username: ${DATABASE_USER:loreatlas}
+    password: ${DATABASE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 2000
+      validation-timeout: 1000
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      accept-float-as-int: false
+    mapper:
+      allow-coercion-of-scalars: false
+  flyway:
+    enabled: true
+  web:
+    resources:
+      add-mappings: false
+catalogue:
+  admin-token: ${LOREATLAS_ADMIN_TOKEN:}
+  seed-enabled: ${LOREATLAS_SEED_ENABLED:true}
+  seed-path: ${LOREATLAS_SEED_PATH:../../data/catalogue.v1.json}
+account:
+  cookie-secure: ${LOREATLAS_COOKIE_SECURE:false}
+  allowed-origins: ${LOREATLAS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  agent-url: ${LOREATLAS_AGENT_URL:http://127.0.0.1:18081}
+  agent-timeout-ms: ${LOREATLAS_AGENT_TIMEOUT_MS:15000}
+
+recommendation-runs:
+  worker-enabled: ${LOREATLAS_RUN_WORKER_ENABLED:true}
