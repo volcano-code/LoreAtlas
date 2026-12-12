@@ -131,7 +131,7 @@ test('keyboard paging, display controls and forgetting a file do not change the 
 
 test('a browser refusing progress storage keeps the book usable without claiming it is saved', async ({ page }) => {
   await page.goto('/works/horus-rising');
-  await page.getByRole('link', { name: '打开本机 TXT 或 EPUB 文件' }).click();
+  await page.getByRole('link', { name: '打开本机 TXT、EPUB 或 PDF 文件' }).click();
   await remember(page).check();
   await page.evaluate(() => {
     Storage.prototype.setItem = () => { throw new DOMException('storage restricted', 'QuotaExceededError'); };

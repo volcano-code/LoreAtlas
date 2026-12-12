@@ -69,7 +69,7 @@ Browser calls `/api/v1/*` via Next rewrite to `CATALOGUE_API_URL` (default http:
 
 ## 本机阅读与兼容基线
 
-[本机阅读器](local-reader.md)在浏览器内处理读者选择的文件。临时阅读不写进度。读者明确选择本机续读后，只在本机保存文件摘要、当前位置与书签。文件、文件名、指纹及位置均不上传。阅读操作不改变来源权限、正式译本认证、`siteReadable` 或账户书架。[阅读合同](reader-contract.md)规定 TXT 与 EPUB 修订、字素定位、旧页码迁移和用途授权。
+[本机阅读器](local-reader.md)在浏览器内处理读者选择的文件。临时阅读不写进度。读者明确选择本机续读后，只在本机保存文件摘要、当前位置与书签。文件、文件名、指纹及位置均不上传。阅读操作不改变来源权限、正式译本认证、`siteReadable` 或账户书架。[阅读合同](reader-contract.md)规定 TXT 与 EPUB 修订、字素定位、PDF 原页定位、旧页码迁移和用途授权。另见[私有书库与授权原件](document-import.md)，上传需使用单独的入口和明确授权。
 
 [交接基线](fixtures/plan-baseline.json)取自 `3f049dc4834844cca607fc61c1867043dfa223f7`。在 `scripts/plan_baseline.py` 中调用 `baseline(sha)` 可离线读取该提交的操作、迁移摘要、数据规模、稳定 ID 和默认能力。未知 SHA 会被拒绝。云同步、外部模型和站内全文默认关闭，清单记录交接时的默认值，不反映运行环境或授权现状。
 

@@ -34,7 +34,7 @@ test('Chinese alias search opens the sourced edition detail', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1 })).toContainText('荷鲁斯崛起');
   await expect(page.locator('.edition-list')).toContainText('9787534188541');
   await expect(page.locator('.source-list a').first()).toHaveAttribute('href', /^https:\/\//);
-  await expect(page.locator('.detail-summary')).toContainText('本站暂未提供');
+  await expect(page.locator('.detail-summary').getByRole('link', { name: '查看授权原件' })).toBeVisible();
 });
 
 test('local bookshelf persists read state and exclusions reach the workflow', async ({ page }) => {

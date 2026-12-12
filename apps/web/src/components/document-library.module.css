@@ -1,0 +1,37 @@
+.page { max-width: 1170px; }
+.page h1, .page h2, .panel legend { font-family: var(--serif); }
+.header, .bar, .row, .links, .feedback, .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.header, .bar { justify-content: space-between; }
+.header > div { margin: 0; }
+.links { align-self: end; }
+.layout { display: grid; grid-template-columns: minmax(296px, .85fr) minmax(0, 1.45fr); gap: clamp(30px, 5vw, 76px); align-items: start; }
+.feedback { min-height: 54px; color: var(--green); font-size: 13px; }
+.feedback [role=alert] { color: #e9b5a6; }
+.feedback:has(button), .feedback:has(p) { position: sticky; top: 88px; z-index: 2; background: var(--bg); padding-block: 12px; }
+.panel { padding: 25px; border: 1px solid var(--line); background: linear-gradient(140deg, #1b2118, var(--panel)); max-width: 460px; }
+.panel fieldset { min-width: 0; }
+.panel legend, .bar h2 { font-size: 22px; font-weight: 400; }
+.panel label, .panel summary { margin: 16px 0 6px; font-size: 13px; }
+.panel input { margin-top: 7px; min-width: 0; }
+.panel input::file-selector-button { background: transparent; color: var(--gold-light); border: 0; border-right: 1px solid var(--line); padding: 0 10px 0 0; margin-right: 10px; cursor: pointer; }
+.panel p, .row p, .empty span, .bar small { font: 12px/1.85 var(--sans); color: var(--muted); }
+.panel strong, .info { overflow-wrap: anywhere; }
+.panel summary { color: var(--gold); cursor: pointer; }
+.panel .consent { display: flex; align-items: start; gap: 9px; font-size: 12px; }
+.consent input { flex-shrink: 0; width: 16px; height: 16px; margin: 3px 0; accent-color: var(--gold); }
+.actions, .panel > button { margin-top: 20px; }
+.bar { padding: 3px 0 15px; border-bottom: 1px solid var(--line); }
+.row { padding: 20px 0; border-bottom: 1px solid var(--line-soft); gap: 14px; }
+.spine { border: 1px solid #6c6446; box-shadow: inset 4px 0 #403b26; color: var(--gold-light); font: 11px var(--serif); display: grid; place-items: center; width: 48px; height: 62px; padding-left: 4px; }
+.info { flex: 1; min-width: 130px; }
+.info h3 { font: 18px/1.6 var(--serif); }
+.empty { padding: 72px 0; display: grid; justify-items: center; gap: 7px; }
+.empty svg { color: var(--gold); margin-bottom: 10px; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 18px; max-width: none; }
+  .feedback { min-height: 30px; }
+  .feedback:has(button), .feedback:has(p) { top: 104px; }
+  .info { flex-basis: calc(100% - 70px); }
+  .row > button:first-of-type { margin-left: 62px; }
+}

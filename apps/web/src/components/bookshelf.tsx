@@ -24,6 +24,7 @@ export function Bookshelf() {
   return <div className="container page-container shelf-page">
     <div className="page-heading route-page-heading"><div><span className="eyebrow">YOUR PERSONAL ARCHIVE</span><h1>我的书架</h1><p>把想读的故事留下，让下一次出发有迹可循。</p></div><div className="shelf-reading-links">
       <Link className="button button-secondary" href="/reader"><Icon name="book" size={17} />本机阅读</Link>
+      <Link className="button button-secondary" href="/library"><Icon name="shield" size={17} />私有书库</Link>
       <Link className="button button-secondary" href="/plans"><Icon name="compass" size={17} />我的阅读计划</Link>
     </div></div>
     <div className="shelf-storage-note"><Icon name="info" size={18} />

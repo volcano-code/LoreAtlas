@@ -1,6 +1,6 @@
 # 阅读合同
 
-本机 TXT 与 EPUB 采用同一套修订与位置约定。新增文档授权摘要只返回当前可见的修订及获准用途。上传、在线正文和进度同步尚未开放。现有书目合同见 [contract.md](contract.md)，操作说明见[本机阅读](local-reader.md)。
+本机 TXT 与 EPUB 采用同一套修订与位置约定。新增文档授权摘要只返回当前可见的修订及获准用途。[上传与授权原件](document-import.md)使用独立接口。跨设备进度同步尚未开放。现有书目合同见 [contract.md](contract.md)，操作说明见[本机阅读](local-reader.md)。
 
 ## 修订与位置
 
@@ -15,6 +15,8 @@
 | `spineIndex` | 按阅读顺序计算的章节序号。无标题的单章为 0。 |
 | `blockId` | 章内原始正文段落序号。每个非空正文行一段，标题和空白行不占号。跨页不重新编号。 |
 | `graphemeOffset` | 段内字素偏移，小于该段字素数。组合字符 `e` 加 U+0301 计为一个字素。仅有标题的章节只接受 `(blockId, graphemeOffset) = (0, 0)`。 |
+
+PDF 以原页为定位单位，`spineIndex` 取原页号减一，`blockId` 与 `graphemeOffset` 均为零。框选坐标相对于显示页归一化，只在当前页面内存使用。
 
 EPUB 的 `spineIndex` 按实际保留的书脊章节排序，`blockId` 来自提取的正文段落，目录与脚注通过同一三元组定位。若旧 TXT 含 U+302A 至 U+302F 组合声调符，旧分页器和新字素计数可能不同，保留旧记录并提示重新定位。
 
@@ -62,7 +64,7 @@ EPUB 的 `spineIndex` 按实际保留的书脊章节排序，`blockId` 来自提
 
 ### 数据与授权生命周期
 
-Flyway V6 追加 `document_revisions`、`document_grants` 和 `document_grant_uses`，初始均为空。`DocumentGrantService.register` 只向受控的内部代码开放，没有公共写入路由。录入方负责事先人工核实许可，`evidenceRef` 只做非空、格式检查及追踪，服务不会验证许可文件真实性。任何录入失败均回滚。
+Flyway V6 追加 `document_revisions`、`document_grants` 和 `document_grant_uses`，初始均为空。`DocumentGrantService.register` 只向受控的内部代码开放。V7 通过导入完成事务登记新修订及其许可。录入方负责事先人工核实许可，`evidenceRef` 只做非空、格式检查及追踪，服务不会验证许可文件真实性。任何录入失败均回滚。
 
 私有修订限文件所有者，非私有修订可以明确授予特定账户或公开访问者。授权从 `grantedAt` 生效，达到 `expiresAt` 或被撤销后立即失效。关联版本的作品、语言、书名、出版方、译者和 ISBN 必须仍与登记时一致。重导元数据不会给其他版本带来权限。只读用途不自动产生其他用途。
 
