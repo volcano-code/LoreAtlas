@@ -170,3 +170,100 @@ test('clearing a saved book stops another tab from restoring its old bookmarks',
   await expect(page.getByRole('article')).toContainText('ReaderText-8237-A');
   await expect(bookmarks(page)).toBeDisabled();
 });
+
+async function seedOldPosition(page: Page, body: string, record: string) {
+  const key = await page.evaluate(async ({body,record}) => {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+    const id = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+    const old = 'loreatlas.reader.v1.' + id;
+    localStorage.setItem(old,record);
+    return old;
+  }, {body,record});
+  return {old:key, next:key.replace('.v1.', '.v2.')};
+}
+
+test('v1 continuation bookmark migrates to a stable grapheme across screens, reflow and reopen', async ({page}) => {
+  const body = '第一章 旧书\n' + '青'.repeat(1200) + '云端' + '水'.repeat(980);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/reader');
+  const {old,next} = await seedOldPosition(page,body,JSON.stringify({page:1,bookmarks:[1]}));
+  await remember(page).check();
+  await openText(page,name,body);
+  await expect(page.getByRole('article')).toContainText('云端');
+  const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) ?? 'null'),next);
+  const expected = {spineIndex:0,blockId:0,graphemeOffset:1200};
+  expect(await saved()).toEqual({anchor:expected,bookmarks:[expected]});
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBeNull();
+  await expect(button(page,'移除书签')).toBeVisible();
+  const narrow = await page.getByText(/^第 \d+ \/ \d+ 页$/).innerText();
+  await page.setViewportSize({width:1280,height:900});
+  await expect(page.getByText(/^第 \d+ \/ \d+ 页$/)).not.toHaveText(narrow);
+  await button(page,'增大字号').click();
+  await expect(page.getByRole('article')).toContainText('云端');
+  await button(page,'上一页').click();
+  await bookmarks(page).selectOption({index:1});
+  await expect(page.getByRole('article')).toContainText('云端');
+  await page.reload();
+  await remember(page).check();
+  await openText(page,renamed,body);
+  await expect(page.getByRole('article')).toContainText('云端');
+  expect(await saved()).toEqual({anchor:expected,bookmarks:[expected]});
+  await button(page,'清除本书记录').click();
+  await button(page,'确认清除').click();
+  expect(await saved()).toBeNull();
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBeNull();
+});
+
+test('uncertain old positions require an explicit reset instead of overwriting bookmarks', async ({page}) => {
+  await page.goto('/reader');
+  const raw = '{"page":88,"bookmarks":[1]}';
+  const {old,next} = await seedOldPosition(page,text,raw);
+  await remember(page).check();
+  await openText(page);
+  await expect(page.getByRole('status')).toContainText('无法定位');
+  await button(page,'下一页').click();
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBe(raw);
+  expect(await page.evaluate(key=>localStorage.getItem(key),next)).toBeNull();
+  await button(page,'清除本书记录').click();
+  await button(page,'确认清除').click();
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBeNull();
+});
+
+test('two marks on the same rendered page still return to different occurrences of the same text', async ({page}) => {
+  const repeated = '序章\n这里有重复的一段。\n这里有重复的一段。';
+  await page.goto('/reader');
+  await remember(page).check();
+  await openText(page, name, repeated);
+  await button(page,'添加书签').click();
+  const body = page.getByRole('article').locator('p');
+  await body.nth(1).click({position:{x:35,y:16}});
+  await expect(body.nth(1).locator('mark')).toHaveCount(1);
+  await button(page,'添加书签').click();
+  await expect(bookmarks(page).locator('option')).toHaveCount(3);
+  await bookmarks(page).selectOption({index:1});
+  await expect(body.nth(0).locator('mark')).toHaveCount(1);
+  await bookmarks(page).selectOption({index:2});
+  await expect(body.nth(1).locator('mark')).toHaveCount(1);
+  await page.reload();
+  await remember(page).check();
+  await openText(page, renamed, repeated);
+  await expect(body.nth(1).locator('mark')).toHaveCount(1);
+  await expect(bookmarks(page).locator('option')).toHaveCount(3);
+});
+
+test('failed migration writes preserve the old record and use it in memory', async ({page}) => {
+  await page.goto('/reader');
+  const raw = '{"page":1,"bookmarks":[1]}';
+  const {old,next} = await seedOldPosition(page,text,raw);
+  await remember(page).check();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('quota', 'QuotaExceededError'); };
+  });
+  await openText(page);
+  await expect(page.getByRole('article')).toContainText('ReaderText-8237-B');
+  await expect(button(page,'移除书签')).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('本机存储不可用');
+  await button(page,'下一页').click();
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBe(raw);
+  expect(await page.evaluate(key=>localStorage.getItem(key),next)).toBeNull();
+});

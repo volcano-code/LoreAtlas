@@ -1,27 +1,57 @@
-export type Position = { page: number; bookmarks: number[] };
+import type { TextPage } from "./local-text";
+import { compareAnchors, locate, pageAnchor, type Anchor } from "./reader-anchor.ts";
 
-// This key versions both the stored shape and the TXT pagination algorithm.
-// Only the digest, page indices and schema version may outlive the open tab.
-export function positionKey(fingerprint: string) {
-  return "loreatlas.reader.v1." + fingerprint;
-}
+export type Position = { anchor: Anchor; bookmarks: Anchor[] };
+export const legacyKey = (digest: string) => "loreatlas.reader.v1." + digest;
+export const positionKey = (digest: string) => "loreatlas.reader.v2." + digest;
 
-export function parsePosition(raw: string | null, count: number): Position {
-  const start = { page: 0, bookmarks: [] };
-  if (!raw || raw.length > 128 * 1024) return start;
-  const valid = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0 && n < count;
+// The raw file digest is in the key. Only bounded numeric positions go in the
+// value. Do not let an unreadable record get silently replaced on the next turn.
+const maxRecord = 2 * 1024 * 1024;
+
+function decode(raw: string | null, read: (item: unknown) => Anchor | null, legacy: boolean): Position | null {
+  if (!raw || raw.length > (legacy ? 128 * 1024 : maxRecord)) return null;
   try {
     const saved = JSON.parse(raw);
-    if (!valid(saved?.page) || !Array.isArray(saved.bookmarks)) return start;
-    const marks: number[] = saved.bookmarks.filter(valid);
-    return { page: saved.page, bookmarks: [...new Set(marks)].sort((a, b) => a - b) };
+    if (!Array.isArray(saved?.bookmarks)) return null;
+    const anchor = read(legacy ? saved.page : saved.anchor);
+    if (!anchor) return null;
+    const marks: Anchor[] = [];
+    for (const item of saved.bookmarks) {
+      const bookmark = read(item);
+      if (!bookmark) return null;
+      marks.push(bookmark);
+    }
+    marks.sort(compareAnchors);
+    const bookmarks = marks.filter((mark, i) => !i || compareAnchors(marks[i - 1], mark) !== 0);
+    return { anchor, bookmarks };
   } catch {
-    return start;
+    return null;
   }
 }
 
-export function toggleBookmark({ page, bookmarks }: Position): Position {
-  return { page, bookmarks: bookmarks.includes(page)
-    ? bookmarks.filter(value => value !== page)
-    : [...bookmarks, page].sort((a, b) => a - b) };
+export function migrateV1(raw: string | null, originalPages: TextPage[]): Position | null {
+  return decode(raw, n => typeof n === "number" && Number.isInteger(n) && n >= 0 && n < originalPages.length
+    ? pageAnchor(originalPages, n) : null, true);
+}
+
+export function parseV2(raw: string | null, pages: TextPage[]): Position | null {
+  return decode(raw, item => {
+    if (!item || typeof item !== "object") return null;
+    const { spineIndex, blockId, graphemeOffset } = item as Anchor;
+    const anchor = { spineIndex, blockId, graphemeOffset };
+    return locate(pages, anchor) === null ? null : anchor;
+  }, false);
+}
+
+export function toggleAnchor({anchor, bookmarks}: Position, add = !bookmarks.some(b => !compareAnchors(b, anchor))): Position {
+  const marks = bookmarks.filter(b => compareAnchors(b, anchor) !== 0);
+  if (add) marks.push(anchor);
+  return { anchor, bookmarks: marks.sort(compareAnchors) };
+}
+
+export function storePosition(key: string, position: Position) {
+  const serialized = JSON.stringify(position);
+  if (serialized.length > maxRecord) throw new RangeError("进度记录过大");
+  localStorage.setItem(key, serialized);
 }

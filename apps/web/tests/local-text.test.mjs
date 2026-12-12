@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readLocalText } from "../src/lib/local-text.ts";
+import { readLocalText, fromChapters, repaginate } from "../src/lib/local-text.ts";
 
 const read = (data, name = "synthetic.txt") => readLocalText(new File([data], name));
 const body = book => book.pages.flatMap(page => page.paragraphs);
@@ -12,7 +12,7 @@ test("strict UTF-8 decoding accepts BOM and mixed newlines but hashes the origin
   assert.deepEqual(book.chapters, [
     { title: "前言", firstPage: 0 }, { title: "第一章 雨", firstPage: 1 }, { title: "第二章：晴天", firstPage: 2 },
   ]);
-  assert.deepEqual(book.pages, [
+  assert.deepEqual(book.pages.map(({ chapter, paragraphs }) => ({ chapter, paragraphs })), [
     { chapter: 0, paragraphs: ["  引言  "] }, { chapter: 1, paragraphs: ["　　云层\t"] },
     { chapter: 2, paragraphs: ["<em>阳光</em>"] },
   ]);
@@ -34,7 +34,7 @@ test("English and Chinese headings keep consecutive sections and zero-based page
   const book = await read([titles[0], ...titles.slice(1).flatMap(title => [title, "雨".repeat(1300)])].join("\n"));
   assert.deepEqual(book.chapters.map(chapter => chapter.title), titles);
   assert.deepEqual(book.chapters.map(chapter => chapter.firstPage), [0, 1, 3, 5, 7, 9, 11]);
-  assert.deepEqual(book.pages[0], { chapter: 0, paragraphs: [] });
+  assert.deepEqual(book.pages[0], { chapter: 0, paragraphs: [], anchors: [], endOffsets: [] });
   for (const [index, chapter] of book.chapters.entries()) assert.equal(book.pages[chapter.firstPage].chapter, index);
 });
 
@@ -106,4 +106,30 @@ test("missing or restricted Web Crypto leaves reading available without a finger
   } finally {
     Object.defineProperty(globalThis, "crypto", original);
   }
+});
+
+test("structured input keeps source chapter order and body headings, independent of later source mutations", () => {
+  const input = [
+    { title: " First ", paragraphs: ["Chapter One", "a\r\nb", "  "] },
+    { title: "附录", paragraphs: [] },
+    { title: "第三章", paragraphs: ["章末"] },
+  ];
+  const book = fromChapters(input);
+  input[0].paragraphs[0] = "edited";
+  assert.deepEqual(book.chapters, [
+    { title: "First", firstPage: 0 }, { title: "附录", firstPage: 1 }, { title: "第三章", firstPage: 2 },
+  ]);
+  assert.deepEqual(body(book), ["Chapter One", "a b", "章末"]);
+  assert.equal(repaginate(book, 20, 30)[0].paragraphs[0], "Chapter One");
+  assert.ok(Object.isFrozen(book.blocks) && Object.isFrozen(book.blocks[0]));
+});
+
+test("structured input rejects excess, empty and malformed text before presentation", () => {
+  const chapter = { title: "标题", paragraphs: ["a"] };
+  assert.throws(() => fromChapters([]), /没有可阅读/);
+  assert.throws(() => fromChapters(Array(2001).fill(chapter)), /请分卷/);
+  assert.throws(() => fromChapters([{ ...chapter, paragraphs: Array(200001).fill("a") }]), /请分卷/);
+  assert.throws(() => fromChapters([{ ...chapter, paragraphs: ["a".repeat(5 * 1024 * 1024 + 1)] }]), /请分卷/);
+  assert.throws(() => fromChapters([{ ...chapter, paragraphs: ["abc\0"] }]), /非文本/);
+  assert.throws(() => fromChapters([{ ...chapter, paragraphs: ["a" + "\u0300".repeat(200)] }]), /组合字符/);
 });

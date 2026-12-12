@@ -1,12 +1,23 @@
-export type TextPage = { chapter: number; paragraphs: string[] };
+import type { Anchor } from "./reader-anchor";
+
+export type TextPage = {
+  chapter: number;
+  paragraphs: string[];
+  // Parallel to paragraphs. Offsets are in the source block, end exclusive.
+  anchors: Anchor[];
+  endOffsets: number[];
+};
+type SourceChapter = { title: string; paragraphs: string[] };
 export type TextBook = {
-  chapters: { title: string; firstPage: number }[];
+  readonly blocks: readonly (readonly string[])[];
+  readonly chapters: readonly { readonly title: string; readonly firstPage: number }[];
   pages: TextPage[];
 };
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MAX_LINES = 200_000;
 const MAX_CHAPTERS = 2_000;
+// Fixed v1 layout for interpreting previously saved page numbers.
 const PAGE_TARGET = 900;
 const PAGE_LIMIT = 1_200;
 const PAGE_LINES = 60;
@@ -29,16 +40,12 @@ function* characters(line: string) {
   }
 }
 
-function paginate(text: string): TextBook {
-  const chapters: TextBook["chapters"] = [];
-  const pages: TextPage[] = [];
-  let lines = 0;
-  let used = 0;
-  function newPage() {
-    pages.push({ chapter: chapters.length - 1, paragraphs: [] });
-    used = 0;
-  }
+const binary = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u;
+const noText = "文件中没有可阅读的文字，请选择其他文件。";
 
+function parseText(text: string): SourceChapter[] {
+  const chapters: SourceChapter[] = [];
+  let lines = 0;
   // Iterate rather than allocating an array for millions of possible newlines.
   for (const [line] of text.matchAll(/[^\r\n\u2028\u2029]+/gu)) {
     const title = line.trim();
@@ -47,44 +54,104 @@ function paginate(text: string): TextBook {
     const heading = title.length <= 100 && (chineseHeading.test(title) || englishHeading.test(title));
     if (heading || !chapters.length) {
       if (chapters.length === MAX_CHAPTERS) throw new Error(splitBook);
-      chapters.push({ title: heading ? title : "", firstPage: pages.length });
-      newPage();
+      chapters.push({ title: heading ? title : "", paragraphs: [] });
       if (heading) continue;
     }
-    if (used >= PAGE_TARGET || pages.at(-1)!.paragraphs.length >= PAGE_LINES) newPage();
-
-    // Save a natural break near the end. Slice the original line so no spaces,
-    // punctuation or combining marks disappear when a paragraph spans pages.
-    let start = 0, end = 0, breakAt = 0, breakCount = 0, spaces = 0;
-    for (const character of characters(line)) {
-      // A combining-mark sequence may form a single, arbitrarily large grapheme.
-      if (character.length > 64) throw new Error("文件中有过长的组合字符，请检查文本后重试。");
-      spaces = /^\s$/u.test(character) ? spaces + 1 : 0;
-      if (spaces >= PAGE_TARGET) throw new Error("文件中有过长的连续空白，请整理段落后重试。");
-      if (used === PAGE_LIMIT) {
-        const cut = breakAt || end;
-        const carry = breakAt ? used - breakCount : 0;
-        pages.at(-1)!.paragraphs.push(line.slice(start, cut));
-        newPage();
-        start = cut;
-        used = carry;
-        breakAt = 0;
-      }
-      end += character.length;
-      used++;
-      if (used >= PAGE_TARGET && /[\s。！？；，.!?;,]/u.test(character)) {
-        breakAt = end;
-        breakCount = used;
-      }
-    }
-    pages.at(-1)!.paragraphs.push(line.slice(start));
+    chapters.at(-1)!.paragraphs.push(line);
   }
-  if (!chapters.length) throw new Error("文件中没有可阅读的文字，请选择其他 TXT 文件。");
+  if (!chapters.length) throw new Error(noText);
   if (!chapters[0].title) chapters[0].title = chapters.length === 1 ? "正文" : "前言";
-  return { chapters, pages };
+  return chapters;
 }
 
-async function fingerprint(bytes: ArrayBuffer): Promise<string | null> {
+function paginate(blocks: TextBook["blocks"], target: number, limit: number): TextPage[] {
+  if (!Number.isSafeInteger(target) || !Number.isSafeInteger(limit) || target < 1 || limit < target) {
+    throw new RangeError("分页参数无效。");
+  }
+  const pages: TextPage[] = [];
+  for (const [spineIndex, lines] of blocks.entries()) {
+    let used = 0;
+    function newPage(): TextPage {
+      const page = { chapter: spineIndex, paragraphs: [], anchors: [], endOffsets: [] };
+      pages.push(page);
+      used = 0;
+      return page;
+    }
+    let page = newPage();
+    for (const [blockId, line] of lines.entries()) {
+      if (used >= target || page.paragraphs.length >= PAGE_LINES) page = newPage();
+      // UTF-16 positions slice the original string. Grapheme positions survive
+      // reflow, including a cut moved back to punctuation on the previous page.
+      let start = 0, end = 0, breakAt = 0, breakCount = 0, spaces = 0;
+      let graphemeOffset = 0, count = 0;
+      function append(cut: number, offset: number) {
+        page.paragraphs.push(line.slice(start, cut));
+        page.anchors.push({ spineIndex, blockId, graphemeOffset });
+        page.endOffsets.push(offset);
+        start = cut;
+        graphemeOffset = offset;
+      }
+      for (const character of characters(line)) {
+        if (character.length > 64) throw new Error("文件中有过长的组合字符，请检查文本后重试。");
+        spaces = /^\s$/u.test(character) ? spaces + 1 : 0;
+        if (spaces >= PAGE_TARGET) throw new Error("文件中有过长的连续空白，请整理段落后重试。");
+        if (used === limit) {
+          const carry = breakAt ? used - breakCount : 0;
+          append(breakAt || end, count - carry);
+          page = newPage();
+          used = carry;
+          breakAt = 0;
+        }
+        end += character.length;
+        count++;
+        used++;
+        if (used >= target && /[\s。！？；，.!?;,]/u.test(character)) {
+          breakAt = end;
+          breakCount = used;
+        }
+      }
+      append(end, count);
+    }
+  }
+  return pages;
+}
+
+function buildBook(source: SourceChapter[]): TextBook {
+  const blocks = Object.freeze(source.map(chapter => Object.freeze(chapter.paragraphs)));
+  const pages = paginate(blocks, PAGE_TARGET, PAGE_LIMIT);
+  let firstPage = 0;
+  const chapters = source.map(({ title }, index) => {
+    while (pages[firstPage].chapter !== index) firstPage++;
+    return Object.freeze({ title, firstPage });
+  });
+  return { chapters: Object.freeze(chapters), blocks, pages };
+}
+
+export function repaginate(book: TextBook, target: number, limit: number): TextPage[] {
+  return paginate(book.blocks, target, limit);
+}
+
+// Structured documents supply their own chapter boundaries. Never interpret a
+// line of their prose as a TXT heading, or change its block ID on reflow.
+export function fromChapters(chapters: SourceChapter[]): TextBook {
+  if (chapters.length > MAX_CHAPTERS) throw new Error(splitBook);
+  let units = 0, lines = 0;
+  function normalize(value: string) {
+    units += value.length;
+    if (units > 5 * 1024 * 1024) throw new Error("正文过长，请分卷后再打开。");
+    if (binary.test(value)) throw new Error("文件含有非文本数据，请选择其他文件。");
+    return value.replace(/[\r\n\u2028\u2029]+/gu, " ");
+  }
+  const source = chapters.map(({ title, paragraphs }) => {
+    lines += paragraphs.length;
+    if (lines > MAX_LINES) throw new Error(splitBook);
+    return { title: normalize(title).trim(), paragraphs: paragraphs.map(normalize).filter(line => line.trim()) };
+  });
+  if (!source.some(chapter => chapter.title || chapter.paragraphs.length)) throw new Error(noText);
+  return buildBook(source);
+}
+
+export async function fingerprint(bytes: ArrayBuffer): Promise<string | null> {
   try {
     if (!globalThis.crypto?.subtle) return null;
     const hash = await globalThis.crypto.subtle.digest("SHA-256", bytes);
@@ -110,9 +177,9 @@ export async function readLocalText(file: File, identify = true): Promise<TextBo
   } catch {
     throw new Error("无法识别文字编码，请将文件另存为 UTF-8 后再打开。");
   }
-  if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/u.test(text)) {
+  if (binary.test(text)) {
     throw new Error("文件含有非文本数据，请选择 UTF-8 纯文本文件。");
   }
-  const book = paginate(text);
+  const book = buildBook(parseText(text));
   return { ...book, fingerprint: identify ? await fingerprint(bytes) : null };
 }
