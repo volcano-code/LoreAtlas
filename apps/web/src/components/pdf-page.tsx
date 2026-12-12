@@ -3,13 +3,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { openPdf, searchPdf, selectPdfBlocks, type PdfBox, type PdfHit, type PdfPage, type PdfSession } from "@/lib/pdf-reader";
 import { usePdfProgress } from "./pdf-progress";
+import { OcrReview } from "./ocr-review";
+import { ReadingSync } from "./reading-sync";
 import { Icon } from "./icon";
 import reader from "./local-reader.module.css";
 import styles from "./pdf-page.module.css";
 
-type Props = { file: File, remember?: boolean, onClose: (error?: string) => void };
+type Props = { local?:boolean, revisionId?:string, file: File, remember?: boolean, onClose: (error?: string) => void };
 
-export function PdfReader({ file, remember = false, onClose }: Props) {
+export function PdfReader({ local, revisionId, file, remember = false, onClose }: Props) {
   const [pdf, setPdf] = useState<PdfSession | null>(null);
   const close = useRef(onClose);
   useLayoutEffect(() => { close.current = onClose; });
@@ -26,11 +28,11 @@ export function PdfReader({ file, remember = false, onClose }: Props) {
     <p role="status">正在本机打开 PDF…</p>
     <button type="button" className="button button-secondary" onClick={() => onClose()}>取消打开</button>
   </div>;
-  return <PdfView pdf={pdf} title={file.name.replace(/\.pdf$/i, "") || "本机 PDF"} remember={remember} onClose={onClose} />;
+  return <PdfView local={local} file={file} revisionId={revisionId} pdf={pdf} title={file.name.replace(/\.pdf$/i, "") || "本机 PDF"} remember={remember} onClose={onClose} />;
 }
 
 type Jump = (page: number, blocks?: number[]) => void;
-function Search({ pdf, jump }: { pdf: PdfSession, jump: Jump }) {
+function Search({ pdf, jump, corrections }: { corrections:Record<number,PdfPage>, pdf: PdfSession, jump: Jump }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
   const [hits, setHits] = useState<PdfHit[]>([]);
@@ -47,7 +49,7 @@ function Search({ pdf, jump }: { pdf: PdfSession, jump: Jump }) {
     try {
       const result = await searchPdf(pdf, query, controller.signal, page => {
         if (page % 5 === 0) setStatus(`已查找 ${page} / ${pdf.count} 页`);
-      });
+      }, corrections);
       if (controller.signal.aborted) return;
       setHits(result.hits);
       const count = result.truncated ? "仅列出前 200 条" : result.hits.length ? `找到 ${result.hits.length} 条` : "未找到匹配文字";
@@ -142,7 +144,7 @@ function Original({ pdf, number, zoom, selecting, boxes, selected, select }: {
   </div>;
 }
 
-function PdfView({ pdf, title, remember, onClose }: {
+function PdfView({ pdf, title, remember, onClose, local, file, revisionId }: Props & {
   pdf: PdfSession, title: string, remember: boolean, onClose: Props["onClose"],
 }) {
   const progress = usePdfProgress(pdf, remember, onClose);
@@ -155,7 +157,9 @@ function PdfView({ pdf, title, remember, onClose }: {
   const [hint, setHint] = useState("");
   const [confirm, setConfirm] = useState(false);
   const current = loaded?.number === number ? loaded : undefined;
-  const text = current?.data;
+  const [corrections, setCorrections] = useState<Record<number,PdfPage>>({});
+  const [generation, setGeneration] = useState(0);
+  const text = number && current?.data?.needsOcr ? corrections[number] ?? current.data : current?.data;
   const canRead = !!text?.blocks.length;
   const showText = reflow && canRead;
   const article = useRef<HTMLElement>(null);
@@ -187,12 +191,12 @@ function PdfView({ pdf, title, remember, onClose }: {
     setSelecting(false);
   };
   const message = current?.error || (!current ? "正在提取文字…" : text?.needsOcr
-    ? "未检测到文本层，可能是扫描页或空白页。仅显示原页。"
+    ? "未检测到文本层，可能是扫描页或空白页。"
     : text?.confidence === "low" ? "文字顺序可能有误，请对照原页核对。" : "");
   return <div className={`container ${reader.reader}`} inert={progress.refreshing} aria-busy={progress.refreshing}
     onKeyDown={event => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target instanceof HTMLInputElement
-        || event.target instanceof HTMLSelectElement) return;
+        || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         jump(number + (event.key === "ArrowLeft" ? -1 : 1));
@@ -211,13 +215,16 @@ function PdfView({ pdf, title, remember, onClose }: {
           <input key={number} name="page" type="number" aria-label="跳至页码" min={1} max={pdf.count} defaultValue={number} required />
           <span>/ {pdf.count} 页</span><button className="inline-button">跳转</button>
         </form>
-        <Search pdf={pdf} jump={jump} />
+        <Search key={generation} pdf={pdf} jump={jump} corrections={corrections} />
         <select value="" disabled={!progress.bookmarks.length} aria-label="书签" onChange={event => jump(Number(event.target.value))}>
           <option value="" disabled>{progress.bookmarks.length ? `共 ${progress.bookmarks.length} 处书签` : "暂无书签"}</option>
           {progress.bookmarks.map(n => <option key={n} value={n}>第 {n} 页</option>)}
         </select>
         <button className={`button button-secondary button-small ${reader.mark}`} aria-pressed={progress.marked}
           onClick={() => progress.update(number, true)}><Icon name="bookmark" size={16} />{progress.marked ? "移除书签" : "添加书签"}</button>
+        <ReadingSync pdf file={local ? file : undefined} revisionId={revisionId} position={progress.position}
+          valid={a => a.spineIndex >= 0 && a.spineIndex < pdf.count && a.blockId === 0 && a.graphemeOffset === 0}
+          apply={p => { progress.apply(p); setSelected([]); setHint(""); setSelecting(false); }} />
         <div className={reader.storage}>
           <p role="status">{progress.refreshing ? "正在确认访客身份…" : progress.notice}</p>
           {progress.canForget && (confirm ? <div>
@@ -241,6 +248,13 @@ function PdfView({ pdf, title, remember, onClose }: {
           </div>
         </div>
         {message && <p role="status" className={styles.note}>{message}</p>}
+        {local && <OcrReview pdf={pdf} file={file} page={number} scan={!!current?.data?.needsOcr} jump={jump}
+          publish={(n,data) => {
+            setCorrections(old => ({...old,[n]:data}));
+            setGeneration(value => value+1);
+            setSelected([]);
+            setHint("");
+          }} />}
         {(selecting || hint) && <p role="status" className={styles.note}>{selecting ? "在原页上点击或框选文字，再切换到文本重排查看。" : hint}</p>}
         <article className={styles.content} tabIndex={-1} ref={article} aria-label={`PDF 第 ${number} 页正文`}>
           {showText ? <div key={number} className={styles.text} style={{ fontSize: 19 * zoom / 100 }}>

@@ -95,8 +95,9 @@ export function usePdfProgress(pdf: PdfSession, remember: boolean, close: (error
   }
 
   return {
+    position:state.position, apply:(position:Position) => setState({...state,position}),
     page, bookmarks, marked, update, forget, canForget: !!key && guest,
     refreshing: !!key && auth.status === "loading",
-    notice: state.notice || (key ? "已开启本机续读，仅保存原页页码和书签。" : "临时阅读，关闭后不保留进度和书签。"),
+    notice: state.notice || (key ? "已开启本机续读，仅保存原页页码和书签。" : auth.user ? "关闭后不保留未同步的更改。" : "临时阅读，关闭后不保留进度和书签。"),
   };
 }

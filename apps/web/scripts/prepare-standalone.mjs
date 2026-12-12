@@ -20,3 +20,18 @@ cpSync(`${pdf}/legacy/build/pdf.worker.min.mjs`, `${target}/pdf.worker.min.mjs`)
 for (const name of ["LICENSE", "cmaps", "standard_fonts", "iccs", "wasm"]) {
   cpSync(`${pdf}/${name}`, `${target}/${name}`, { recursive: true, filter: path => !path.includes("/quickjs-eval.") });
 }
+
+// Only the LSTM runtime and the two supported language packs ship with the reader.
+const ocr = publicDir + "/ocr/7";
+mkdirSync(ocr, { recursive: true });
+for (const [source, name] of [
+  ["tesseract.js/dist/worker.min.js", "worker"],
+  ["tesseract.js-core/tesseract-core-lstm.wasm.js", "core"],
+  ["tesseract.js/LICENSE.md", "LICENSE.md"],
+  ["tesseract.js/dist/worker.min.js.LICENSE.txt","worker.LICENSE.txt"],
+  ["tesseract.js-core/LICENSE","core.LICENSE.txt"],
+  ...["eng","chi_sim"].flatMap(code => [
+    ["@tesseract.js-data/"+code+"/"+(code === "chi_sim" ? "4.0.0" : "4.0.0_best_int")+"/"+code+".traineddata.gz", code],
+    ["@tesseract.js-data/"+code+"/package.json", code+".package.json"],
+  ]),
+]) cpSync(root + "node_modules/" + source, ocr + "/" + name);

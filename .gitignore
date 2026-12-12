@@ -24,3 +24,4 @@ dist/
 reports/screenshots/
 reports/browser-local-tests.json
 apps/web/public/pdfjs/
+apps/web/public/ocr/

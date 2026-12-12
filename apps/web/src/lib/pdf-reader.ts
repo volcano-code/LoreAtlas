@@ -77,12 +77,13 @@ export async function openPdf(file: File, signal?: AbortSignal, identify = false
       return withPage(number, request, (page, stop) => extract(page, viewport(page), stop),
         "本页文字过多或文本层无法读取，请查看原页。");
     }
-    function render(number: number, canvas: HTMLCanvasElement, request?: AbortSignal) {
+    function render(number: number, canvas: HTMLCanvasElement, request?: AbortSignal, purpose?: "chi_sim" | "eng") {
       return withPage(number, request, async (page, stop) => {
         const { width, height } = viewport(page);
         // Only one active page. Cap both dimensions and total pixel memory,
         // independently of zoom or screen density.
-        const scale = Math.min(2048 / width, 4096 / height, Math.sqrt(8_000_000 / (width * height)));
+        // Oversized Chinese glyphs increase substitution errors on scanned covers.
+        const scale = Math.min((purpose === "chi_sim" ? 1200 : 2048) / width, 4096 / height, Math.sqrt(8_000_000 / (width * height)));
         const view = page.getViewport({ scale });
         canvas.width = Math.max(1, Math.floor(view.width));
         canvas.height = Math.max(1, Math.floor(view.height));
@@ -117,7 +118,8 @@ export async function readPdfPage(file: File, pageNo: number, signal?: AbortSign
 }
 
 export type PdfHit = { page: number, block: number, text: string };
-export async function searchPdf(pdf: PdfSession, query: string, signal?: AbortSignal, progress?: (page: number) => void) {
+export async function searchPdf(pdf: PdfSession, query: string, signal?: AbortSignal, progress?: (page: number) => void,
+    corrections: Readonly<Record<number,PdfPage>> = {}) {
   const hits: PdfHit[] = [];
   const needle = query.trim().normalize("NFKC").toLowerCase();
   if (!needle || needle.length > 200) throw new PdfError("请输入 1 至 200 个字符。");
@@ -125,7 +127,8 @@ export async function searchPdf(pdf: PdfSession, query: string, signal?: AbortSi
   for (let page = 1; page <= pdf.count; page++) {
     signal?.throwIfAborted();
     try {
-      const result = await pdf.read(page, signal);
+      const original = await pdf.read(page, signal);
+      const result = original.needsOcr ? corrections[page] ?? original : original;
       if (!result.blocks.length) skipped++;
       for (const [block, text] of result.blocks.entries()) {
         const start = text.normalize("NFKC").toLowerCase().indexOf(needle);

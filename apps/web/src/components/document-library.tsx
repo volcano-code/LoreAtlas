@@ -8,9 +8,10 @@ import { Icon } from "./icon";
 import { LocalReader } from "./local-reader";
 import styles from "./document-library.module.css";
 
+export type Binding = {workId:string; editionId:string; title:string};
 type Identity = { id: string; username: string; csrfToken: string };
 
-export function DocumentLibrary({ admin, workId }: { admin?: boolean; workId?: string }) {
+export function DocumentLibrary({ admin, workId, binding }: { binding?: Binding; admin?: boolean; workId?: string }) {
   const auth = useAuth();
   // A file chooser returning to this tab can trigger a session refresh. Hide
   // the previous tree until the same account is confirmed, then reuse it.
@@ -25,7 +26,7 @@ export function DocumentLibrary({ admin, workId }: { admin?: boolean; workId?: s
   return <>
     {status === "loading" && <p className="container page-container" role="status">正在确认账户…</p>}
     {current ? <div hidden={status === "loading"}>
-      <Collection key={current.id} access={{ csrfToken: current.csrfToken }} username={current.username} />
+      <Collection binding={binding} key={current.id + (binding?.editionId ?? "")} access={{ csrfToken: current.csrfToken }} username={current.username} />
     </div> : status !== "loading" && <section className="container page-container page-heading">
       <span className="eyebrow">PERSONAL LIBRARY</span>
       <h1>私有书库</h1>
@@ -56,12 +57,12 @@ function AdminLibrary() {
 
 type Task = (signal: AbortSignal) => Promise<void>;
 
-function Collection({ access, username, clear }: { access: Access; username?: string; clear?: () => void }) {
+function Collection({ access, username, clear, binding }: { binding?: Binding; access: Access; username?: string; clear?: () => void }) {
   const auth = useAuth();
   const admin = "token" in access;
   const work = "workId" in access;
   const [items, setItems] = useState<DocumentItem[]>([]);
-  const [opened, setOpened] = useState<File>();
+  const [opened, setOpened] = useState<{file:File; revisionId?:string}>();
   const [resume, setResume] = useState<DocumentItem>();
   const [progress, setProgress] = useState("");
   const [notice, setNotice] = useState("");
@@ -145,7 +146,7 @@ function Collection({ access, username, clear }: { access: Access; username?: st
     });
   }
 
-  if (opened) return <LocalReader sourceFile={opened} onReturn={() => setOpened(undefined)} />;
+  if (opened) return <LocalReader sourceFile={opened.file} revisionId={opened.revisionId} onReturn={() => setOpened(undefined)} />;
   return <div className={`container page-container ${styles.page}`}>
     <header className={styles.header}>
       <div className="page-heading">
@@ -153,7 +154,7 @@ function Collection({ access, username, clear }: { access: Access; username?: st
         <h1>{admin ? "授权原件管理" : work ? "授权原件" : "私有书库"}</h1>
         <p>{admin ? "只发布有完整授权的版本。授权到期后停止提供原件。"
           : work ? "这里仅列出当前获准公开阅读和获取原件的版本。"
-          : `仅账户 ${username} 可访问。文件加密保存在服务器，本次阅读进度不会同步。`}</p>
+          : `仅账户 ${username} 可访问。文件加密保存在服务器，可选择同步进度、书签和笔记。`}</p>
       </div>
       {admin ? <button className="text-link inline-button" onClick={clear}>退出管理</button>
         : <div className={styles.links}>
@@ -177,13 +178,14 @@ function Collection({ access, username, clear }: { access: Access; username?: st
             {resume.editionId && <p>作品 {resume.workId} · 版次 {resume.editionId}</p>}
             {admin && resume.grantExpiresAt && <p>授权 {resume.evidenceRef} · {new Date(resume.grantExpiresAt).toLocaleString()} 到期</p>}
             <p>重选同一份原文件。系统会核对摘要，沿用先前设置，只补传缺少的分片。</p>
-          </> : <label>书名<input name="title" required maxLength={200} autoComplete="off" placeholder="在书库中显示的名称" /></label>}
+          </> : <label>书名<input name="title" defaultValue={binding?.title} required maxLength={200} autoComplete="off" placeholder="在书库中显示的名称" /></label>}
           <label>{resume ? "重选原文件" : "选择文件"}<input name="file" type="file" accept=".txt,.epub,.pdf" required /></label>
           <p>UTF-8 TXT ≤ 5 MiB，EPUB ≤ 30 MiB，PDF ≤ 100 MiB。未完成的上传保留 24 小时。</p>
-          {!resume && <details open={admin}>
+          {!resume && <details open={admin || !!binding}>
             <summary>{admin ? "版本与授权" : "关联书目（可选）"}</summary>
-            <label>作品编号<input name="workId" maxLength={120} required={admin} /></label>
-            <label>版次编号<input name="editionId" maxLength={120} required={admin} /></label>
+            {binding && <p>请核对手中原件是否为<Link className="text-link" href={"/works/" + binding.workId}>《{binding.title}》</Link>这一版。仅导入你有权保存的文件。</p>}
+            <label>作品编号<input name="workId" defaultValue={binding?.workId} maxLength={120} required={admin} /></label>
+            <label>版次编号<input name="editionId" defaultValue={binding?.editionId} maxLength={120} required={admin} /></label>
             {admin && <>
               <label>授权凭据编号<input name="evidence" required maxLength={128} autoComplete="off" /></label>
               <label>有效期至（当地时间）<input type="datetime-local" name="until" required /></label>
@@ -213,13 +215,13 @@ function Collection({ access, username, clear }: { access: Access; username?: st
           <div className={styles.info}><h3>{row.title}</h3>
             <p>{row.byteLength < 1024 ? row.byteLength + " B" : (row.byteLength / 1024).toFixed(1) + " KiB"} · {row.revisionId ? row.available ? "已导入" : "授权已失效"
               : `已上传 ${row.received.length} / ${Math.ceil(row.byteLength / row.partSize)} 片 · ${new Date(row.expiresAt!).toLocaleString()} 前可续传`}</p>
-            {row.editionId && <p>{admin && row.workId + " · "}版次 {row.editionId}</p>}
+            {row.editionId && <p>{admin && row.workId + " · "}版次 {row.editionId}　{row.workId && !work && <Link className="text-link" href={"/works/"+row.workId}>查看作品</Link>}</p>}
             {row.grantExpiresAt && <p>{admin && row.evidenceRef + " · "}{new Date(row.grantExpiresAt).toLocaleString()} 到期</p>}
           </div>
           {row.available ? <button disabled={!!progress} className="button button-secondary button-small" onClick={() => void run("正在打开…", async signal => {
             const file = await readDocument(access, row, signal, setProgress);
             signal.throwIfAborted();
-            setOpened(file);
+            setOpened({ file, revisionId: !admin && !work ? row.revisionId ?? undefined : undefined });
             window.scrollTo(0, 0);
           })}>打开阅读</button> : !work && !row.revisionId && <button disabled={!!progress} className="button button-secondary button-small" onClick={() => {
             setResume(row);

@@ -7,18 +7,22 @@ import { compareAnchors, locate, pageAnchor, type Anchor } from "@/lib/reader-an
 import { legacyKey, migrateV1, parseV2, positionKey, storePosition, toggleAnchor, type Position } from "@/lib/reader-position";
 import { parseEpub, type EpubDocument, type EpubPosition } from "@/lib/epub-reader";
 import { useAuth } from "./auth-provider";
+import { ReadingSync } from "./reading-sync";
 import { PdfReader } from "./pdf-page";
 import { Icon } from "./icon";
 import { Sigil } from "./art";
 import styles from "./local-reader.module.css";
 
 type Selection = {
+  file: File;
   book: TextBook & { fingerprint: string | null; legacySafe: boolean };
   title: string;
   epub?: EpubDocument;
   remember: boolean;
 };
 type Reading = {
+  file?: File;
+  revisionId?: string;
   book: TextBook;
   title: string;
   epub?: EpubDocument;
@@ -57,7 +61,7 @@ function restore(book: TextBook, digest: string | null, legacySafe: boolean): Pi
   }
 }
 
-export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onReturn?: () => void }) {
+export function LocalReader({ sourceFile, revisionId, onReturn }: { revisionId?: string; sourceFile?: File; onReturn?: () => void }) {
   const [pdf, setPdf] = useState<{ file: File; remember: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<Reading | null>(null);
@@ -69,6 +73,20 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
   const active = useRef<AbortController | null>(null);
   const [pending, setPending] = useState<Selection | null>(null);
   const sequence = useRef(0);
+
+  const owner = useRef<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (sourceFile || auth.status === "loading") return;
+    if (owner.current && owner.current !== auth.user?.id) {
+      sequence.current++;
+      active.current?.abort();
+      setPending(null);
+      setReading(null);
+      setPdf(null);
+      setBusy(false);
+    }
+    owner.current = auth.user?.id;
+  }, [auth.status, auth.user, sourceFile]);
 
   // Returning from the native file chooser may trigger an account refresh.
   // Wait for the guest check before touching the shared browser record.
@@ -86,7 +104,7 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
     if (pending.remember && !maySave) setError("暂时无法确认访客身份。本次仅临时阅读。");
     else if (stored.blocked) setError(stored.blocked);
     else if (pending.remember && !stored.key) setError(unavailable);
-    setReading({ book, epub, title, ...stored });
+    setReading({ file:sourceFile ? undefined : pending.file, revisionId, book, epub, title, ...stored });
     setPending(null);
     setRemember(false);
     setBusy(false);
@@ -116,7 +134,7 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
         ? { ...fromChapters(epub.chapters), fingerprint: save ? await fingerprint(await file.arrayBuffer()) : null, legacySafe: false }
         : await readLocalText(file, save);
       if (request !== sequence.current) return;
-      setPending({ book, epub, remember: save, title: file.name.replace(/\.(txt|epub)$/i, "") || "本机文稿" });
+      setPending({ file, book, epub, remember: save, title: file.name.replace(/\.(txt|epub)$/i, "") || "本机文稿" });
     } catch (cause) {
       if (request === sequence.current) {
         setBusy(false);
@@ -128,7 +146,7 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
     }
   }
 
-  if (pdf) return <PdfReader file={pdf.file} remember={pdf.remember} onClose={message => {
+  if (pdf) return <PdfReader local={!sourceFile} revisionId={revisionId} file={pdf.file} remember={pdf.remember} onClose={message => {
     setPdf(null);
     setRemember(false);
     setError(message ?? "");
@@ -165,7 +183,7 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
       </div>
       <div className={styles.intro}>
         <h1>本机阅读</h1>
-        <p>打开你有权阅读的文本。正文只在当前页面显示，不上传到服务器，也不加入公开书库。</p>
+        <p>打开你有权阅读的文本。正文只在当前页面显示，不上传到服务器，也不加入公开书库。本机扫描版 PDF 可识别简体中文和英文。</p>
         <label className={styles.consent}>
           <input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} disabled={busy || auth.status !== "guest"} />
           在本机记住进度和书签
@@ -173,7 +191,7 @@ export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onRet
         <p className={styles.note}>{auth.status === "guest"
           ? "勾选后只保存文件指纹、阅读位置和书签。下次勾选并打开同一份文件即可续读。共用设备建议不勾选。"
           : auth.status === "loading" ? "正在确认访客身份。你可以直接打开文件临时阅读。"
-          : "本机续读仅限访客。当前可临时阅读，关闭文件后不保留阅读记录。"}</p>
+          : "本机续读仅限访客。登录后可在阅读工具中选择同步位置。"}</p>
         <input type="file" hidden ref={input} accept=".txt,.epub,.pdf,application/pdf,text/plain,application/epub+zip" aria-label="选择 TXT、EPUB 或 PDF 文件"
           onChange={event => {
             const file = event.target.files?.[0];
@@ -380,7 +398,7 @@ function ReaderPages({ reading, warning, onClose }: { reading: Reading; warning:
   }
 
   return <div inert={refreshing} aria-busy={refreshing} className={`container ${styles.reader}`} onKeyDown={event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target instanceof HTMLSelectElement) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       jump(page + (event.key === "ArrowLeft" ? -1 : 1));
@@ -419,6 +437,8 @@ function ReaderPages({ reading, warning, onClose }: { reading: Reading; warning:
           aria-pressed={marked} onClick={() => update(anchor, true)}>
           <Icon name="bookmark" size={16} />{marked ? "移除书签" : "添加书签"}
         </button>
+        <ReadingSync file={reading.file} revisionId={reading.revisionId} position={position}
+          valid={a => locate(pages,a) !== null} apply={setPosition} />
         <div className={styles.settings}>
           <div role="group" aria-label="正文字号">
             <button type="button" aria-label="减小字号" disabled={size <= 15} onClick={() => setSize(size-2)}>A−</button>
@@ -429,7 +449,7 @@ function ReaderPages({ reading, warning, onClose }: { reading: Reading; warning:
         </div>
         <div className={styles.storage}>
           <p className={styles.location}>第 {anchor.blockId+1} 段 · 第 {anchor.graphemeOffset+1} 字　点击正文定位</p>
-          <p role="status">{refreshing ? "正在确认访客身份…" : notice || (key ? "已开启本机续读，不同步到账户。" : "临时阅读，关闭文件后不保留本次进度和书签。")}</p>
+          <p role="status">{refreshing ? "正在确认访客身份…" : notice || (key ? "已开启本机续读，不同步到账户。" : auth.user && (reading.file || reading.revisionId) ? "关闭后不保留未同步的更改。" : "临时阅读，关闭文件后不保留本次进度和书签。")}</p>
           {key && (confirm ? <div>
             <p>清除这份文件的进度和所有书签？</p>
             <button type="button" className="inline-button" onClick={forget}>确认清除</button>
