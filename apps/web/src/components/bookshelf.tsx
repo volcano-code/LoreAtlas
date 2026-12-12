@@ -52,6 +52,7 @@ export function Bookshelf() {
         <div className="shelf-card-content">
           <span className="eyebrow">{categoryInfo(entry.category)?.name}</span><h2><Link href={`/works/${entry.id}`}>{entry.chineseTitle || entry.title}</Link></h2>
           {entry.chineseTitle && <p className="original-title">{entry.title}</p>}<p className="work-author">{entry.author}</p>
+          <Link className="text-link" href={"/read/"+entry.id}>阅读与续读</Link>
           <div className="shelf-card-actions">
             <label className="sr-only" htmlFor={`status-${entry.id}`}>修改 {entry.title} 的阅读状态</label>
             <select id={`status-${entry.id}`} value={entry.status} disabled={shelf.busy} onChange={event => void shelf.setStatus(entry.id, event.target.value as ReadingStatus)}>{statuses.map(status => <option key={status.id} value={status.id}>{status.name}</option>)}</select>

@@ -109,10 +109,16 @@ test('an isolated publisher can release and withdraw a synthetic TXT for anonymo
     expect(visible.status()).toBe(200);
     expect((await visible.text()).includes(evidence)).toBe(false);
     const part = imports + '/' + upload.uploadId + '/parts/0';
-    const [download] = await Promise.all([
-      guest.waitForResponse(web + part),
+    // Export authorization permits separate retrieval, even though reading is now chapter-only.
+    const download = await guest.request.get(part);
+    const fetchedParts:string[]=[];
+    guest.on("request",r=>{if(r.url().includes("/parts/"))fetchedParts.push(r.url())});
+    const [chapter] = await Promise.all([
+      guest.waitForResponse(web + "/api/v1/documents/"+upload.revisionId+"/chapters/0"),
       guest.getByRole('article').filter({ hasText: title }).getByRole('button', { name: '打开阅读' }).click(),
     ]);
+    expect(chapter.status()).toBe(200);
+    expect(fetchedParts).toEqual([]);
     expect(download.status()).toBe(200);
     expect(download.headers()['x-part-sha256']).toBe(sha256);
     await expect(guest.getByRole('article')).toContainText(text);

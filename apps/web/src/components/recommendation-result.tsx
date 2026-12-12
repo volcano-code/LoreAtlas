@@ -40,7 +40,7 @@ export function RecommendationResult({ result, historical = false }: { result: R
                   <p className="recommend-reason">{item.reason}</p>
                   <p className="recommend-evidence">来源依据：{item.evidenceIds.length} 项已关联记录，可在作品页核对。</p>
                   {scores && <details className="retrieval-scores"><summary>查看排序依据</summary><dl><div><dt>BM25</dt><dd>{scores.bm25}</dd></div><div><dt>RRF</dt><dd>{scores.rrf}</dd></div><div><dt>特征分</dt><dd>{scores.feature}</dd></div></dl><p>分数用于本次候选排序，并非推荐置信度或事实真实性概率。不同策略与查询的分数不宜直接比较。</p></details>}
-                  <div className="recommend-card-actions"><Link href={`/works/${item.work.id}`} className="text-link">查看作品与来源<Icon name="arrow" size={15} /></Link><button className="button button-small button-secondary" disabled={!shelf.ready || shelf.busy} onClick={() => void shelf.toggle(item.work)}><Icon name={saved ? "check" : "bookmark"} size={15} />{saved ? "已收藏" : "收藏"}</button></div>
+                  <div className="recommend-card-actions" style={{flexWrap:"wrap"}}><Link href={"/read/"+item.work.id} className="text-link">选择阅读方式</Link><Link href={`/works/${item.work.id}`} className="text-link">查看作品与来源<Icon name="arrow" size={15} /></Link><button className="button button-small button-secondary" disabled={!shelf.ready || shelf.busy} onClick={() => void shelf.toggle(item.work)}><Icon name={saved ? "check" : "bookmark"} size={15} />{saved ? "已收藏" : "收藏"}</button></div>
                 </div>
               </article>;
             })}</div>

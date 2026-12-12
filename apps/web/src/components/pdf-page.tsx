@@ -9,9 +9,9 @@ import { Icon } from "./icon";
 import reader from "./local-reader.module.css";
 import styles from "./pdf-page.module.css";
 
-type Props = { local?:boolean, revisionId?:string, file: File, remember?: boolean, onClose: (error?: string) => void };
+type Props = { localOnly?:boolean, local?:boolean, revisionId?:string, file: File, remember?: boolean, onClose: (error?: string) => void };
 
-export function PdfReader({ local, revisionId, file, remember = false, onClose }: Props) {
+export function PdfReader({ localOnly, local, revisionId, file, remember = false, onClose }: Props) {
   const [pdf, setPdf] = useState<PdfSession | null>(null);
   const close = useRef(onClose);
   useLayoutEffect(() => { close.current = onClose; });
@@ -28,7 +28,7 @@ export function PdfReader({ local, revisionId, file, remember = false, onClose }
     <p role="status">正在本机打开 PDF…</p>
     <button type="button" className="button button-secondary" onClick={() => onClose()}>取消打开</button>
   </div>;
-  return <PdfView local={local} file={file} revisionId={revisionId} pdf={pdf} title={file.name.replace(/\.pdf$/i, "") || "本机 PDF"} remember={remember} onClose={onClose} />;
+  return <PdfView localOnly={localOnly} local={local} file={file} revisionId={revisionId} pdf={pdf} title={file.name.replace(/\.pdf$/i, "") || "本机 PDF"} remember={remember} onClose={onClose} />;
 }
 
 type Jump = (page: number, blocks?: number[]) => void;
@@ -144,7 +144,7 @@ function Original({ pdf, number, zoom, selecting, boxes, selected, select }: {
   </div>;
 }
 
-function PdfView({ pdf, title, remember, onClose, local, file, revisionId }: Props & {
+function PdfView({ pdf, title, remember, onClose, localOnly, local, file, revisionId }: Props & {
   pdf: PdfSession, title: string, remember: boolean, onClose: Props["onClose"],
 }) {
   const progress = usePdfProgress(pdf, remember, onClose);
@@ -222,7 +222,7 @@ function PdfView({ pdf, title, remember, onClose, local, file, revisionId }: Pro
         </select>
         <button className={`button button-secondary button-small ${reader.mark}`} aria-pressed={progress.marked}
           onClick={() => progress.update(number, true)}><Icon name="bookmark" size={16} />{progress.marked ? "移除书签" : "添加书签"}</button>
-        <ReadingSync pdf file={local ? file : undefined} revisionId={revisionId} position={progress.position}
+        <ReadingSync pdf file={local && !localOnly ? file : undefined} revisionId={revisionId} position={progress.position}
           valid={a => a.spineIndex >= 0 && a.spineIndex < pdf.count && a.blockId === 0 && a.graphemeOffset === 0}
           apply={p => { progress.apply(p); setSelected([]); setHint(""); setSelecting(false); }} />
         <div className={reader.storage}>

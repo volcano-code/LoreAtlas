@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { fingerprint } from "@/lib/local-text";
 import { compareAnchors, type Anchor } from "@/lib/reader-anchor";
 import type { Position } from "@/lib/reader-position";
+import { discardRevision } from "@/lib/library-api";
 import { useAuth } from "./auth-provider";
 import styles from "./reader-actions.module.css";
 
@@ -46,6 +47,21 @@ function Sync({ account, token, file, revisionId, position, apply, valid, pdf }:
       bookmarks: file || !state.version ? local.bookmarks : bookmarks(state).map(m => m.anchor).sort(compareAnchors),
     });
     setEditing(undefined);
+  }
+
+  async function clearReference() {
+    if (!token || !file || !id.current || active.current || !window.confirm("清除这份文件的云端位置并停止同步？本机原件不受影响。")) return;
+    const controller=new AbortController();
+    active.current=controller;
+    setBusy(true);
+    try {
+      await discardRevision(id.current,token,controller.signal);
+      setCloud(undefined);
+      setConflict(undefined);
+      setError("");
+      id.current="";
+    } catch { setError("未确认清除，请检查网络和登录状态。"); }
+    finally { active.current=null; setBusy(false); }
   }
 
   async function sync(base?: Snapshot, extra?: Change, positionOnly = false) {
@@ -147,6 +163,7 @@ function Sync({ account, token, file, revisionId, position, apply, valid, pdf }:
           </div>)}</div>
       </>}
     </>}
+    {file && cloud && <button disabled={busy} className={styles.link} onClick={clearReference}>清除云端位置</button>}
     {busy && <p role="status">正在同步…</p>}
     {error && <p role="alert">{error}</p>}
   </>;

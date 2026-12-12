@@ -102,6 +102,15 @@ test.describe('private encrypted library', () => {
       await confirm(page);
       await button(page, '上传至私有书库').click();
       const row = page.getByRole('article').filter({hasText: name});
+      await row.getByRole('button', {name: type === 'pdf' ? '逐页阅读' : '逐章阅读'}).click({ timeout: 15000 });
+      if (type === 'pdf') {
+        await expect(page.getByRole('img',{name:'PDF 第 1 页'})).toBeVisible({timeout:10000});
+        await button(page,'下一页').click();
+        await expect(page.getByRole('img',{name:'PDF 第 2 页'})).toBeVisible({timeout:10000});
+        await button(page,'重排本页文字').click();
+        await expect(page.getByRole('article')).toContainText('SearchPdf-8237');
+      } else await expect(page.getByRole('article')).toContainText('PrivateBook-8243',{timeout:10000});
+      await button(page,'关闭阅读').click();
       await row.getByRole('button', {name: '打开阅读'}).click({ timeout: 15000 });
       if (type === 'pdf') await expect(page.getByRole('img', {name: 'PDF 第 1 页'})).toBeVisible();
       else await expect(page.locator('article[aria-labelledby="chapter-title"]')).toContainText('PrivateBook-8243');

@@ -89,6 +89,10 @@ test("position-only links match across renames and never send book or annotation
     await expect(second.getByRole("button",{name:"添加书签"})).toBeVisible();
     await open(second,"original.txt",Buffer.concat([guide,Buffer.from("\nOther")]));
     await expect(second.getByText(/云端版本 0/)).toBeVisible();
+    page.once("dialog",d=>d.accept());
+    await click(page,"清除云端位置");
+    await click(page,"启用位置同步");
+    await expect(page.getByText(/云端版本 0/)).toBeVisible();
     expect(bodies.join("")).not.toMatch(/original|renamed|Horus|False Gods|bookmark/);
     expect(bodies.join("")).not.toContain(createHash("sha256").update(guide).digest("hex"));
   } finally { await second.close(); }

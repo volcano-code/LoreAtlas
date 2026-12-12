@@ -5,6 +5,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { DocumentSessionChanged, importFile, listDocuments, readDocument, removeDocument, type Access, type DocumentItem } from "@/lib/document-import";
 import { useAuth } from "./auth-provider";
 import { Icon } from "./icon";
+import { ChapterReader } from "./chapter-reader";
+import { discardRevision } from "@/lib/library-api";
 import { LocalReader } from "./local-reader";
 import styles from "./document-library.module.css";
 
@@ -62,6 +64,7 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
   const admin = "token" in access;
   const work = "workId" in access;
   const [items, setItems] = useState<DocumentItem[]>([]);
+  const [chapter,setChapter]=useState<DocumentItem>();
   const [opened, setOpened] = useState<{file:File; revisionId?:string}>();
   const [resume, setResume] = useState<DocumentItem>();
   const [progress, setProgress] = useState("");
@@ -139,13 +142,18 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
   function remove(row: DocumentItem) {
     if (!window.confirm(`确定删除《${row.title}》及其全部分片？此操作无法撤销。`)) return;
     void run("正在删除…", async signal => {
-      await removeDocument(access, row, signal);
+      let purgeId;
+      if ("csrfToken" in access && row.revisionId) {
+        purgeId=await discardRevision(row.revisionId,access.csrfToken,signal);
+      } else await removeDocument(access, row, signal);
       setItems(old => old.filter(item => item.uploadId !== row.uploadId));
       if (resume?.uploadId === row.uploadId) setResume(undefined);
-      setNotice("文件已删除。");
+      setNotice(purgeId ? "文件已删除。已阻止访问，后台清理编号 "+purgeId : "文件已删除。");
     });
   }
 
+  if (chapter?.revisionId) return <ChapterReader title={chapter.title} revisionId={chapter.revisionId}
+    workId={chapter.workId ?? undefined} token={"csrfToken" in access ? access.csrfToken:null} close={()=>setChapter(undefined)}/>;
   if (opened) return <LocalReader sourceFile={opened.file} revisionId={opened.revisionId} onReturn={() => setOpened(undefined)} />;
   return <div className={`container page-container ${styles.page}`}>
     <header className={styles.header}>
@@ -154,7 +162,7 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
         <h1>{admin ? "授权原件管理" : work ? "授权原件" : "私有书库"}</h1>
         <p>{admin ? "只发布有完整授权的版本。授权到期后停止提供原件。"
           : work ? "这里仅列出当前获准公开阅读和获取原件的版本。"
-          : `仅账户 ${username} 可访问。文件加密保存在服务器，可选择同步进度、书签和笔记。`}</p>
+          : `仅账户 ${username} 可访问。文件加密保存在服务器，逐章阅读只取当前章节。打开阅读会取回完整原件，可选择同步进度、书签和笔记。`}</p>
       </div>
       {admin ? <button className="text-link inline-button" onClick={clear}>退出管理</button>
         : <div className={styles.links}>
@@ -218,7 +226,10 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
             {row.editionId && <p>{admin && row.workId + " · "}版次 {row.editionId}　{row.workId && !work && <Link className="text-link" href={"/works/"+row.workId}>查看作品</Link>}</p>}
             {row.grantExpiresAt && <p>{admin && row.evidenceRef + " · "}{new Date(row.grantExpiresAt).toLocaleString()} 到期</p>}
           </div>
+          {row.available && !admin && !work && <button className="inline-button" disabled={!!progress}
+            onClick={()=>setChapter(row)}>{row.format==="pdf"?"逐页阅读":"逐章阅读"}</button>}
           {row.available ? <button disabled={!!progress} className="button button-secondary button-small" onClick={() => void run("正在打开…", async signal => {
+            if (work || admin) { setChapter(row); return; }
             const file = await readDocument(access, row, signal, setProgress);
             signal.throwIfAborted();
             setOpened({ file, revisionId: !admin && !work ? row.revisionId ?? undefined : undefined });

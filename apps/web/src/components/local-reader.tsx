@@ -61,7 +61,7 @@ function restore(book: TextBook, digest: string | null, legacySafe: boolean): Pi
   }
 }
 
-export function LocalReader({ sourceFile, revisionId, onReturn }: { revisionId?: string; sourceFile?: File; onReturn?: () => void }) {
+export function LocalReader({ sourceFile, revisionId, onReturn, localOnly }: { localOnly?: boolean; revisionId?: string; sourceFile?: File; onReturn?: () => void }) {
   const [pdf, setPdf] = useState<{ file: File; remember: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<Reading | null>(null);
@@ -104,7 +104,7 @@ export function LocalReader({ sourceFile, revisionId, onReturn }: { revisionId?:
     if (pending.remember && !maySave) setError("暂时无法确认访客身份。本次仅临时阅读。");
     else if (stored.blocked) setError(stored.blocked);
     else if (pending.remember && !stored.key) setError(unavailable);
-    setReading({ file:sourceFile ? undefined : pending.file, revisionId, book, epub, title, ...stored });
+    setReading({ file:sourceFile || localOnly ? undefined : pending.file, revisionId, book, epub, title, ...stored });
     setPending(null);
     setRemember(false);
     setBusy(false);
@@ -146,7 +146,7 @@ export function LocalReader({ sourceFile, revisionId, onReturn }: { revisionId?:
     }
   }
 
-  if (pdf) return <PdfReader local={!sourceFile} revisionId={revisionId} file={pdf.file} remember={pdf.remember} onClose={message => {
+  if (pdf) return <PdfReader local={!sourceFile} localOnly={localOnly} revisionId={revisionId} file={pdf.file} remember={pdf.remember} onClose={message => {
     setPdf(null);
     setRemember(false);
     setError(message ?? "");
@@ -191,7 +191,7 @@ export function LocalReader({ sourceFile, revisionId, onReturn }: { revisionId?:
         <p className={styles.note}>{auth.status === "guest"
           ? "勾选后只保存文件指纹、阅读位置和书签。下次勾选并打开同一份文件即可续读。共用设备建议不勾选。"
           : auth.status === "loading" ? "正在确认访客身份。你可以直接打开文件临时阅读。"
-          : "本机续读仅限访客。登录后可在阅读工具中选择同步位置。"}</p>
+           : localOnly ? "本次阅读记录不会同步到账户。" : "本机续读仅限访客。登录后可在阅读工具中选择同步位置。"}</p>
         <input type="file" hidden ref={input} accept=".txt,.epub,.pdf,application/pdf,text/plain,application/epub+zip" aria-label="选择 TXT、EPUB 或 PDF 文件"
           onChange={event => {
             const file = event.target.files?.[0];
