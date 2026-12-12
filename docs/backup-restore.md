@@ -130,7 +130,9 @@ M6 普通重启可继续处理同一数据库中尚未认领的 `queued` 任务�
 
 ## 6. 失败如何处理
 
-正常命令向 stdout 输出一条 JSON，`schemaVersion=1`。成功退出 `0`，失败退出 `2`，用户中断退出 `130`；`--help` 只显示帮助。报告只含固定错误说明、状态和聚合值，不输出 raw SQL、私有响应、命令环境、密码或 PostgreSQL stderr。PostgreSQL 返回非零、达到期限或产生诊断输出时，都不会被报告为成功。
+正常命令向 stdout 输出一条 JSON，`schemaVersion=1`。成功退出 `0`，失败退出 `2`，用户中断退出 `130`；`--help` 只显示帮助。数据库命令失败时可查看 `stage`、`tool` 和子进程返回的 `exitCode`。报告不输出原始 SQL、私有响应、命令环境、密码或 PostgreSQL stderr。PostgreSQL 返回非零、达到期限或产生诊断输出时，都不会被报告为成功。
+
+若 `stage=check_tools`，程序还在检查客户端版本。可在同一隔离项目中运行 `docker compose exec -T db pg_dump --version` 和 `docker compose exec -T db pg_restore --version`。PostgreSQL 16 的这两个工具要求 `--version` 位于首个参数位置，探测版本时无需数据库角色。实际连接仍指定 `--username=loreatlas`。
 
 | 典型错误 | 行为及处理 |
 | --- | --- |
@@ -171,7 +173,7 @@ python3 scripts/backup_restore_smoke.py \
 
 演练直接应用真实迁移 SQL，使用明确标记的合成 Flyway history 和合成账户／任务，目录来源与作品取自已有种子；它不替代应用实际启动时的 Flyway 验证。它先备份，再在源库模拟注销和任务完成，再恢复新库，比较所有保留表以及运行事件前缀。故障分支实际运行 `pg_restore`，验证损坏归档被拒绝、已有目标未改、新失败目标保留，以及非法活动事件导致整个恢复清理事务回滚。
 
-输出的 `report.json` 只有检查名称、数量、归档哈希和明确测试范围，可以作为 CI artifact；`inspection.json` 记录随机库名用于本机检查。**只上传 `report.json`，不能上传整个 output 目录。** `modelCallsMadeByTool=0` 表示这些脚本没有模型调用路径；是否存在应用级重复执行，需要另外的 worker / HTTP 验收。
+演练创建并验证新的私有目录后，成功、失败和用户中断均会尝试写入本次 `report.json`，不会写入已有目录。成功报告记录检查名称、数量、归档哈希和测试范围。失败报告保留错误码及可用的阶段、工具和退出码，不含测试库名。若文件写入失败，查看 stdout 的脱敏 JSON。**演练目录只允许上传 `report.json`，不能上传整个目录。** `inspection.json` 中的随机库名仅供本机检查。`modelCallsMadeByTool=0` 表示这些脚本没有模型调用路径；是否存在应用级重复执行，需要另外的 worker / HTTP 验收。
 
 本轮开发环境已执行 PostgreSQL 16.15 原生客户端的 13 项真实数据库演练及备份 CLI 单元测试。Docker / Compose 执行结果须以实际 CI 或本机运行报告为准，不能用 native 结果替代。应用层验收由 `scripts/verify-stack.py` 的恢复检查单独记录。
 

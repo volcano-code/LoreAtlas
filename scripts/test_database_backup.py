@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import patch
 
 import database_backup as db
+import backup_restore_smoke as smoke
 
 
 def schema():
@@ -25,7 +26,7 @@ class FakePostgres:
     def check_tools(self):
         self.operations.append(("tools",))
 
-    def query(self, database, sql):
+    def query(self, database, sql, *, stage):
         self.operations.append(("query", database, sql))
         if sql.startswith("SELECT EXISTS"):
             return b"t\n" if self.exists else b"f\n"
@@ -208,6 +209,53 @@ class DatabaseBackupTest(unittest.TestCase):
         self.assertIn("--username=loreatlas", command)
         self.assertNotIn("sh", command)
         self.assertNotIn("-c", command)
+
+    def test_compose_probes_versions_before_any_connection_options(self):
+        pg = db.Postgres("compose")
+        with patch("database_backup.shutil.which", return_value="/usr/bin/docker"):
+            for tool in ("psql", "pg_dump", "pg_restore"):
+                command = pg.command(tool, ["--version"])
+                self.assertEqual(command[-5:], ["exec", "-T", "db", tool, "--version"])
+                connected = pg.command(tool, ["--dbname=fixture"])
+                self.assertEqual(connected[-3:], [tool, "--username=loreatlas", "--dbname=fixture"])
+
+    def test_drill_preserves_sanitized_failure_and_refuses_existing_output(self):
+        def fail_probe(command, **kwargs):
+            if "pg_dump" in command:
+                kwargs["stderr"].write(b"private-stderr")
+                return subprocess.CompletedProcess(command, 1, stdout=b"private-stdout")
+            return subprocess.CompletedProcess(command, 0, stdout=b"psql (PostgreSQL) 16.16\n")
+
+        output, diagnostics = io.StringIO(), io.StringIO()
+        arguments = ["--transport", "compose", "--output", str(self.output)]
+        with patch("database_backup.shutil.which", return_value="/usr/bin/docker"), \
+                patch("database_backup.subprocess.run", side_effect=fail_probe), \
+                redirect_stdout(output), redirect_stderr(diagnostics):
+            self.assertEqual(smoke.main(arguments), 2)
+        path = self.output / "report.json"
+        report = json.loads(path.read_text())
+        self.assertEqual(report, json.loads(output.getvalue()))
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["transport"], "compose")
+        self.assertFalse(report["automaticCleanup"])
+        self.assertEqual(report["error"]["code"], "PG_COMMAND_FAILED")
+        self.assertEqual((report["stage"], report["tool"], report["exitCode"]), ("check_tools", "pg_dump", 1))
+        self.assertNotIn("private-", output.getvalue())
+        self.assertNotIn("loreatlas_drill_", path.read_text())
+        self.assertEqual(diagnostics.getvalue(), "")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(smoke.main(arguments), 2)
+        self.assertEqual(report, json.loads(path.read_text()))
+
+    def test_nested_cli_failure_keeps_only_safe_command_diagnostics(self):
+        with patch.object(db.Postgres, "check_tools", side_effect=db.BackupError(
+                "PG_COMMAND_FAILED", "sensitive message", stage="check_tools",
+                tool="pg_restore", exitCode=1, extra="private details")):
+            error = self.expect_code("PG_COMMAND_FAILED", smoke.invoke,
+                                     ["restore-to-new", "--backup", str(self.saved()), "--database", "fixture"], "restored")
+        self.assertEqual(error.facts, {"stage": "check_tools", "tool": "pg_restore", "exitCode": 1})
+        self.assertNotIn("sensitive", error.message)
 
     def test_tool_timeout_and_diagnostics_are_sanitized(self):
         pg = db.Postgres()

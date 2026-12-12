@@ -162,15 +162,25 @@ class Postgres:
             docker = shutil.which("docker")
             if not docker:
                 fail("TOOL_NOT_FOUND", "Docker with the Compose plugin is required for this transport.")
+            # PG16 pg_dump and pg_restore require --version as their first
+            # argument. Only operations that connect need the fixed DB role.
+            role = [] if arguments == ["--version"] else ["--username=loreatlas"]
             return [docker, "compose", "--project-directory", str(ROOT), "-f", str(ROOT / "compose.yml"),
-                    "exec", "-T", "db", tool, "--username=loreatlas", *arguments]
+                    "exec", "-T", "db", tool, *role, *arguments]
         binary = str(self.pg_bin / tool) if self.pg_bin else shutil.which(tool)
         if not binary or not Path(binary).is_file():
             fail("TOOL_NOT_FOUND", "PostgreSQL 16 client tools are required; set --pg-bin or PATH.")
         return [binary, *arguments]
 
-    def run(self, tool, arguments, *, input_bytes=None, input_file=None, output_file=None):
-        command = self.command(tool, arguments)
+    def run(self, tool, arguments, *, stage="command", input_bytes=None, input_file=None, output_file=None):
+        # Callers supply fixed stage names, never database names, SQL or paths.
+        facts = {"stage": stage, "tool": tool}
+        try:
+            command = self.command(tool, arguments)
+        except BackupError as error:
+            if error.code == "TOOL_NOT_FOUND":
+                error.facts.update(facts)
+            raise
         kwargs = {"env": self.env, "cwd": ROOT,
                   "stdout": output_file if output_file is not None else subprocess.PIPE,
                   "timeout": self.timeout, "check": False}
@@ -185,31 +195,33 @@ class Postgres:
             try:
                 result = subprocess.run(command, stderr=diagnostics, **kwargs)
             except subprocess.TimeoutExpired:
-                fail("PG_COMMAND_TIMEOUT", "A database operation exceeded its deadline; no automatic cleanup is attempted.")
+                fail("PG_COMMAND_TIMEOUT", "A database operation exceeded its deadline; no automatic cleanup is attempted.", **facts)
             except OSError:
-                fail("PG_COMMAND_UNAVAILABLE", "The selected database transport could not be started.")
+                fail("PG_COMMAND_UNAVAILABLE", "The selected database transport could not be started.", **facts)
             diagnostics.seek(0)
             warned = bool(diagnostics.read(1))
         if result.returncode:
             fail("PG_COMMAND_FAILED", "A database operation failed; check connection, privileges and the selected transport without sharing credentials.",
-                 exitCode=result.returncode)
+                 exitCode=result.returncode, **facts)
         if warned:
-            fail("PG_DIAGNOSTIC_OUTPUT", "The database tool emitted a diagnostic; this operation is not reported as a clean backup or restore.")
+            fail("PG_DIAGNOSTIC_OUTPUT", "The database tool emitted a diagnostic; this operation is not reported as a clean backup or restore.",
+                 exitCode=result.returncode, **facts)
         output = result.stdout or b""
         if len(output) > MAX_QUERY_BYTES:
-            fail("PG_OUTPUT_TOO_LARGE", "Database metadata exceeded its output bound.")
+            fail("PG_OUTPUT_TOO_LARGE", "Database metadata exceeded its output bound.", **facts)
         return output
 
-    def query(self, database: str, sql: str):
+    def query(self, database: str, sql: str, *, stage="query"):
         return self.run("psql", ["--no-psqlrc", "--no-password", "--quiet", "--tuples-only", "--no-align",
                                   "--set=ON_ERROR_STOP=1", "--dbname=" + database_name(database)],
-                        input_bytes=sql.encode())
+                        stage=stage, input_bytes=sql.encode())
 
     def check_tools(self):
         for tool in ("psql", "pg_dump", "pg_restore"):
-            version = self.run(tool, ["--version"]).decode("ascii", errors="replace")
+            version = self.run(tool, ["--version"], stage="check_tools").decode("ascii", errors="replace")
             if not re.search(r"\(PostgreSQL\) 16(?:\.|\s|$)", version):
-                fail("UNSUPPORTED_POSTGRES_VERSION", "This release supports PostgreSQL 16 clients and server.")
+                fail("UNSUPPORTED_POSTGRES_VERSION", "This release supports PostgreSQL 16 clients and server.",
+                     stage="check_tools", tool=tool)
 
 
 def schema_observation(pg: Postgres, database: str):
@@ -220,7 +232,7 @@ def schema_observation(pg: Postgres, database: str):
       'migrations',(SELECT json_agg(row_to_json(m) ORDER BY m.installed_rank) FROM
         (SELECT installed_rank,version,script,checksum,success FROM public.flyway_schema_history
          ORDER BY installed_rank LIMIT 101) m));""" % tables
-    observation = strict_json(pg.query(database, sql))
+    observation = strict_json(pg.query(database, sql, stage="schema_observation"))
     if not isinstance(observation, dict) or type(observation.get("serverVersionNum")) is not int:
         fail("UNSUPPORTED_DATABASE", "Database version or schema metadata is invalid.")
     if not 160000 <= observation["serverVersionNum"] < 170000:
@@ -254,7 +266,7 @@ def backup(pg: Postgres, database: str, output: Path):
     private_directory(output)
     partial = output / (DUMP_NAME + ".partial")
     with private_create(partial) as target:
-        pg.run("pg_dump", ["--no-password", "--format=custom", "--dbname=" + database], output_file=target)
+        pg.run("pg_dump", ["--no-password", "--format=custom", "--dbname=" + database], stage="dump", output_file=target)
         target.flush()
         os.fsync(target.fileno())
     with private_read(partial) as source:
@@ -349,28 +361,29 @@ def restore_to_new(pg: Postgres, backup_dir: Path, database: str):
     if not verified["compatibleWithCheckout"]:
         fail("INCOMPATIBLE_CHECKOUT", "Use the checkout whose migration files match this backup before attempting a recovery.")
     pg.check_tools()
-    exists = pg.query("postgres", "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='" + database + "');").strip()
+    exists = pg.query("postgres", "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname='" + database + "');",
+                      stage="check_target").strip()
     if exists == b"t":
         fail("TARGET_ALREADY_EXISTS", "The target database already exists; it has not been changed.", targetCreated=False)
     if exists != b"f":
         fail("INVALID_DATABASE_RESPONSE", "Could not establish whether the target database exists.")
     try:
-        pg.query("postgres", 'CREATE DATABASE "' + database + '" TEMPLATE template0;')
+        pg.query("postgres", 'CREATE DATABASE "' + database + '" TEMPLATE template0;', stage="create_target")
     except BackupError as error:
-        fail(error.code, error.message, creationOutcome="unknown", automaticDropAttempted=False)
+        fail(error.code, error.message, **error.facts, creationOutcome="unknown", automaticDropAttempted=False)
     try:
-        pg.query("postgres", 'REVOKE CONNECT ON DATABASE "' + database + '" FROM PUBLIC;')
+        pg.query("postgres", 'REVOKE CONNECT ON DATABASE "' + database + '" FROM PUBLIC;', stage="revoke_connect")
         with private_read(backup_dir / DUMP_NAME) as source:
             digest, size = hash_dump(source)
             if digest != manifest["archive"]["sha256"] or size != manifest["archive"]["bytes"]:
                 fail("ARCHIVE_MISMATCH", "Archive changed before restore; the new target is retained for inspection.")
             pg.run("pg_restore", ["--no-password", "--no-owner", "--no-privileges", "--exit-on-error",
-                                   "--single-transaction", "--dbname=" + database], input_file=source)
+                                   "--single-transaction", "--dbname=" + database], stage="restore_archive", input_file=source)
         restored = schema_observation(pg, database)
         before = manifest.get("observedBeforeDump")
         if not isinstance(before, dict) or restored["migrations"] != before.get("migrations"):
             fail("RESTORED_SCHEMA_MISMATCH", "Archived migrations differ from the separately observed pre-dump state; do not start the application.")
-        counts = strict_json(pg.query(database, QUARANTINE_SQL))
+        counts = strict_json(pg.query(database, QUARANTINE_SQL, stage="quarantine"))
         if (not isinstance(counts, dict) or set(counts) != {"sessionsRevoked", "activeRunsInterrupted", "claimsCleared"}
                 or any(type(value) is not int or value < 0 for value in counts.values())):
             fail("INVALID_RECOVERY_REPORT", "Recovery could not verify its state-transition counters.")

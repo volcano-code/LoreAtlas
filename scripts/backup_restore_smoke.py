@@ -138,32 +138,41 @@ def fixture(pg, database):
             statements.append(insert("recommendation_run_events", {"run_id": run_id, "sequence": sequence,
                 "event_type": event_type, "data_json": data, "created_at": now}))
     statements.append("COMMIT;")
-    pg.query(database, "\n".join(statements))
+    pg.query(database, "\n".join(statements), stage="load_fixture")
     return {"runIds": run_ids, "sessions": sessions, "secrets": [password, password_hash, secret_marker, *sessions]}
 
 
 def snapshot(pg, database):
-    tables = backup.strict_json(pg.query(database, "SELECT json_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public';"))
+    tables = backup.strict_json(pg.query(database,
+        "SELECT json_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public';", stage="snapshot_tables"))
     require(isinstance(tables, list), "FIXTURE_TABLES_MISSING")
     result = {}
     for table in tables:
         require(isinstance(table, str) and backup.DATABASE_NAME.fullmatch(table), "UNEXPECTED_FIXTURE_TABLE")
         result[table] = backup.strict_json(pg.query(database,
-            "SELECT COALESCE(json_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::json) FROM public." + table + " t;"))
+            "SELECT COALESCE(json_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]'::json) FROM public." + table + " t;",
+            stage="snapshot_rows"))
     return result
 
 
 def exists(pg, database):
-    return pg.query("postgres", "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname=" + literal(database) + ");").strip() == b"t"
+    return pg.query("postgres", "SELECT EXISTS(SELECT 1 FROM pg_database WHERE datname=" + literal(database) + ");",
+                    stage="check_drill_database").strip() == b"t"
 
 
-def invoke(arguments, expected_status, expected_code=None):
+def invoke(arguments, expected_status, expected_code=None, *, expected_stage=None):
     # Exercise the production CLI parser, exact JSON output and exit status while
     # keeping intentionally failing tool diagnostics away from distributable logs.
     capture = io.StringIO()
     with contextlib.redirect_stdout(capture):
         exit_code = backup.main(arguments)
     result = backup.strict_json(capture.getvalue())
+    # Keep the failing operation visible when the production CLI fails inside
+    # the drill. Never copy a whole CLI response to the shareable report.
+    if result.get("status") == "failed" and (
+            result["error"]["code"] != expected_code or (expected_stage and result.get("stage") != expected_stage)):
+        raise backup.BackupError(result["error"]["code"], "An isolated backup or restore command failed.",
+                                 **diagnostics(result))
     require(exit_code == (2 if expected_status == "failed" else 0), "CLI_EXIT_STATUS_MISMATCH")
     require(result.get("status") == expected_status, "CLI_REPORT_STATUS_MISMATCH")
     if expected_code:
@@ -215,8 +224,6 @@ def assert_recovered(before, after):
 
 
 def drill(args):
-    args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
-    backup.private_directory(args.output)
     suffix = secrets.token_hex(8)
     names = {key: "loreatlas_drill_" + key + "_" + suffix for key in ("src", "dst", "corrupt", "badarchive", "badhistory")}
     private_json(args.output / "inspection.json", {"schemaVersion": 1, "syntheticOnly": True,
@@ -229,7 +236,7 @@ def drill(args):
         pg = backup.Postgres(args.transport, args.pg_bin, args.timeout_seconds, env)
         pg.check_tools()
         require(not any(exists(pg, name) for name in names.values()), "RANDOM_TEST_DATABASE_COLLISION")
-        pg.query("postgres", 'CREATE DATABASE "' + names["src"] + '" TEMPLATE template0;')
+        pg.query("postgres", 'CREATE DATABASE "' + names["src"] + '" TEMPLATE template0;', stage="create_source")
         state = fixture(pg, names["src"])
         before = snapshot(pg, names["src"])
         bundle = args.output / "valid"
@@ -243,7 +250,8 @@ def drill(args):
         queued = state["runIds"]["queued"]
         pg.query(names["src"], "BEGIN; DELETE FROM public.account_sessions WHERE token_hash=" + literal(state["sessions"][0]) + ";"
             + "UPDATE public.recommendation_runs SET status='succeeded',finished_at=CURRENT_TIMESTAMP,last_sequence=2,result_json='{}' WHERE id=" + literal(queued) + ";"
-            + "INSERT INTO public.recommendation_run_events SELECT id,2,'terminal','{\"status\":\"succeeded\"}',finished_at FROM public.recommendation_runs WHERE id=" + literal(queued) + "; COMMIT;")
+            + "INSERT INTO public.recommendation_run_events SELECT id,2,'terminal','{\"status\":\"succeeded\"}',finished_at FROM public.recommendation_runs WHERE id=" + literal(queued) + "; COMMIT;",
+            stage="advance_source")
         advanced_source = snapshot(pg, names["src"])
         require(len(advanced_source["account_sessions"]) == 1 and next(row for row in advanced_source["recommendation_runs"] if row["id"] == queued)["status"] == "succeeded", "SOURCE_TIME_DIFFERENCE_NOT_ESTABLISHED")
         checks.append("source_logout_and_completion_after_backup")
@@ -268,16 +276,20 @@ def drill(args):
         checks.append("corrupt_dump_refused_before_database_creation")
         malformed = args.output / "badarchive"
         clone_bundle(bundle, malformed, b"PGDMPintentionally-invalid-test-archive", update_digest=True)
-        failure = invoke(["restore-to-new", "--backup", str(malformed), "--database", names["badarchive"], *common], "failed", "PG_COMMAND_FAILED")
+        failure = invoke(["restore-to-new", "--backup", str(malformed), "--database", names["badarchive"], *common],
+                         "failed", "PG_COMMAND_FAILED", expected_stage="restore_archive")
         require(failure["targetRetained"] is True and failure["automaticDropAttempted"] is False and exists(pg, names["badarchive"]), "RESTORE_FAILURE_TARGET_NOT_RETAINED")
-        require(pg.query(names["badarchive"], "SELECT COUNT(*) FROM pg_tables WHERE schemaname='public';").strip() == b"0", "FAILED_ARCHIVE_PARTIALLY_RESTORED")
+        require(pg.query(names["badarchive"], "SELECT COUNT(*) FROM pg_tables WHERE schemaname='public';",
+                         stage="check_failed_restore").strip() == b"0", "FAILED_ARCHIVE_PARTIALLY_RESTORED")
         checks.append("real_pg_restore_failure_retains_empty_new_target")
         running = state["runIds"]["running"]
-        pg.query(names["src"], "DELETE FROM public.recommendation_run_events WHERE run_id=" + literal(running) + " AND sequence=2;")
+        pg.query(names["src"], "DELETE FROM public.recommendation_run_events WHERE run_id=" + literal(running) + " AND sequence=2;",
+                 stage="invalidate_history")
         invalid_before = snapshot(pg, names["src"])
         invalid_bundle = args.output / "badhistory"
         invoke(["backup", "--database", names["src"], "--output", str(invalid_bundle), *common], "backed_up")
-        failure = invoke(["restore-to-new", "--backup", str(invalid_bundle), "--database", names["badhistory"], *common], "failed", "PG_COMMAND_FAILED")
+        failure = invoke(["restore-to-new", "--backup", str(invalid_bundle), "--database", names["badhistory"], *common],
+                         "failed", "PG_COMMAND_FAILED", expected_stage="quarantine")
         require(failure["targetRetained"] and not failure["applicationStarted"]
             and snapshot(pg, names["badhistory"]) == invalid_before, "QUARANTINE_FAILURE_WAS_NOT_ATOMIC")
         require(snapshot(pg, names["dst"]) == after, "FAILURE_CHANGED_SUCCESSFUL_TARGET")
@@ -290,31 +302,55 @@ def drill(args):
         "databasesCreated": 4, "databasesAutomaticallyDropped": 0,
         "retainedInspection": "inspection.json contains generated test database names, no credentials."}
     require(not any(secret in json.dumps(report) for secret in state["secrets"]), "PRIVATE_VALUE_IN_REPORT")
-    private_json(args.output / "report.json", report)
     return report
 
 
-def main():
+def diagnostics(facts):
+    return {key: facts[key] for key in ("stage", "tool", "exitCode") if key in facts}
+
+
+def main(argv=None):
     parser = backup.SafeParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="New private drill directory; parent must exist")
     parser.add_argument("--transport", choices=("native", "compose"), default="native")
     parser.add_argument("--pg-bin", type=Path)
     parser.add_argument("--timeout-seconds", type=int, default=300)
+    report_path = None
     try:
-        args = parser.parse_args()
+        args = parser.parse_args(argv)
         if not 1 <= args.timeout_seconds <= 3600 or (args.transport == "compose" and args.pg_bin is not None):
             backup.fail("INVALID_ARGUMENTS", "Use native --pg-bin only and a 1–3600 second database command deadline.")
-        print(json.dumps(drill(args), ensure_ascii=False))
-        return 0
+        # Never write a failure report into an existing or untrusted directory.
+        args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
+        backup.private_directory(args.output)
+        report_path = args.output / "report.json"
+        report = drill(args)
+        exit_code = 0
     except backup.BackupError as error:
-        print(json.dumps({"schemaVersion": 1, "status": "failed", "error": {"code": error.code, "message": error.message}, "automaticCleanup": False}))
-        return 2
+        report = {"status": "failed", "error": {"code": error.code, "message": error.message}, **diagnostics(error.facts)}
+        exit_code = 2
     except (OSError, ValueError, KeyError, TypeError):
-        print(json.dumps({"schemaVersion": 1, "status": "failed", "error": {"code": "DRILL_FAILED", "message": "The isolated drill did not complete; private artifacts and newly created databases are retained."}, "automaticCleanup": False}))
-        return 2
+        report = {"status": "failed", "error": {"code": "DRILL_FAILED",
+                  "message": "The isolated drill did not complete; private artifacts and newly created databases are retained."}}
+        exit_code = 2
     except KeyboardInterrupt:
-        print(json.dumps({"schemaVersion": 1, "status": "interrupted", "error": {"code": "USER_INTERRUPTED", "message": "Inspect retained drill artifacts and generated test databases before retrying."}, "automaticCleanup": False}))
-        return 130
+        report = {"status": "interrupted", "error": {"code": "USER_INTERRUPTED",
+                  "message": "Inspect retained drill artifacts and generated test databases before retrying."}}
+        exit_code = 130
+    if exit_code:
+        report.update(schemaVersion=1, automaticCleanup=False)
+    if report_path is not None:
+        report["transport"] = args.transport
+        try:
+            private_json(report_path, report)
+        except (backup.BackupError, OSError):
+            if not exit_code:
+                report = {"schemaVersion": 1, "status": "failed", "automaticCleanup": False,
+                          "error": {"code": "REPORT_UNAVAILABLE", "message": "The drill report could not be written."}}
+                exit_code = 2
+            report["reportWritten"] = False
+    print(json.dumps(report, ensure_ascii=False))
+    return exit_code
 
 
 if __name__ == "__main__":
