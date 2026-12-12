@@ -6,9 +6,33 @@ from pathlib import Path
 import re
 
 from openapi_spec_validator import validate
-from contract_support import validate_component
+from contract_support import validate_component, validator_for
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_graph_contract():
+    node = {"id": "entity:root", "recordId": "root", "kind": "character", "name": "Root",
+            "englishName": "Root", "categories": ["30k"], "category": None,
+            "chineseTitleStatus": None, "verifiedChinese": None}
+    work = {**node, "id": "work:book", "recordId": "book", "kind": "work", "category": "30k",
+            "name": "Synthetic book", "englishName": "Synthetic book",
+            "chineseTitleStatus": "working", "verifiedChinese": False}
+    edge = {"id": "relation:book:root", "source": node["id"], "target": work["id"],
+            "role": "setting", "evidenceIds": ["source-1"], "reviewStatus": "source_checked"}
+    for component, valid, changes in (
+        ("GraphNode", node, [{"id": "root"}, {"verifiedChinese": False}, {"category": "30k"}]),
+        ("GraphNode", work, [{"id": "entity:book"}, {"verifiedChinese": None}, {"chineseTitleStatus": None}]),
+        ("GraphEdge", edge, [{"id": "book:root"}, {"source": work["id"]}, {"target": node["id"]},
+                             {"evidenceIds": []}, {"evidenceIds": ["a", "a"]}]),
+    ):
+        validator = validator_for("catalogue", f"#/components/schemas/{component}")
+        if not validator.is_valid(valid):
+            raise RuntimeError(f"{component} rejected a valid graph fixture")
+        for change in changes:
+            if validator.is_valid({**valid, **change}):
+                raise RuntimeError(f"{component} accepted invalid {next(iter(change))}")
+    print("PASS graph node variants, namespaced IDs, edge direction and evidence constraints")
 
 
 def main():
@@ -40,6 +64,7 @@ def main():
     validate_component("catalogue", "Dataset", seed)
     # Actual seed fixtures cover all work/source/entity/edition variants without live services.
     print(f"PASS Java route coverage ({len(actual)} operations) and the complete seed dataset")
+    check_graph_contract()
     schema = documents["agent.json"]["paths"]["/v1/recommendations"]["post"]["responses"]["422"]["content"]["application/json"]["schema"]
     if not schema.get("$ref", "").endswith("/ErrorEnvelope"):
         raise RuntimeError("FastAPI 422 documentation does not describe the real error envelope")

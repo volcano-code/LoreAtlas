@@ -48,7 +48,8 @@ def integer(minimum=0, maximum=None, **extra):
 
 
 def document():
-    identifier = string(120, 1, pattern="^[a-z0-9][a-z0-9-]{0,119}$")
+    slug = "[a-z0-9][a-z0-9-]{0,119}"
+    identifier = string(120, 1, pattern=f"^{slug}$")
     uuid = string(format="uuid")
     timestamp = string(format="date-time")
     category = enum("fantasy", "aos", "30k", "40k")
@@ -76,8 +77,9 @@ def document():
     schemas["Entity"] = obj({"id": identifier, "name": string(200, 1), "englishName": string(200, 1),
         "type": enum("character", "faction"), "aliases": array(string(200, 1), 50, unique=True),
         "categories": array(category, 4, 1, unique=True)})
-    schemas["Relation"] = obj({"entityId": identifier, "role": enum("protagonist", "major_support", "setting"),
-        "evidenceIds": array(identifier, 100, 1, unique=True), "reviewStatus": {"const": "source_checked"}})
+    evidence = {"role": enum("protagonist", "major_support", "setting"),
+        "evidenceIds": array(identifier, 100, 1, unique=True), "reviewStatus": {"const": "source_checked"}}
+    schemas["Relation"] = obj({"entityId": identifier, **evidence})
     schemas["RelationView"] = obj({**schemas["Relation"]["properties"], "name": string(200, 1),
         "englishName": string(200, 1), "type": enum("character", "faction")})
     schemas["Edition"] = obj({"id": identifier, "language": enum("en", "zh-CN"),
@@ -105,6 +107,31 @@ def document():
     schemas["CatalogueSnapshot"] = obj({"revision": fingerprint, "datasetVersion": string(),
         "complete": {"const": True}, "total": integer(0, 500), "works": array(ref("Work"), 500),
         "entities": array(ref("Entity"), 500), "sources": array(ref("Source"), 2000)})
+    # Graph IDs are namespaced. Only recordId and rootEntityId are ordinary catalogue IDs.
+    entity_node_id = string(pattern=f"^entity:{slug}$")
+    work_node_id = string(pattern=f"^work:{slug}$")
+    graph_depth = integer(1, 2)
+    graph_limit = integer(1, 40)
+    schemas["GraphNode"] = {"oneOf": [
+        obj({"id": entity_node_id, "recordId": identifier, "kind": enum("character", "faction"),
+            "name": string(200, 1), "englishName": string(200, 1),
+            "category": {"type": "null"}, "categories": array(category, 4, 1, unique=True),
+            "chineseTitleStatus": {"type": "null"}, "verifiedChinese": {"type": "null"}}),
+        obj({"id": work_node_id, "recordId": identifier, "kind": {"const": "work"},
+            "name": string(300, 1), "englishName": work["title"],
+            "category": category, "categories": array(category, 1, 1),
+            "chineseTitleStatus": work["chineseTitleStatus"], "verifiedChinese": boolean}),
+    ]}
+    schemas["GraphEdge"] = obj({"id": string(pattern=f"^relation:{slug}:{slug}$",
+        description="relation:<workId>:<entityId>"), "source": entity_node_id,
+        "target": work_node_id, **evidence})
+    schemas["BibliographicGraph"] = obj({"schemaVersion": {"const": 1}, "kind": {"const": "bibliographic"},
+        "rootEntityId": identifier, "category": nullable(category), "depth": graph_depth,
+        "limit": graph_limit, "revision": fingerprint, "truncated": boolean,
+        "counts": obj({"works": integer(0, 40), "entities": integer(1, 80), "relations": integer(0, 200)}),
+        "limits": obj({"maxWorks": graph_limit, "maxEntities": {"const": 80}, "maxEdges": {"const": 200}}),
+        "nodes": array(ref("GraphNode"), 120, 1), "edges": array(ref("GraphEdge"), 200),
+        "sources": array(ref("Source"), 2000)})
     schemas["Stats"] = obj({"totalWorks": integer(), "categoryCounts": obj({c: integer() for c in category["enum"]}),
         "verifiedChineseEditions": integer(), "readableWorks": integer(), "reviewedRelations": integer(),
         "datasetVersion": string()})
@@ -242,7 +269,7 @@ def document():
 
     doc = {"openapi": "3.1.0", "info": {"title": "LoreAtlas Catalogue and Accounts API",
         "version": json.loads((ROOT / "package.json").read_text())["version"],
-        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay and M7 bounded dependency readiness. Metadata only; no novel text. Cross-field rules are defined in docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
+        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness and a bibliographic graph. Metadata only. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
         "servers": [{"url": "http://localhost:18080", "description": "Local Java API"},
                     {"url": "http://localhost:3000", "description": "Same-origin frontend proxy"}],
         "security": [], "paths": {}, "components": {"schemas": schemas, "securitySchemes": {
@@ -305,6 +332,20 @@ def document():
     operation(base + "/catalog/snapshot", "get", "catalogueSnapshot", "Read one complete atomic catalogue revision",
         ref("CatalogueSnapshot"), errors=(413,),
         description="PostgreSQL REPEATABLE_READ transaction; SHA-256 over stable canonical returned data. At most 500 works, 500 entities, 2000 sources and 4 MiB. Oversize fails with SNAPSHOT_CAPACITY_EXCEEDED; no partial snapshots. H2 is a development profile and does not provide the same cross-table concurrency guarantee.")
+    operation(base + "/graph", "get", "bibliographicGraph", "Read source-backed work and entity connections",
+        ref("BibliographicGraph"), errors=(404, 409, 413),
+        parameters=[param("entity", identifier, required=True),
+            param("category", enum(*category["enum"], ""), description="Omit or leave empty for all root categories."),
+            param("depth", {**graph_depth, "default": 2}),
+            param("limit", {**graph_limit, "default": 20}, description="Maximum number of directly linked works.")],
+        description="Depth 1 returns the root and its works. Depth 2 adds other entities on those works. "
+            "Connections preserve catalogue evidence and imply no in-universe relationships. "
+            "The complete snapshot determines revision. Truncation applies only to the graph projection.")
+    graph_responses = doc["paths"][base + "/graph"]["get"]["responses"]
+    graph_responses["400"]["description"] = "INVALID_REQUEST or ENTITY_CATEGORY_MISMATCH."
+    graph_responses["404"]["description"] = "ENTITY_NOT_FOUND. The root entity does not exist."
+    graph_responses["409"]["description"] = "GRAPH_UNAVAILABLE. Missing, unsafe or inconsistent evidence."
+    graph_responses["413"]["description"] = "SNAPSHOT_CAPACITY_EXCEEDED. The complete catalogue exceeds capacity."
     operation(base + "/works", "get", "findWorks", "Search works with AND-combined filters", ref("WorkPage"),
         parameters=[param("q", string(200)), param("category", category), param("entity", identifier),
                     param("chineseOnly", {"type": "boolean", "default": False}), *pagination(100, 100000)])

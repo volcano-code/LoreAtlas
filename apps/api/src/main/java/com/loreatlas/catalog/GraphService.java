@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 public class GraphService {
     static final int MAX_ENTITIES = 80;
     static final int MAX_EDGES = 200;
+    private static final Permissions METADATA_ONLY = new Permissions(true, false, false, false);
     private static final Set<String> CATEGORIES = Set.of("fantasy", "aos", "30k", "40k");
     private static final Set<String> ROLES = Set.of("protagonist", "major_support", "setting");
     private final CatalogueService catalogue;
@@ -128,7 +129,7 @@ public class GraphService {
         for (JsonNode id : relation.path("evidenceIds")) {
             Source source = sources.get(id.asText());
             if (!id.isTextual() || !workSources.contains(id.asText()) || source == null
-                    || source.permissions() == null || !source.permissions().metadata()
+                    || !METADATA_ONLY.equals(source.permissions())
                     || !safeSourceUrl(source.url()) || !evidence.add(id.asText())) throw unavailable();
         }
         return new Edge("relation:" + workId + ":" + entityId, "entity:" + entityId, "work:" + workId,

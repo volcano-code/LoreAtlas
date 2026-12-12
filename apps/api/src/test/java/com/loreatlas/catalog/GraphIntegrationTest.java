@@ -180,6 +180,17 @@ class GraphIntegrationTest {
         unavailable();
     }
 
+    @Test void graphRejectsEvidenceWithPermissionsBeyondMetadata() throws Exception {
+        catalogue.importDataset(fixture(), null);
+        String update = "UPDATE sources SET embedding_allowed=?, llm_context_allowed=?, full_text_allowed=? WHERE id='source-0'";
+        jdbc.update(update, true, false, false);
+        unavailable();
+        jdbc.update(update, false, true, false);
+        unavailable();
+        jdbc.update(update, false, false, true);
+        unavailable();
+    }
+
     @Test void evidenceOutsideWorkOrUnsafeSourceCannotBePresentedAsVerified() throws Exception {
         catalogue.importDataset(fixture(), null);
         jdbc.update("UPDATE relation_evidence SET source_id='source-unused' WHERE work_id='book-00' AND entity_id='root'");
@@ -187,6 +198,10 @@ class GraphIntegrationTest {
         jdbc.update("UPDATE relation_evidence SET source_id='source-0' WHERE work_id='book-00' AND entity_id='root'");
         jdbc.update("UPDATE sources SET url='https://user:password@example.com/source' WHERE id='source-0'");
         unavailable();
+        jdbc.update("UPDATE sources SET url='https://example.com:8443/source' WHERE id='source-0'");
+        unavailable();
+        jdbc.update("UPDATE sources SET url='https://example.com:443/source' WHERE id='source-0'");
+        readGraph("root", "30k", "2", "20");
     }
 
     @Test void snapshotCapacityFailureIsNotDisguisedAsAGraphLimit() throws Exception {

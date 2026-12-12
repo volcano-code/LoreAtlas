@@ -22,12 +22,13 @@ malformed values, unsupported depths/limits/categories produce 400
 `INVALID_REQUEST`. Unknown roots produce 404 `ENTITY_NOT_FOUND`; an incompatible
 category produces 400 `ENTITY_CATEGORY_MISMATCH`. Snapshot capacity errors retain
 413 `SNAPSHOT_CAPACITY_EXCEEDED`. Inconsistent or non-metadata relation evidence
-produces 409 `GRAPH_UNAVAILABLE`, never a partially trusted graph.
+produces 409 `GRAPH_UNAVAILABLE`, never a partially trusted graph. Unexpected
+failures return 500 `INTERNAL_ERROR` with a request ID for correlation.
 
 ## Response
 
-The following is a synthetic empty-neighbourhood example, not an assertion about
-the seed catalogue's contents:
+The OpenAPI response schema is [`BibliographicGraph`](openapi/catalogue.json#/components/schemas/BibliographicGraph).
+This synthetic empty-neighbourhood example uses a placeholder revision.
 
 ```json
 {
@@ -37,7 +38,7 @@ the seed catalogue's contents:
   "category": "30k",
   "depth": 2,
   "limit": 20,
-  "revision": "sha256-of-the-complete-catalogue-snapshot",
+  "revision": "0000000000000000000000000000000000000000000000000000000000000000",
   "truncated": false,
   "counts": {"works": 0, "entities": 1, "relations": 0},
   "limits": {"maxWorks": 20, "maxEntities": 80, "maxEdges": 200},
@@ -57,9 +58,9 @@ the seed catalogue's contents:
 }
 ```
 
-`category` is null when unfiltered. `revision` is the existing
-complete catalogue snapshot revision: changes to any catalogue metadata, entity,
-work, or source may change it. It is a content hash, not a monotonic number.
+`category` is null when unfiltered. `revision` is the existing complete catalogue
+snapshot hash (64 lowercase hexadecimal digits). Changes to any catalogue metadata,
+entity, work, or source may change it.
 
 Each node has these fields:
 
@@ -81,6 +82,9 @@ Each edge has `id`, `source`, `target`, `role`, `evidenceIds`, and `reviewStatus
 `reviewStatus` is `source_checked`. All edge endpoints exist in `nodes` and every
 evidence ID resolves in `sources`. `sources` contains exactly the existing Source
 records cited by visible edges, retaining all original permission flags and URLs.
+Each cited source must allow metadata only (`metadata=true`, `embedding=false`,
+`llmContext=false`, `fullText=false`) and use HTTPS with a host, no user info and
+either port 443 or no explicit port.
 Chinese labels must not be displayed as verified published translations unless the
 existing edition verification supports that statement.
 

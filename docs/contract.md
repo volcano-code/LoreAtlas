@@ -20,6 +20,8 @@ M6 durable recommendation runs, NDJSON progress and SSE replay are defined in
 M7 service readiness, startup admission and maintenance deployment are defined in
 [local-deployment.md](local-deployment.md); backup restoration has separate semantics
 from a process restart, defined in [backup-restore.md](backup-restore.md).
+The [bibliographic graph](graph-contract.md) projects source-checked work and
+entity relations from a single M4 catalogue snapshot.
 
 Local ports: business API 18080; recommendation service 18081; web 3000.
 Category IDs: `fantasy`, `aos`, `30k`, `40k`. Source and work IDs are stable lowercase slugs.
@@ -31,6 +33,7 @@ Category IDs: `fantasy`, `aos`, `30k`, `40k`. Source and work IDs are stable low
 - `GET /api/v1/works?q=&category=&entity=&chineseOnly=false&limit=20&offset=0`: `{items:Work[],total:number,limit:number,offset:number}`. q max 200 chars; limit 1..100; invalid categories return 400. All filters combine with AND. Keyword/alias/related entity search, deterministic order. User input must be SQL parameterized and SQL LIKE wildcards escaped.
 - `GET /api/v1/works/{id}`: Work plus `sources:Source[]`. Missing returns 404.
 - `GET /api/v1/entities?q=&category=`: `{items:Entity[]}`.
+- `GET /api/v1/graph?entity=horus-lupercal&category=30k&depth=2&limit=20` returns a read-only `BibliographicGraph` with the snapshot revision, nodes, edges, cited sources, counts, limits and a truncation flag. The entity ID is required. Omit the category to include all root categories. Depth 1 returns the root and its works, depth 2 (default) adds their other entities. The work limit is 1–40 (default 20). See [graph-contract.md](graph-contract.md) for namespaced IDs, evidence and error semantics.
 - `GET /api/v1/sources`: `{items:Source[]}`.
 - `POST /api/v1/admin/imports`: JSON Dataset; requires configured `X-Admin-Token`, optionally `Idempotency-Key`. No configured admin token means writes disabled. Respond `{jobId,status,created,updated,unchanged,datasetVersion}`; same key/body replays; same key/different body 409. All-or-nothing validation before DB writes. Unknown references, duplicate IDs, invalid enums or non-https source URLs fail. Only source-linked, metadata-only content is accepted in M1; siteReadable must be false, fullText/embedding/llmContext false.
 - `GET /api/v1/admin/imports`: protected; `{items:ImportJob[]}`.

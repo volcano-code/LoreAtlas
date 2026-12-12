@@ -3,7 +3,7 @@
   "info": {
     "title": "LoreAtlas Catalogue and Accounts API",
     "version": "0.7.0",
-    "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay and M7 bounded dependency readiness. Metadata only; no novel text. Cross-field rules are defined in docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."
+    "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness and a bibliographic graph. Metadata only. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."
   },
   "servers": [
     {
@@ -466,6 +466,206 @@
         },
         "security": [],
         "description": "PostgreSQL REPEATABLE_READ transaction; SHA-256 over stable canonical returned data. At most 500 works, 500 entities, 2000 sources and 4 MiB. Oversize fails with SNAPSHOT_CAPACITY_EXCEEDED; no partial snapshots. H2 is a development profile and does not provide the same cross-table concurrency guarantee."
+      }
+    },
+    "/api/v1/graph": {
+      "get": {
+        "operationId": "bibliographicGraph",
+        "summary": "Read source-backed work and entity connections",
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BibliographicGraph"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "INVALID_REQUEST or ENTITY_CATEGORY_MISMATCH.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "ENTITY_NOT_FOUND. The root entity does not exist.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "GRAPH_UNAVAILABLE. Missing, unsafe or inconsistent evidence.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "SNAPSHOT_CAPACITY_EXCEEDED. The complete catalogue exceeds capacity.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; use requestId for correlation.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "description": "Depth 1 returns the root and its works. Depth 2 adds other entities on those works. Connections preserve catalogue evidence and imply no in-universe relationships. The complete snapshot determines revision. Truncation applies only to the graph projection.",
+        "parameters": [
+          {
+            "name": "entity",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fantasy",
+                "aos",
+                "30k",
+                "40k",
+                ""
+              ]
+            },
+            "description": "Omit or leave empty for all root categories."
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2,
+              "default": 2
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40,
+              "default": 20
+            },
+            "description": "Maximum number of directly linked works."
+          }
+        ]
       }
     },
     "/api/v1/works": {
@@ -8440,6 +8640,340 @@
           "total",
           "works",
           "entities",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "GraphNode": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^entity:[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              "recordId": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "character",
+                  "faction"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "englishName": {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              "category": {
+                "type": "null"
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "fantasy",
+                    "aos",
+                    "30k",
+                    "40k"
+                  ]
+                },
+                "maxItems": 4,
+                "minItems": 1,
+                "uniqueItems": true
+              },
+              "chineseTitleStatus": {
+                "type": "null"
+              },
+              "verifiedChinese": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "id",
+              "recordId",
+              "kind",
+              "name",
+              "englishName",
+              "category",
+              "categories",
+              "chineseTitleStatus",
+              "verifiedChinese"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^work:[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              "recordId": {
+                "type": "string",
+                "maxLength": 120,
+                "minLength": 1,
+                "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              "kind": {
+                "const": "work"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "englishName": {
+                "type": "string",
+                "maxLength": 300,
+                "minLength": 1
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "fantasy",
+                  "aos",
+                  "30k",
+                  "40k"
+                ]
+              },
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "fantasy",
+                    "aos",
+                    "30k",
+                    "40k"
+                  ]
+                },
+                "maxItems": 1,
+                "minItems": 1
+              },
+              "chineseTitleStatus": {
+                "type": "string",
+                "enum": [
+                  "official",
+                  "working",
+                  "none"
+                ]
+              },
+              "verifiedChinese": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "recordId",
+              "kind",
+              "name",
+              "englishName",
+              "category",
+              "categories",
+              "chineseTitleStatus",
+              "verifiedChinese"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GraphEdge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^relation:[a-z0-9][a-z0-9-]{0,119}:[a-z0-9][a-z0-9-]{0,119}$",
+            "description": "relation:<workId>:<entityId>"
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^entity:[a-z0-9][a-z0-9-]{0,119}$"
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^work:[a-z0-9][a-z0-9-]{0,119}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "protagonist",
+              "major_support",
+              "setting"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "reviewStatus": {
+            "const": "source_checked"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "target",
+          "role",
+          "evidenceIds",
+          "reviewStatus"
+        ],
+        "additionalProperties": false
+      },
+      "BibliographicGraph": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          },
+          "kind": {
+            "const": "bibliographic"
+          },
+          "rootEntityId": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fantasy",
+                  "aos",
+                  "30k",
+                  "40k"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 40
+          },
+          "revision": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "works": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "entities": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 80
+              },
+              "relations": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "works",
+              "entities",
+              "relations"
+            ],
+            "additionalProperties": false
+          },
+          "limits": {
+            "type": "object",
+            "properties": {
+              "maxWorks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "maxEntities": {
+                "const": 80
+              },
+              "maxEdges": {
+                "const": 200
+              }
+            },
+            "required": [
+              "maxWorks",
+              "maxEntities",
+              "maxEdges"
+            ],
+            "additionalProperties": false
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphNode"
+            },
+            "maxItems": 120,
+            "minItems": 1
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraphEdge"
+            },
+            "maxItems": 200
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            },
+            "maxItems": 2000
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "kind",
+          "rootEntityId",
+          "category",
+          "depth",
+          "limit",
+          "revision",
+          "truncated",
+          "counts",
+          "limits",
+          "nodes",
+          "edges",
           "sources"
         ],
         "additionalProperties": false

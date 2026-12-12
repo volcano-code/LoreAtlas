@@ -31,7 +31,7 @@ def main():
             response = error
         with response:
             payload = json.load(response)
-            assert response.status == expected, (path, response.status, payload)
+            assert response.status == expected, (path, response.status)
             validate_response("catalogue" if base == args.api else "agent", "POST" if data else "GET", path, response.status, payload)
             return payload
 
@@ -78,6 +78,40 @@ def main():
         assert all(not s["permissions"]["llmContext"] for s in detail["sources"])
         return {"sourceCount": len(detail["sources"])}
 
+    def bibliographic_graph():
+        path = "/api/v1/graph?entity=horus-lupercal"
+        defaults = call(args.api, path)
+        assert (defaults["category"], defaults["depth"], defaults["limit"]) == (None, 2, 20)
+        path += "&category=30k"
+        direct = call(args.api, path + "&depth=1")
+        expanded = call(args.api, path + "&depth=2")
+        limited = call(args.api, path + "&limit=1")
+        root = "entity:horus-lupercal"
+        assert direct["counts"]["entities"] == 1 and expanded["counts"]["entities"] > 1
+        assert limited["truncated"] and limited["counts"]["works"] == 1
+        assert expanded["counts"]["works"] == direct["counts"]["works"] > 1
+        for graph in (direct, expanded, limited):
+            assert graph["revision"] == defaults["revision"] and graph["category"] == "30k"
+            nodes = {node["id"]: node for node in graph["nodes"]}
+            works = {key for key, node in nodes.items() if node["kind"] == "work"}
+            assert all(nodes[key]["category"] == "30k" for key in works)
+            assert works == {edge["target"] for edge in graph["edges"] if edge["source"] == root}
+            assert graph["counts"] == {"works": len(works), "entities": len(nodes) - len(works),
+                                       "relations": len(graph["edges"])}
+            cited = set()
+            for edge in graph["edges"]:
+                assert edge["target"] in works and edge["source"] in nodes.keys() - works
+                assert edge["id"] == "relation:{}:{}".format(
+                    nodes[edge["target"]]["recordId"], nodes[edge["source"]]["recordId"])
+                assert edge["evidenceIds"]
+                cited.update(edge["evidenceIds"])
+            assert cited == {source["id"] for source in graph["sources"]}
+        assert call(args.api, path + "&depth=3", expected=400)["error"]["code"] == "INVALID_REQUEST"
+        missing = call(args.api, "/api/v1/graph?entity=not-a-catalogue-entity", expected=404)
+        assert missing["error"]["code"] == "ENTITY_NOT_FOUND"
+        return {"direct": direct["counts"], "expanded": expanded["counts"], "limited": limited["counts"],
+                "truncated": limited["truncated"], "sourceCount": len(expanded["sources"])}
+
     def constrained_recommendation():
         result = call(args.agent, "/v1/recommendations", {
             "query": "30K 荷鲁斯，只要中文，最多一本", "category": "30k", "limit": 5,
@@ -112,7 +146,7 @@ def main():
     for name, function in [
         ("service_health", health), ("four_category_isolation", categories),
         ("verified_chinese_editions", chinese_versions), ("alias_and_source_traceability", sources_and_aliases),
-        ("constrained_recommendation", constrained_recommendation),
+        ("bibliographic_graph", bibliographic_graph), ("constrained_recommendation", constrained_recommendation),
         ("no_silent_constraint_relaxation", strict_empty_and_conflict), ("error_contracts", status_codes),
     ]:
         check(name, function)

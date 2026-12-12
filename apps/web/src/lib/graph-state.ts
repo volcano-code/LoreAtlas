@@ -79,12 +79,13 @@ export function validateGraph(value: unknown, selection: GraphSelection): Biblio
   for (const source of graph.sources) {
     if (!object(source) || !validText(source.id, 120) || !slug.test(source.id) || sources.has(source.id) ||
         !validText(source.title) || !validText(source.url, 8192) || !object(source.permissions) || source.permissions.metadata !== true ||
-        [source.permissions.embedding, source.permissions.llmContext, source.permissions.fullText].some(flag => typeof flag !== "boolean") ||
+        source.permissions.embedding !== false || source.permissions.llmContext !== false || source.permissions.fullText !== false ||
         !validText(source.checkedAt, 10) || !/^\d{4}-\d{2}-\d{2}$/.test(source.checkedAt) ||
         !["publisher", "official", "authorized_retailer"].includes(source.sourceType)) invalid();
     try {
       const url = new URL(source.url);
-      if (url.protocol !== "https:" || url.username || url.password) invalid();
+      // URL normalizes the default HTTPS port (443) to an empty string.
+      if (url.protocol !== "https:" || url.port || url.username || url.password) invalid();
     } catch { invalid(); }
     sources.add(source.id);
   }

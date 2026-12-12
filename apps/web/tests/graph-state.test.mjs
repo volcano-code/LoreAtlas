@@ -45,6 +45,19 @@ test("a graph for an earlier entity, world, depth or limit is rejected at the re
   }
 });
 
+test("graph evidence requires metadata-only permissions and the default HTTPS port", () => {
+  const graph = fixture();
+  graph.sources[0].url = "https://example.com:443/source";
+  assert.equal(validateGraph(graph, selection), graph);
+  graph.sources[0].url = "https://example.com:8443/source";
+  assert.throws(() => validateGraph(graph, selection), /无法核对/);
+  for (const flag of ["embedding", "llmContext", "fullText"]) {
+    const changed = fixture();
+    changed.sources[0].permissions[flag] = true;
+    assert.throws(() => validateGraph(changed, selection), /无法核对/);
+  }
+});
+
 test("unknown sources, unavailable metadata rights and unsafe links cannot become trusted evidence", () => {
   const mutations = [
     graph => { graph.edges[0].evidenceIds = ["missing-source"]; },

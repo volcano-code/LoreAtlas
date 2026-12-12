@@ -1,14 +1,22 @@
 # OpenAPI 契约与验证
 
-M7 / v0.7.0 以 OpenAPI 3.1 格式描述全部业务端点。规范参考：[OpenAPI 3.1.0 官方定义](https://spec.openapis.org/oas/v3.1.0.html)。
+当前分支在 M7 / v0.7.0 的基础上增加书目图谱接口，业务端点使用 [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) 描述。
 
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
-| `openapi/catalogue.json` | Java 43 项操作：目录、完整快照、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
+| `openapi/catalogue.json` | Java 共 44 项操作，涵盖目录、完整快照、书目图谱、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
 | `openapi/agent.json` | Python 5 项业务操作：存活／依赖就绪、能力配置、同步推荐与 NDJSON 执行流 | 从实际 `create_app().openapi()` 导出 |
 
 文件可导入支持 OpenAPI 的 API 客户端。Java 文件当前随源码分发，没有单独托管 Swagger UI；Python 自带 `/openapi.json`，与导出文件来自同一个应用。
 两份导出文件的 `info.version` 均为 `0.7.0`。操作数由提交文件中的 HTTP 方法统计，测试通过数量另由本轮验收报告记录。
+
+## 书目图谱
+
+公开只读端点 `GET /api/v1/graph?entity=horus-lupercal&category=30k&depth=2&limit=20` 返回 `BibliographicGraph`。`entity` 必填，`category` 省略或为空时不限制分类。深度 1 仅返回根实体及关联作品，默认深度 2 增加所选作品中的其他实体。`limit` 仅限制作品数，范围 1–40，默认 20。
+
+`GraphNode` 区分 `entity:` 和 `work:` 两类节点。实体的 `category`、`chineseTitleStatus`、`verifiedChinese` 必须存在且为 null。作品保留译名状态和中文版本核实结果。`GraphEdge` 的 ID 为 `relation:<作品 ID>:<实体 ID>`，方向从实体到作品，证据引用随响应返回的 `sources`。同书关联不能证明情节关系。
+
+参数错误或分类不匹配返回 400，根实体不存在返回 404，证据失效返回 409，完整快照超限返回 413，内部异常返回 500。响应均沿用统一错误结构。具体错误码、截断规则与示例见[图谱合同](graph-contract.md)。
 
 ## M7 就绪与存活
 
@@ -83,12 +91,13 @@ uv run --frozen python ../../scripts/export-openapi.py
 uv run --frozen python ../../scripts/check-contracts.py
 ```
 
-`export-openapi.py` 无需启动服务或访问网络。`check-contracts.py` 执行四类检查：
+`export-openapi.py` 无需启动服务或访问网络。`check-contracts.py` 执行五类检查。
 
 1. 使用 OpenAPI 校验器检查规范结构和引用。
 2. 将重新生成的文件与提交文件逐字比较，发现过期快照。
 3. 提取 Java 控制器的映射，与规范中的方法、路径逐项比较，发现漏掉的端点。
 4. 将完整种子数据放入 `Dataset` schema，验证当前作品、来源、关系、版本的结构；检查 Python 的 422 文档使用实际错误封装。
+5. 使用合成样例验证图谱节点类型、ID 前缀、边方向，以及证据列表非空和去重约束。
 
 M5 的当前种子为 38 部作品，读取的 JSON 结构仍遵循既有目录合同。路线文件的步骤数量、类别、作品外键和证据交集另由 `python3 data/validate_routes.py` 检查；OpenAPI schema 验证不会代替这些跨记录约束。
 
@@ -98,21 +107,29 @@ Java 契约不是反射生成的完整方法语义，路由覆盖检查也不能
 
 `scripts/contract_support.py` 将真实请求方法、路径和响应状态映射到对应 schema，使用 JSON Schema 2020-12 验证响应。路径参数和查询参数均能正确匹配。
 
-`scripts/verify-stack.py` 自动开启此验证，并使用 Agent 虚拟环境执行目录、账号、纠错、检索、阅读计划、持久运行六组 HTTP 脚本。独立运行可设置：
+`npm run test:stack` 使用 Agent 虚拟环境执行 `scripts/verify-stack.py`，自动开启此验证。六组 HTTP 脚本分别检查目录和图谱、账号、纠错、检索、阅读计划、持久运行。
+
+独立运行前，请在专用测试集群启动服务，确认所有地址均指向隔离实例。纠错与阅读计划检查需要通过环境变量 `LOREATLAS_ADMIN_TOKEN` 注入该实例的管理凭据。阅读计划脚本会临时修改来源说明并恢复原目录，用于检查修订失效与历史证据保留。完整实栈入口限制数据库名为 `loreatlas_e2e`。从项目根目录执行以下命令，每次使用新的报告目录。
 
 ```bash
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/smoke.py --output reports/system-m7-smoke.json
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/account-smoke.py --output reports/account-m7-smoke.json
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/review-smoke.py --output reports/review-m7-smoke.json
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/retrieval-smoke.py --output reports/retrieval-m7-smoke.json
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/reading-plan-smoke.py --output reports/reading-plan-m7-smoke.json
-LOREATLAS_VALIDATE_CONTRACTS=1 apps/agent/.venv/bin/python scripts/run-smoke.py --output reports/run-m7-smoke.json
+(
+  set -e
+  report_dir="$(mktemp -d "${TMPDIR:-/tmp}/loreatlas-smoke-XXXXXXXX")"
+  echo "$report_dir"
+  export LOREATLAS_VALIDATE_CONTRACTS=1
+  apps/agent/.venv/bin/python scripts/smoke.py --output "$report_dir/system-smoke.json"
+  apps/agent/.venv/bin/python scripts/account-smoke.py --output "$report_dir/account-smoke.json"
+  apps/agent/.venv/bin/python scripts/review-smoke.py --output "$report_dir/review-smoke.json"
+  apps/agent/.venv/bin/python scripts/retrieval-smoke.py --output "$report_dir/retrieval-smoke.json"
+  apps/agent/.venv/bin/python scripts/reading-plan-smoke.py --output "$report_dir/reading-plan-smoke.json"
+  apps/agent/.venv/bin/python scripts/run-smoke.py --output "$report_dir/run-smoke.json"
+)
 ```
 
-纠错与阅读计划检查另需当前专用开发实例的管理凭据。阅读计划脚本临时修改来源说明并恢复原目录，以检查修订失效与历史证据保留。完整实栈入口限制数据库名为 `loreatlas_e2e`；独立 HTTP 脚本应指向同样隔离的开发实例。错误报告只记录操作、状态和违反的 schema 关键字，不输出响应内容，以防会话、CSRF 或其他私有数据进入日志。
+契约校验错误只记录操作、状态和违反的 schema 关键字，不输出响应内容，以防会话、CSRF 或其他私有数据进入日志。
 
 当前门禁覆盖 HTTP 脚本实际走到的成功和失败响应，并不声称枚举了每个端点的每一种错误组合。复杂字段依赖、外键、并发、幂等和事务回滚由 Java 集成测试检查。
-本文件说明检查机制；M7 已执行结果、未执行项和实际测试数量以 `reports/verification-m7.md` 为准，不将已定义的用例写成已通过的验收。
+`reports/verification-m7.md` 仅记录历史 M7 结果。图谱和当前回归结果请以对应提交的验证记录为准。
 
 ## 重要约定
 
