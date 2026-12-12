@@ -33,6 +33,19 @@ class StackPreflightTest(unittest.TestCase):
                 self.assertEqual(summary.read_text(), original)
             self.assertEqual(legacy.read_text(), "previous evidence")
 
+    def test_wrong_database_or_inherited_flyway_override_stops_before_startup(self):
+        prefix = "jdbc:postgresql://127.0.0.1:5432/"
+        with patch.object(stack, "ensure_port_free", side_effect=AssertionError("preflight bypassed")):
+            for url in ("jdbc:h2:mem:test", prefix + "loreatlas", prefix + "loreatlas_test",
+                        prefix + "loreatlas_e2e?currentSchema=other"):
+                with self.subTest(url=url), patch.dict(os.environ, {"DATABASE_URL": url}, clear=True):
+                    with self.assertRaisesRegex(RuntimeError, "loreatlas_e2e"):
+                        stack.verify({}, Path.cwd())
+            overrides = {"DATABASE_URL": prefix + "loreatlas_e2e", "SPRING_FLYWAY_URL": prefix + "loreatlas"}
+            with patch.dict(os.environ, overrides, clear=True):
+                with self.assertRaisesRegex(RuntimeError, "Spring/JVM overrides"):
+                    stack.verify({}, Path.cwd())
+
     def test_rejects_reserved_malformed_and_colliding_ports(self):
         for value in ("0", "1023", "65536", "localhost", "18081", "18082", "3000"):
             with self.subTest(value=value), patch.dict(os.environ, {"LOREATLAS_STACK_API_PORT": value}, clear=True):

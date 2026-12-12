@@ -66,13 +66,21 @@ Edition: `{id,language:"en"|"zh-CN",title,publisher:string|null,translator:strin
 Browser calls `/api/v1/*` via Next rewrite to `CATALOGUE_API_URL` (default http://127.0.0.1:18080). Browser calls `/agent/v1/*` via rewrite to `AGENT_API_URL` (default http://127.0.0.1:18081/v1/*).
 `/api/v1` and `/agent` are same-origin. Admin token held in component memory only. Bookshelf in M1 is explicitly local-device storage, not a server account. No silent mocked catalogue if API is unavailable.
 
-## Local text reader
+## 本机阅读与兼容基线
 
-The [TXT reader](local-reader.md) opens a user-selected file in the browser at
-`/reader`. File data never enters the catalogue, account, recommendation service,
-or an upload API. With explicit opt-in, the browser records only a content digest
-and page indices. Local reading leaves all source permissions, edition status,
-`siteReadable` and account shelf state unchanged.
+[本机阅读器](local-reader.md)在浏览器内处理读者选择的文件。临时阅读不写进度。读者明确选择本机续读后，只在本机保存文件摘要、当前位置与书签。文件、文件名、指纹及位置均不上传。阅读操作不改变来源权限、正式译本认证、`siteReadable` 或账户书架。[阅读合同](reader-contract.md)规定 TXT 修订、字素定位、旧页码迁移与后续用途授权。
+
+[交接基线](fixtures/plan-baseline.json)取自 `3f049dc4834844cca607fc61c1867043dfa223f7`。在 `scripts/plan_baseline.py` 中调用 `baseline(sha)` 可离线读取该提交的操作、迁移摘要、数据规模、稳定 ID 和默认能力。未知 SHA 会被拒绝。云同步、外部模型和站内全文默认关闭，清单记录交接时的默认值，不反映运行环境或授权现状。
+
+| 范围 | 兼容检查 |
+| --- | --- |
+| Java 44 项、Agent 5 项 | 保留 HTTP 方法、路径、操作 ID、已有输入及响应状态。清单中 `inputs` 的布尔值表示是否必填。允许新增操作、可选参数和响应状态，旧调用无需补传新参数。 |
+| Flyway V1–V5 | 按文件名和 SHA-256 核对 SQL，统一 CRLF 与 LF。保留已发布的版本，从 V6 追加。 |
+| v1 目录 | 保留 38 部作品、35 个来源、24 个实体、19 个版本和 7 条路线的原 ID。四宇宙数量、63 条关系与 4 个已核实中文版本为下限。可追加元数据。作品 `siteReadable=false`，来源只允许 `metadata`。 |
+
+在仓库根目录执行 `python3 -m unittest discover -s scripts -p 'test_plan_baseline.py' -v`。CI 的 `operations` 自动发现这些用例，`workflow` 通过 `scripts/check-contracts.py` 检查导出文件、接口与元数据正反例。本机装好锁定的 Agent 依赖后可执行 `npm run test:contract`。更新 OpenAPI 快照不会重写交接基线。以上离线检查不连接数据库，也不能代替真实 HTTP 响应与升级测试。
+
+部署默认使用 PostgreSQL。Java 集成测试只用 `test` 配置的内存 H2 或隔离的 PostgreSQL `loreatlas_test`，会清空测试表。空库迁移和升级验证在专用测试环境中运行 `(cd apps/api && mvn -B verify)`。全栈检查另用独立的 PostgreSQL `loreatlas_e2e`，拒绝附带查询参数的地址和继承的 Spring/JVM 覆盖项。请勿指向日常库或生产库。
 
 ## Ownership
 

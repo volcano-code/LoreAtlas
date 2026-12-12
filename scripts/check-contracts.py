@@ -7,6 +7,7 @@ import re
 
 from openapi_spec_validator import validate
 from contract_support import validate_component, validator_for
+from plan_baseline import check_baseline
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,6 +36,23 @@ def check_graph_contract():
     print("PASS graph node variants, namespaced IDs, edge direction and evidence constraints")
 
 
+def check_metadata_contract(seed):
+    # The real dataset must remain valid, and relaxing the schema alone must also fail.
+    work = seed["works"][0]
+    source = seed["sources"][0]
+    for component, valid, fields in (
+        ("WorkInput", work, ("siteReadable",)),
+        ("Permissions", source["permissions"], ("metadata", "fullText", "embedding", "llmContext")),
+    ):
+        validator = validator_for("catalogue", f"#/components/schemas/{component}")
+        if not validator.is_valid(valid):
+            raise RuntimeError(f"{component} rejected the legacy catalogue fixture")
+        for field in fields:
+            if validator.is_valid({**valid, field: not valid[field]}):
+                raise RuntimeError(f"{component} relaxed the legacy {field} constraint")
+    print("PASS legacy WorkInput and source permission counterexamples")
+
+
 def main():
     spec = importlib.util.spec_from_file_location("export_openapi", ROOT / "scripts/export-openapi.py")
     exporter = importlib.util.module_from_spec(spec)
@@ -51,6 +69,8 @@ def main():
         if len(set(identifiers)) != len(identifiers):
             raise RuntimeError("Duplicate OpenAPI operationId")
         print(f"PASS {name}: valid OpenAPI, fresh snapshot, {len(operations)} operations")
+    check_baseline(ROOT)
+    print("PASS handoff 3f049dc: catalogue and agent operations, Flyway V1–V5, metadata-only seed and routes")
     expected = set()
     for controller in (ROOT / "apps/api/src/main/java/com/loreatlas/catalog").glob("*Controller.java"):
         source = controller.read_text()
@@ -64,6 +84,7 @@ def main():
     validate_component("catalogue", "Dataset", seed)
     # Actual seed fixtures cover all work/source/entity/edition variants without live services.
     print(f"PASS Java route coverage ({len(actual)} operations) and the complete seed dataset")
+    check_metadata_contract(seed)
     check_graph_contract()
     schema = documents["agent.json"]["paths"]["/v1/recommendations"]["post"]["responses"]["422"]["content"]["application/json"]["schema"]
     if not schema.get("$ref", "").endswith("/ErrorEnvelope"):
