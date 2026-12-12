@@ -18,7 +18,7 @@ public class DocumentController {
 
     @GetMapping("/{id}/access")
     public List<DocumentGrantService.Access> access(@PathVariable String id, HttpServletRequest request) {
-        var session = security.session(request);
+        var session = security.documentRead(request,false);
         return grants.access(session == null ? null : session.user().id(), id, OffsetDateTime.now());
     }
 }

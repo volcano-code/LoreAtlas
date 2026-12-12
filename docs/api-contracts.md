@@ -4,7 +4,7 @@
 
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
-| `openapi/catalogue.json` | Java 共 54 项操作，涵盖目录、完整快照、书目图谱、文档授权摘要、分片导入和取回、阅读状态与标注、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
+| `openapi/catalogue.json` | Java 共 57 项操作，涵盖目录、完整快照、书目图谱、文档授权摘要、分片导入和取回、阅读状态与标注、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
 | `openapi/agent.json` | Python 5 项业务操作：存活／依赖就绪、能力配置、同步推荐与 NDJSON 执行流 | 从实际 `create_app().openapi()` 导出 |
 
 文件可导入支持 OpenAPI 的 API 客户端。Java 文件当前随源码分发，没有单独托管 Swagger UI；Python 自带 `/openapi.json`，与导出文件来自同一个应用。
@@ -15,6 +15,12 @@
 阅读器通过 `POST /api/v1/me/documents/links` 明确启用同步，`GET` 和 `PUT /api/v1/me/documents/{id}/state` 读取或保存当前版本。写入须校验会话、Origin 和 CSRF。状态写入的 409 直接返回当前 ReadingState，客户端须显式解决冲突。字段和容量见[阅读器合同](reader-contract.md)。
 
 `/api/v1/imports` 下的六项操作与书目管理的 `/api/v1/admin/imports` 隔离。分片 PUT 和 GET 的成功文件内容为 `application/octet-stream`，用 `X-Part-SHA256` 校验。PUT 成功返回 JSON 上传进度。私有列表和原件 GET 可附当前会话的 `X-CSRF-Token` 绑定读取账户。参见[文件合同](document-import.md)。
+
+## 逐章阅读与删除
+
+`GET /api/v1/documents/{id}/chapters/{n}` 的 id 是文件修订编号。n 从 0 开始。返回 DocumentChapter，含当前章的段落、标题、格式、索引、总数、私有标志和最晚取阅时间。PDF 的 image 字段是单页 JPEG 的 Base64 数据，其他格式为 null。`GET /api/v1/documents/{id}/permit` 只返回当前权限到期时间与私有标志。两个读取端点支持匿名公开授权，携带 X-CSRF-Token 时会话必须匹配。不可见、越界和失效均返回 404，解析容量超限为 413，文档异常为 422，解析器忙或密钥缺失为 503。
+
+`DELETE /api/v1/me/documents/{id}` 使用会话、Origin 和 CSRF。成功返回 200 与 purgeId。仅所有者可删除或重放。清理完成后相同请求仍返回原回执。详细边界见[阅读合同](reader-contract.md)。
 
 ## 文档授权摘要
 

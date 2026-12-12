@@ -56,6 +56,7 @@ public class ReadingStateService {
         String id = input.revisionId;
         if (id == null) {
             if (!input.matchKey.matches("[a-f0-9]{64}")) throw invalid();
+            DocumentLifecycleService.finishPending(db,actor,input.matchKey);
             var existing = db.queryForList("SELECT revision_id FROM reading_states WHERE account_id=? AND match_key=?",
                     String.class, actor, input.matchKey);
             if (!existing.isEmpty()) {

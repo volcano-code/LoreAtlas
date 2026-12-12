@@ -110,6 +110,25 @@ public class DocumentGrantService {
         return Set.copyOf(named.queryForList(sql, parameters(actor, now).addValue("revisions", revisions), String.class));
     }
 
+    // Chapter delivery requires hosting and reading, independent of permission to export the source.
+    DocumentContentService.Permit hostedUntil(String actor,String id,OffsetDateTime now) {
+        String sql = """
+                SELECT u.use_name,d.owner_account_id,
+                  LEAST(MAX(g.expires_at),(SELECT a.grant_expires_at FROM document_uploads a WHERE a.revision_id=d.id)) AS until_time
+                """ + EFFECTIVE + """
+                AND d.id=:id AND u.use_name IN ('host','read')
+                AND EXISTS (SELECT 1 FROM document_uploads a WHERE a.revision_id=d.id
+                    AND a.owner_account_id IS NOT DISTINCT FROM d.owner_account_id
+                    AND a.work_id IS NOT DISTINCT FROM d.work_id AND a.edition_id IS NOT DISTINCT FROM d.edition_id
+                    AND a.content_sha256=d.content_sha256 AND a.grant_expires_at>:now)
+                GROUP BY u.use_name,d.id,d.owner_account_id
+                """;
+        var limits=named.query(sql,parameters(actor,now).addValue("id",id),
+                (rs,n)->new DocumentContentService.Permit(rs.getObject("until_time",OffsetDateTime.class),
+                        rs.getString("owner_account_id")!=null));
+        return limits.size()==2 ? Collections.min(limits,Comparator.comparing(DocumentContentService.Permit::expiresAt)) : null;
+    }
+
     public Decision allow(String actor, String revisionId, Use use, OffsetDateTime now) {
         return allow(actor, revisionId, use, null, now);
     }
@@ -168,8 +187,20 @@ public class DocumentGrantService {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     boolean revoke(String grantId) {
-        return jdbc.update("UPDATE document_grants SET revoked_at=CURRENT_TIMESTAMP WHERE id=? AND revoked_at IS NULL",
-                grantId) == 1;
+        var revisions=jdbc.queryForList("""
+                SELECT id FROM document_revisions WHERE id=(SELECT revision_id FROM document_grants WHERE id=?) FOR UPDATE
+                """,String.class,grantId);
+        if (revisions.isEmpty() || jdbc.update("UPDATE document_grants SET revoked_at=CURRENT_TIMESTAMP WHERE id=? AND revoked_at IS NULL",
+                grantId)!=1) return false;
+        String id=revisions.getFirst();
+        // An individual withdrawal must not remove another subject's active or future grant.
+        var owners=jdbc.queryForList("""
+                SELECT owner_account_id FROM document_revisions d WHERE id=?
+                AND NOT EXISTS (SELECT 1 FROM document_grants g WHERE g.revision_id=d.id
+                    AND g.revoked_at IS NULL AND g.expires_at>CURRENT_TIMESTAMP)
+                """,String.class,id);
+        if (!owners.isEmpty()) DocumentLifecycleService.queue(jdbc,owners.getFirst(),id);
+        return true;
     }
 
     private void validate(Grant grant, String ownerId, OffsetDateTime now) {

@@ -262,6 +262,11 @@ def document():
         "received": array(integer(0, 99), 100, unique=True), "revisionId": nullable(uuid),
         "expiresAt": nullable(timestamp), "available": boolean, "workId": nullable(identifier),
         "editionId": nullable(identifier), "grantExpiresAt": nullable(timestamp), "evidenceRef": nullable(evidence)})
+    permit = {"expiresAt": timestamp, "privateCopy": boolean}
+    schemas["DocumentPermit"] = obj(permit)
+    schemas["DocumentChapter"] = obj({**permit, "revisionId": uuid, "index": integer(0, 1999),
+        "total": integer(1, 2000), "format": enum("txt", "epub", "pdf"), "title": string(),
+        "paragraphs": array(string()), "image": nullable(string(contentEncoding="base64", contentMediaType="image/jpeg"))})
     schemas["ReaderAnchor"] = obj({"spineIndex": integer(0, 1999), "blockId": integer(0, 199999),
         "graphemeOffset": integer(0, 5242880)})
     anchor = ref("ReaderAnchor")
@@ -383,10 +388,12 @@ def document():
     operation(base + "/works", "get", "findWorks", "Search works with AND-combined filters", ref("WorkPage"),
         parameters=[param("q", string(200)), param("category", category), param("entity", identifier),
                     param("chineseOnly", {"type": "boolean", "default": False}), *pagination(100, 100000)])
+    pinned_read = param("X-CSRF-Token", string(), "header",
+        description="Optional session binding for private reads. A changed or missing session is rejected.")
     work_id = param("id", identifier, "path", True)
     operation(base + "/works/{id}", "get", "workDetail", "Read a work and linked sources", ref("WorkDetail"), parameters=[work_id], errors=(404,))
     operation(base + "/works/{id}/access", "get", "visibleDocumentAccess", "List readable document revisions",
-        ref("DocumentAccessList"), parameters=[work_id], security=[{}, *session_security], errors=(404, 413),
+        ref("DocumentAccessList"), parameters=[work_id, pinned_read], security=[{}, *session_security], errors=(401, 403, 404, 413),
         description="Empty for metadata-only works. Optional session cookie adds private and account grants. "
             "No credentials, evidence, files or destinations are disclosed. Every use needs reauthorization.")
     access_responses = doc["paths"][base + "/works/{id}/access"]["get"]["responses"]
@@ -401,8 +408,6 @@ def document():
     upload_id = param("id", uuid, "path", True)
     part_params = [upload_id, param("n", integer(0, 99), "path", True)]
     file_mutation = [*mutation_security, *admin_security]
-    pinned_read = param("X-CSRF-Token", string(), "header",
-        description="Optional session binding for private reads. A changed or missing session is rejected.")
     file_origin = {**origin, "required": False, "description": "Required with a session cookie."}
     file_errors = (401, 403, 404, 409, 413, 422, 503)
     operation(imports, "post", "startDocumentImport", "Start or resume an encrypted import",
@@ -429,6 +434,15 @@ def document():
     part_response["headers"] = {**part_response["headers"], "X-Part-SHA256": {"schema": digest, "required": True}}
     operation(imports + "/{id}", "delete", "deleteDocumentImport", "Remove an owned import and its parts",
         code=204, security=file_mutation, parameters=[upload_id, file_origin], errors=(401, 403, 404, 409, 503))
+    operation(base + "/documents/{id}/chapters/{n}", "get", "readDocumentChapter", "Read one authorized chapter or original page",
+        ref("DocumentChapter"), security=[{}, *session_security],
+        parameters=[upload_id, param("n", integer(0, 1999), "path", True), pinned_read], errors=(401, 403, 404, 413, 422, 503),
+        description="Zero-based. Requires both read and host. Rechecked after extraction. A PDF response contains one JPEG and any native text.")
+    operation(base + "/documents/{id}/permit", "get", "checkDocumentPermit", "Check live reading rights without delivering text",
+        ref("DocumentPermit"), security=[{}, *session_security], parameters=[upload_id, pinned_read], errors=(401, 403, 404, 503))
+    operation(base + "/me/documents/{id}", "delete", "purgeDocument", "Revoke an owned revision and queue removal",
+        obj({"purgeId": uuid}), security=mutation_security, parameters=[upload_id, origin], errors=(401, 403, 404, 503),
+        description="Replays by the same owner return the original receipt even after physical removal. No text or file URLs.")
     opt_in = {"consent": {"const": True}}
     operation(base + "/me/documents/links", "post", "linkReadingState", "Enable synchronization for one revision",
         obj({"revisionId": uuid}), security=mutation_security, parameters=[origin],

@@ -89,6 +89,7 @@ public class DocumentImportService {
         if (owner == null) lockCatalogue();
         else if (jdbc.queryForList("SELECT id FROM accounts WHERE id=? FOR UPDATE", String.class, owner).isEmpty())
             throw new ApiException(401, "AUTH_REQUIRED", "Sign in to upload");
+        if (owner!=null) DocumentLifecycleService.finishPending(jdbc,owner,request.sha256);
         var existing = owned(owner);
         long reserved = 0;
         for (Row row : existing) {
@@ -171,6 +172,7 @@ public class DocumentImportService {
     private List<Row> owned(String owner) {
         return jdbc.query(COLUMNS + """
                 WHERE owner_account_id IS NOT DISTINCT FROM ? AND (expires_at IS NULL OR expires_at>?)
+                AND NOT EXISTS (SELECT 1 FROM document_purges p WHERE p.revision_id=document_uploads.revision_id)
                 ORDER BY created_at DESC,id
                 """, this::row, owner, now());
     }
@@ -239,7 +241,7 @@ public class DocumentImportService {
         if (row.revision != null) return current;
         if (current.received.size() != row.count())
             throw new ApiException(409, "UPLOAD_INCOMPLETE", "One or more parts are missing");
-        String manifest = inspect(row);
+        String manifest = inspect(row,-1);
         if (row.work != null) {
             lockCatalogue();
             if (!row.identity.equals(editionIdentity(row.work, row.edition)))
@@ -254,7 +256,23 @@ public class DocumentImportService {
         return summary(find(owner, id));
     }
 
-    private String inspect(Row row) {
+    String extract(String revision, int index) {
+        cipher.requireKey();
+        var rows=jdbc.query(COLUMNS+" WHERE revision_id=?",this::row,revision);
+        if (rows.isEmpty()) throw DocumentLifecycleService.unavailable();
+        Row row=rows.getFirst();
+        var manifests=jdbc.queryForList("SELECT encrypted_manifest FROM document_uploads WHERE id=?",byte[].class,row.id);
+        if (manifests.isEmpty()) throw DocumentLifecycleService.unavailable();
+        try {
+            var manifest=new com.fasterxml.jackson.databind.ObjectMapper().readTree(
+                    cipher.decrypt(manifests.getFirst(),row.context("manifest:"+revision)));
+            if (index>=manifest.path(row.format.equals("pdf")?"pages":"chapters").asInt())
+                throw DocumentLifecycleService.unavailable();
+        } catch (IOException ex) { throw DocumentCipher.unavailable(); }
+        return inspect(row,index);
+    }
+
+    private String inspect(Row row,int index) {
         if (!inspector.tryAcquire()) throw new ApiException(503, "DOCUMENT_INSPECTOR_BUSY", "Retry completion shortly");
         try {
             var digest = sha256();
@@ -271,7 +289,7 @@ public class DocumentImportService {
             };
             String manifest;
             try (var input = new SequenceInputStream(streams)) {
-                manifest = DocumentInspector.inspect(row.format, input, row.length);
+                manifest = DocumentInspector.inspect(row.format, input, row.length,index);
             }
             if (!HexFormat.of().formatHex(digest.digest()).equals(row.digest)) throw mismatch();
             return manifest;
@@ -280,7 +298,7 @@ public class DocumentImportService {
         } finally { inspector.release(); }
     }
 
-    @Transactional(readOnly=true, isolation=REPEATABLE_READ)
+    @Transactional(readOnly=true, isolation=READ_COMMITTED)
     Part read(String actor, String id, int n) {
         cipher.requireKey();
         var rows = jdbc.query(COLUMNS + """
@@ -293,7 +311,9 @@ public class DocumentImportService {
         // independently of the database authorization check above.
         byte[] manifest = jdbc.queryForObject("SELECT encrypted_manifest FROM document_uploads WHERE id=?", byte[].class, id);
         cipher.decrypt(manifest, row.context("manifest:" + row.revision));
-        return load(row, n);
+        var part=load(row,n);
+        requireAccess(row);
+        return part;
     }
 
     byte[] readingManifest(String actor, String revision) {
@@ -321,10 +341,16 @@ public class DocumentImportService {
     void delete(String owner, String id) {
         var row = find(owner, id);
         if (row.revision == null) jdbc.update("DELETE FROM document_uploads WHERE id=?", id);
-        else if (jdbc.update("""
-                DELETE FROM document_revisions WHERE id=? AND owner_account_id IS NOT DISTINCT FROM ?
-                    AND content_sha256=? AND work_id IS NOT DISTINCT FROM ? AND edition_id IS NOT DISTINCT FROM ?
-                """, row.revision, owner, row.digest, row.work, row.edition) != 1) throw DocumentCipher.unavailable();
+        else {
+            // The legacy upload API promises a completed deletion at 204.
+            if (jdbc.queryForList("""
+                    SELECT id FROM document_revisions WHERE id=? AND owner_account_id IS NOT DISTINCT FROM ?
+                        AND content_sha256=? AND work_id IS NOT DISTINCT FROM ? AND edition_id IS NOT DISTINCT FROM ?
+                    """,String.class,row.revision,owner,row.digest,row.work,row.edition).isEmpty())
+                throw DocumentCipher.unavailable();
+            var receipt=DocumentLifecycleService.queue(jdbc,owner,row.revision);
+            DocumentLifecycleService.purge(jdbc,receipt.purgeId());
+        }
     }
 
     @Scheduled(initialDelay=3600000, fixedDelay=3600000)

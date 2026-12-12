@@ -102,6 +102,15 @@ class DocumentInspectorTest {
         return out.toByteArray();
     }
 
+    @Test void workerExtractsOnlyRequestedSpineItemOrRenderedPage() throws Exception {
+        var epub=book(OPF, CHAPTER, "OPS/other");
+        var text=DocumentInspector.inspect("epub",new ByteArrayInputStream(epub),epub.length,0);
+        assertThat(text).contains("甲乙").doesNotContain("private-source","ignored","OPS/");
+        var source=pdf(2,false);
+        var page=DocumentInspector.inspect("pdf",new ByteArrayInputStream(source),source.length,1);
+        assertThat(page).contains("\"image\":\"/9j/","第 2 页").doesNotContain("private-source","%PDF");
+    }
+
     @Test void epubFollowsSpineAndCountsVisibleParagraphsNotFilenamesOrMarkup() throws Exception {
         var data = book(OPF, CHAPTER, "OPS/other");
         var manifest = inspect("epub", data);

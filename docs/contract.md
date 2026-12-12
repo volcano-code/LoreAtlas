@@ -32,6 +32,7 @@ Category IDs: `fantasy`, `aos`, `30k`, `40k`. Source and work IDs are stable low
 - `GET /api/v1/catalog/stats`: `{totalWorks:number, categoryCounts:Record<string,number>, verifiedChineseEditions:number, readableWorks:number, reviewedRelations:number, datasetVersion:string}`.
 - `GET /api/v1/works?q=&category=&entity=&chineseOnly=false&limit=20&offset=0`: `{items:Work[],total:number,limit:number,offset:number}`. q max 200 chars; limit 1..100; invalid categories return 400. All filters combine with AND. Keyword/alias/related entity search, deterministic order. User input must be SQL parameterized and SQL LIKE wildcards escaped.
 - `GET /api/v1/works/{id}`: Work plus `sources:Source[]`. Missing returns 404.
+- `GET /api/v1/documents/{id}/chapters/{n}` serves one permitted chapter or PDF page. `GET /api/v1/documents/{id}/permit` rechecks access without text. `DELETE /api/v1/me/documents/{id}` blocks the owned revision and returns a replayable cleanup receipt.
 - `GET /api/v1/works/{id}/access` returns visible document revision summaries. Anonymous callers see public grants only. Empty lists are valid for existing works. See [reader-contract.md](reader-contract.md).
 - `GET /api/v1/entities?q=&category=`: `{items:Entity[]}`.
 - `GET /api/v1/graph?entity=horus-lupercal&category=30k&depth=2&limit=20` returns a read-only `BibliographicGraph` with the snapshot revision, nodes, edges, cited sources, counts, limits and a truncation flag. The entity ID is required. Omit the category to include all root categories. Depth 1 returns the root and its works, depth 2 (default) adds their other entities. The work limit is 1–40 (default 20). See [graph-contract.md](graph-contract.md) for namespaced IDs, evidence and error semantics.
@@ -69,7 +70,7 @@ Browser calls `/api/v1/*` via Next rewrite to `CATALOGUE_API_URL` (default http:
 
 ## 本机阅读与兼容基线
 
-[本机阅读器](local-reader.md)在浏览器内处理读者选择的文件。临时阅读不写进度。读者明确选择本机续读后，只在本机保存文件摘要、当前位置与书签。文件、文件名、指纹及位置均不上传。阅读操作不改变来源权限、正式译本认证、`siteReadable` 或账户书架。[阅读合同](reader-contract.md)规定 TXT 与 EPUB 修订、字素定位、PDF 原页定位、旧页码迁移和用途授权。另见[私有书库与授权原件](document-import.md)，上传需使用单独的入口和明确授权。
+[本机阅读器](local-reader.md)在浏览器内处理读者选择的文件。临时阅读不写进度。读者明确选择本机续读后，只在本机保存文件摘要、当前位置与书签。仅本机模式不上传文件、文件名、指纹或位置。登录后可另行选择云端位置同步，需明确启用。阅读操作不改变来源权限、正式译本认证、`siteReadable` 或账户书架。[阅读合同](reader-contract.md)规定 TXT 与 EPUB 修订、字素定位、PDF 原页定位、旧页码迁移和用途授权。另见[私有书库与授权原件](document-import.md)，上传需使用单独的入口和明确授权。
 
 [交接基线](fixtures/plan-baseline.json)取自 `3f049dc4834844cca607fc61c1867043dfa223f7`。在 `scripts/plan_baseline.py` 中调用 `baseline(sha)` 可离线读取该提交的操作、迁移摘要、数据规模、稳定 ID 和默认能力。未知 SHA 会被拒绝。云同步、外部模型和站内全文默认关闭，清单记录交接时的默认值，不反映运行环境或授权现状。
 

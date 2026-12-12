@@ -77,6 +77,9 @@ def document_fixture(statements, account_id, evidence, now):
         "version": 1, "encrypted_state": secrets.token_hex(32)}))
     statements.append(insert("reading_mutations", {"account_id": account_id, "revision_id": private_revision_id,
         "mutation_id": str(uuid.uuid4()), "request_hash": secrets.token_hex(32), "applied_version": 1}))
+    # A completed receipt survives independently of the deleted revision.
+    statements.append(insert("document_purges", {"purge_id": str(uuid.uuid4()), "revision_id": str(uuid.uuid4()),
+        "owner_account_id": account_id, "requested_at": now, "completed_at": now}))
     for committed in (True, False):
         upload_id = str(uuid.uuid4())
         part_hash = hashlib.sha256((digest + ("OWNER" if committed else "draft")).encode()).hexdigest()

@@ -18,13 +18,18 @@ final class DocumentInspectionEpub {
 
     private final XMLInputFactory factory = XMLInputFactory.newDefaultFactory();
     private final DocumentInspectionArchive archive;
-    private final Manifest manifest = new Manifest();
+    private final Manifest manifest;
 
     static String inspect(byte[] data) throws IOException, XMLStreamException {
-        return new DocumentInspectionEpub(data).read();
+        return inspect(data,-1);
     }
 
-    private DocumentInspectionEpub(byte[] data) throws IOException {
+    static String inspect(byte[] data,int target) throws IOException, XMLStreamException {
+        return new DocumentInspectionEpub(data,target).read();
+    }
+
+    private DocumentInspectionEpub(byte[] data,int target) throws IOException {
+        manifest=new Manifest(target);
         archive = new DocumentInspectionArchive(data);
         factory.setProperty(XMLInputFactory.IS_NAMESPACE_AWARE, false);
         factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
