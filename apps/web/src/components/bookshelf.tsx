@@ -22,7 +22,10 @@ export function Bookshelf() {
   const unreadable = shelf.mode === "unavailable" || (!shelf.ready && Boolean(shelf.error));
 
   return <div className="container page-container shelf-page">
-    <div className="page-heading route-page-heading"><div><span className="eyebrow">YOUR PERSONAL ARCHIVE</span><h1>我的书架</h1><p>把想读的故事留下，让下一次出发有迹可循。</p></div><Link className="button button-secondary" href="/plans"><Icon name="compass" size={17} />我的阅读计划</Link></div>
+    <div className="page-heading route-page-heading"><div><span className="eyebrow">YOUR PERSONAL ARCHIVE</span><h1>我的书架</h1><p>把想读的故事留下，让下一次出发有迹可循。</p></div><div className="shelf-reading-links">
+      <Link className="button button-secondary" href="/reader"><Icon name="book" size={17} />本机阅读</Link>
+      <Link className="button button-secondary" href="/plans"><Icon name="compass" size={17} />我的阅读计划</Link>
+    </div></div>
     <div className="shelf-storage-note"><Icon name="info" size={18} />
       {shelf.mode === "account" ? <p><strong>账户书架</strong> · {auth.user?.username} · 记录保存在当前账户，登录后可在其他设备继续整理。</p>
         : shelf.mode === "guest" ? <p><strong>本机书架</strong> · 记录保存在当前浏览器，不跨设备同步。清除浏览器数据会移除这些记录。 <Link href="/account">登录或创建账户</Link></p>

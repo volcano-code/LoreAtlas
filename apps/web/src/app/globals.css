@@ -299,6 +299,7 @@
 @media(max-width:640px){.execution-summary{padding:16px}.execution-summary dl{gap:13px 15px}.execution-summary dd{font-size:10px}.execution-heading>span{font-size:9px}.retrieval-scores dl{gap:22px}.strategy-description{font-size:10px}.run-details .run-trace li{gap:9px}}
 
 /* M5: source-backed reading routes, scoped account plans and bookshelf progress. */
+.shelf-reading-links { display:flex; flex-wrap:wrap; gap:10px; }
 .route-page-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:28px; }
 .route-page-heading>div { min-width:0; max-width:790px; }
 .route-page-heading>.button,.route-page-heading>.text-link { flex-shrink:0; margin-bottom:4px; }

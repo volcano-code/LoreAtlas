@@ -66,6 +66,14 @@ Edition: `{id,language:"en"|"zh-CN",title,publisher:string|null,translator:strin
 Browser calls `/api/v1/*` via Next rewrite to `CATALOGUE_API_URL` (default http://127.0.0.1:18080). Browser calls `/agent/v1/*` via rewrite to `AGENT_API_URL` (default http://127.0.0.1:18081/v1/*).
 `/api/v1` and `/agent` are same-origin. Admin token held in component memory only. Bookshelf in M1 is explicitly local-device storage, not a server account. No silent mocked catalogue if API is unavailable.
 
+## Local text reader
+
+The [TXT reader](local-reader.md) opens a user-selected file in the browser at
+`/reader`. File data never enters the catalogue, account, recommendation service,
+or an upload API. With explicit opt-in, the browser records only a content digest
+and page indices. Local reading leaves all source permissions, edition status,
+`siteReadable` and account shelf state unchanged.
+
 ## Ownership
 
 - Backend agent: `apps/api/**` (including tests and Maven/toolchain setup notes).
