@@ -1,0 +1,11 @@
+{
+  "checkedAt": "2026-10-22T07:40:34.221248+00:00",
+  "kind": "actual-postgresql-post-versus-get-plan-comparison",
+  "differentFieldPaths": [
+    ".createdAt"
+  ],
+  "allOtherFieldsIdentical": true,
+  "postTimestampFractionDigits": 9,
+  "getTimestampFractionDigits": 6,
+  "secretsOrPrivateValuesRecorded": false
+}

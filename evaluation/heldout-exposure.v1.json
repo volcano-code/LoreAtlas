@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "benchmarkVersion": "m4-provisional-v1",
+  "querySha256": "2f531a8341cc09b07d9cff0a4d6c96fe0ccef8a5c369a00742fd26d67e9ad4bc",
+  "firstHeldoutCompletedAt": "2026-10-21T15:24:56.192316+00:00",
+  "firstReportPath": "reports/retrieval-m4-evaluation-first-heldout.json",
+  "firstReportSha256": "7762a4daf4a60c32e649c4802b5bd89f81df04bbaef23e2902cf0bf78f72c657",
+  "firstExecutionCodeSha256": "dc8da4c8e135c6cce9aa9cad24f35fa600cf87a2dd981e4e379241bccd9cf920",
+  "annotationStatus": "provisional_not_independent_human_gold",
+  "heldoutPreviouslyObserved": true,
+  "promotionGate": "blocked",
+  "observation": "The first full run completed all 170 workflows but four new strategies returned a partial Chinese lexical match for synthetic unknown query heldout-11. Baseline returned empty. All other empty/clarification cases passed. No label or parameter was changed for this observation.",
+  "reexecutionRule": "Any later rerun of this same heldout must be described as an exposed regression set, not a fresh blind holdout or independent human gold. Preserve the first report and describe any intervening fixes."
+}

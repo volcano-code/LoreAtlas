@@ -1,0 +1,95 @@
+{
+  "checkedAt": "2026-10-22T12:29:40.151114+00:00",
+  "kind": "real-local-account-http-smoke",
+  "sideEffects": {
+    "createdAccounts": 2,
+    "retainedTestData": true,
+    "note": "Unique development accounts and shelf rows remain; no shared data was deleted."
+  },
+  "results": [
+    {
+      "name": "anonymous_access_and_origin_guards",
+      "passed": true,
+      "detail": {
+        "anonymousShelfStatus": 401,
+        "missingAndUntrustedOriginStatus": 403
+      }
+    },
+    {
+      "name": "register_independent_accounts",
+      "passed": true,
+      "detail": {
+        "createdAccounts": 2,
+        "initialShelvesEmpty": true
+      }
+    },
+    {
+      "name": "http_only_cookie_contract",
+      "passed": true,
+      "detail": {
+        "httpOnly": true,
+        "sameSite": "Lax",
+        "path": "/api/v1",
+        "hostOnly": true,
+        "secureRequired": false
+      }
+    },
+    {
+      "name": "authentication_error_contracts",
+      "passed": true,
+      "detail": {
+        "duplicateNormalizedUsernameStatus": 409,
+        "unknownLoginFieldStatus": 400,
+        "incorrectPasswordStatus": 401
+      }
+    },
+    {
+      "name": "private_write_origin_and_csrf_guards",
+      "passed": true,
+      "detail": {
+        "missingOrigin": 403,
+        "foreignOrigin": 403,
+        "missingCsrf": 403,
+        "invalidCsrf": 403
+      }
+    },
+    {
+      "name": "account_isolation_and_optimistic_concurrency",
+      "passed": true,
+      "detail": {
+        "separateOwners": true,
+        "staleWriteStatus": 409,
+        "rejectedWriteUnchanged": true
+      }
+    },
+    {
+      "name": "import_preserves_state_and_repeats",
+      "passed": true,
+      "detail": {
+        "initialCreated": 1,
+        "repeatCreated": 0,
+        "serverStatusPreserved": true
+      }
+    },
+    {
+      "name": "server_owned_recommendation_exclusions",
+      "passed": true,
+      "detail": {
+        "serverAndExplicitExclusionsMerged": true,
+        "preciseEmptyWasNotRelaxed": true,
+        "recommendationOwnersIsolated": true
+      }
+    },
+    {
+      "name": "session_rotation_revocation_and_relogin",
+      "passed": true,
+      "detail": {
+        "rotatedCookieRevoked": true,
+        "loggedOutCookieRevoked": true,
+        "independentLoginRecoveredShelf": true
+      }
+    }
+  ],
+  "passed": true,
+  "executionRelease": "0.6.0"
+}

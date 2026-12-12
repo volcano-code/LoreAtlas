@@ -1,0 +1,351 @@
+{
+  "milestone": "M3",
+  "passed": true,
+  "verifiedAt": "2026-10-21T13:57:04.313126+00:00",
+  "database": "PostgreSQL 16.15 / dedicated existing local development database loreatlas",
+  "port": 18082,
+  "checks": {
+    "realV2ToV3SchemaMigration": true,
+    "all19PreexistingBusinessTablesPreserved": true,
+    "newProposalAndPublicHistoryTablesEmpty": true,
+    "catalogueAndSourcesUnchanged": true,
+    "shelfAndVersionPreservedDuringRealUpgrade": true,
+    "originalCookieUserCsrfAndPersistedExpiryAcrossApplications": true,
+    "verificationSessionsLoggedOut": true,
+    "verificationProcessesStopped": true
+  },
+  "schemaMigration": {
+    "startedAt": "2026-10-21T13:53:05.302579+00:00",
+    "finishedAt": "2026-10-21T13:53:15.376988+00:00",
+    "fromApplicationVersion": "0.2.0",
+    "toApplicationVersion": "0.3.0",
+    "versionsBefore": [
+      "1",
+      "2"
+    ],
+    "versionsAfter": [
+      "1",
+      "2",
+      "3"
+    ],
+    "existingTables": {
+      "account_sessions": {
+        "before": {
+          "rows": 1,
+          "sha256": "e51093de5ab385d6aaa6e9e05cc1eb0d97139c5b0a1f7adb37cace56b82d29b6"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "e51093de5ab385d6aaa6e9e05cc1eb0d97139c5b0a1f7adb37cace56b82d29b6"
+        },
+        "equal": true
+      },
+      "accounts": {
+        "before": {
+          "rows": 1,
+          "sha256": "d22df08e56d739bc318c60375b133b3254aa75a87f237d1b6e6eeafc6426d915"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "d22df08e56d739bc318c60375b133b3254aa75a87f237d1b6e6eeafc6426d915"
+        },
+        "equal": true
+      },
+      "auth_rate_buckets": {
+        "before": {
+          "rows": 2,
+          "sha256": "5eb3726843c1b86c8dda7dc1b2f1ecc916119789576cb041ac14e6a7250ab1c8"
+        },
+        "after": {
+          "rows": 2,
+          "sha256": "5eb3726843c1b86c8dda7dc1b2f1ecc916119789576cb041ac14e6a7250ab1c8"
+        },
+        "equal": true
+      },
+      "auth_rate_lock": {
+        "before": {
+          "rows": 1,
+          "sha256": "bb41eeeedb7789a3482cc74a1ac8d84effb2a508b753948130e3958c39004120"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "bb41eeeedb7789a3482cc74a1ac8d84effb2a508b753948130e3958c39004120"
+        },
+        "equal": true
+      },
+      "bookshelf_items": {
+        "before": {
+          "rows": 1,
+          "sha256": "48a6d19381ae7bf949dbd8ca5414dd4b83ac795d65ce69697c713e60e06c95c2"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "48a6d19381ae7bf949dbd8ca5414dd4b83ac795d65ce69697c713e60e06c95c2"
+        },
+        "equal": true
+      },
+      "catalogue_lock": {
+        "before": {
+          "rows": 1,
+          "sha256": "bb41eeeedb7789a3482cc74a1ac8d84effb2a508b753948130e3958c39004120"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "bb41eeeedb7789a3482cc74a1ac8d84effb2a508b753948130e3958c39004120"
+        },
+        "equal": true
+      },
+      "catalogue_metadata": {
+        "before": {
+          "rows": 1,
+          "sha256": "f62ac118014c18c355b05e57663743b27a7cb9aabd3ac7e79f9b54c4d596c6a0"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "f62ac118014c18c355b05e57663743b27a7cb9aabd3ac7e79f9b54c4d596c6a0"
+        },
+        "equal": true
+      },
+      "edition_sources": {
+        "before": {
+          "rows": 16,
+          "sha256": "046c2db60b55b399e994c2eb3d1b42dd5320d0f424505b42d8272d509bc40bd9"
+        },
+        "after": {
+          "rows": 16,
+          "sha256": "046c2db60b55b399e994c2eb3d1b42dd5320d0f424505b42d8272d509bc40bd9"
+        },
+        "equal": true
+      },
+      "editions": {
+        "before": {
+          "rows": 16,
+          "sha256": "0854f1214ca06dbc72f24e93cdeb949f848a742baf97fbb43289f510c7192f7f"
+        },
+        "after": {
+          "rows": 16,
+          "sha256": "0854f1214ca06dbc72f24e93cdeb949f848a742baf97fbb43289f510c7192f7f"
+        },
+        "equal": true
+      },
+      "entities": {
+        "before": {
+          "rows": 17,
+          "sha256": "2fc78b6740eade1b84c7b122bdab0103e33346ea3c0ad9adbabcee12aa3c1ea5"
+        },
+        "after": {
+          "rows": 17,
+          "sha256": "2fc78b6740eade1b84c7b122bdab0103e33346ea3c0ad9adbabcee12aa3c1ea5"
+        },
+        "equal": true
+      },
+      "entity_aliases": {
+        "before": {
+          "rows": 36,
+          "sha256": "f3dc2ef8f5782f47be14c8970dbf4a962b57969a0bafe17d77c3467ed2139786"
+        },
+        "after": {
+          "rows": 36,
+          "sha256": "f3dc2ef8f5782f47be14c8970dbf4a962b57969a0bafe17d77c3467ed2139786"
+        },
+        "equal": true
+      },
+      "entity_categories": {
+        "before": {
+          "rows": 18,
+          "sha256": "f6dbf34556a49bba127ed43de3d06ec5c501f5e1cd247c4dc913d6127bd17b95"
+        },
+        "after": {
+          "rows": 18,
+          "sha256": "f6dbf34556a49bba127ed43de3d06ec5c501f5e1cd247c4dc913d6127bd17b95"
+        },
+        "equal": true
+      },
+      "import_jobs": {
+        "before": {
+          "rows": 2,
+          "sha256": "8bb0539f326f1ea7801e44c6fd341f0969b38af66d0e9e18fb5051988dd1f7b0"
+        },
+        "after": {
+          "rows": 2,
+          "sha256": "8bb0539f326f1ea7801e44c6fd341f0969b38af66d0e9e18fb5051988dd1f7b0"
+        },
+        "equal": true
+      },
+      "relation_evidence": {
+        "before": {
+          "rows": 45,
+          "sha256": "80f5c20dc7dfc02526aa7454abab7b0c8c83eb175b5d3ed799c3a0a1a07fbf0b"
+        },
+        "after": {
+          "rows": 45,
+          "sha256": "80f5c20dc7dfc02526aa7454abab7b0c8c83eb175b5d3ed799c3a0a1a07fbf0b"
+        },
+        "equal": true
+      },
+      "sources": {
+        "before": {
+          "rows": 24,
+          "sha256": "99e4212adf24b63d8fb5498705e30b244ad238955f7e6453e413d1b0b52cec50"
+        },
+        "after": {
+          "rows": 24,
+          "sha256": "99e4212adf24b63d8fb5498705e30b244ad238955f7e6453e413d1b0b52cec50"
+        },
+        "equal": true
+      },
+      "work_aliases": {
+        "before": {
+          "rows": 6,
+          "sha256": "45847d69f1b573bf77f1d32d3d1df9a1e4de719d25d00187495c618024e246c2"
+        },
+        "after": {
+          "rows": 6,
+          "sha256": "45847d69f1b573bf77f1d32d3d1df9a1e4de719d25d00187495c618024e246c2"
+        },
+        "equal": true
+      },
+      "work_entities": {
+        "before": {
+          "rows": 45,
+          "sha256": "5a40a793d37ccf9f62b9ec36b6eb4ff9d05e782fbebd1941553fe076d7f5c893"
+        },
+        "after": {
+          "rows": 45,
+          "sha256": "5a40a793d37ccf9f62b9ec36b6eb4ff9d05e782fbebd1941553fe076d7f5c893"
+        },
+        "equal": true
+      },
+      "work_sources": {
+        "before": {
+          "rows": 38,
+          "sha256": "c578a24127b45a021b809cd02bc29054beb53a499ac047047aa55b56e29bc0c2"
+        },
+        "after": {
+          "rows": 38,
+          "sha256": "c578a24127b45a021b809cd02bc29054beb53a499ac047047aa55b56e29bc0c2"
+        },
+        "equal": true
+      },
+      "works": {
+        "before": {
+          "rows": 30,
+          "sha256": "5f8693ff0c70b14b7bb996df91d79d3427fca27ea7471da389e6333bca433b17"
+        },
+        "after": {
+          "rows": 30,
+          "sha256": "5f8693ff0c70b14b7bb996df91d79d3427fca27ea7471da389e6333bca433b17"
+        },
+        "equal": true
+      }
+    },
+    "newTables": {
+      "catalogue_changes": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "correction_proposals": {
+        "rows": 0,
+        "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "catalogue": {
+      "works": 30,
+      "sources": 24,
+      "worksApiSha256": "2a4061f513400220f1f70c1a6669430a787ccf8081da6ad30d3e85cd25daaefc",
+      "sourcesApiSha256": "9db257494a50b53e42a28439dfc776518deeca7e46d789b0113b7d400a227133"
+    },
+    "firstAttempt": {
+      "passed": false,
+      "checks": {
+        "oldM2ProcessRegisteredAndPersistedShelf": true,
+        "flywayV2ToV3": true,
+        "allExistingBusinessTablesByteCanonicalEqual": true,
+        "onlyExpectedEmptyNewTables": true,
+        "originalSessionCookieAcceptedByM3": false,
+        "originalShelfAndVersionUnchanged": true,
+        "catalogueApiUnchanged": true,
+        "sourcesApiUnchanged": true,
+        "statsApiUnchanged": true,
+        "verificationSessionLoggedOut": true
+      },
+      "validationIssue": "The original session assertion also compared the registration response expiresAt text (before database round-trip) with the stored PostgreSQL timestamp returned by GET session. PostgreSQL stores microsecond precision; the literal text can differ from Java nanosecond precision. All 19 table digests, successful same-cookie shelf read and logout remained valid.",
+      "resolution": "A separate real M2 JAR -> M3 JAR session check uses the persisted M2 GET session as the baseline; its complete results are below. The V2 -> V3 migration was not repeated or rolled back."
+    }
+  },
+  "sessionCompatibility": {
+    "passed": true,
+    "startedAt": "2026-10-21T13:55:36.118955+00:00",
+    "finishedAt": "2026-10-21T13:55:44.874741+00:00",
+    "fromApplicationVersion": "0.2.0",
+    "toApplicationVersion": "0.3.0",
+    "databaseVersionsBefore": [
+      "1",
+      "2",
+      "3"
+    ],
+    "databaseVersionsAfter": [
+      "1",
+      "2",
+      "3"
+    ],
+    "checks": {
+      "oldM2ProcessRegisteredAndPersistedShelf": true,
+      "schemaRemainsV3": true,
+      "allExistingBusinessTablesByteCanonicalEqual": true,
+      "noAdditionalTablesCreated": true,
+      "originalSessionCookieAcceptedByM3": true,
+      "csrfTokenUnchanged": true,
+      "persistedExpiryUnchanged": true,
+      "originalShelfAndVersionUnchanged": true,
+      "catalogueApiUnchanged": true,
+      "sourcesApiUnchanged": true,
+      "statsApiUnchanged": true,
+      "verificationSessionLoggedOut": true
+    },
+    "registrationExpiryUsesDifferentPrecision": true,
+    "existingBusinessTablesCompared": 21,
+    "persistedIdentityTables": {
+      "accounts": {
+        "before": {
+          "rows": 2,
+          "sha256": "4a14c657786859ab5c00ea583e98bd6d82a22e5e80b19c8edf2680bd4ef80aa1"
+        },
+        "after": {
+          "rows": 2,
+          "sha256": "4a14c657786859ab5c00ea583e98bd6d82a22e5e80b19c8edf2680bd4ef80aa1"
+        },
+        "equal": true
+      },
+      "account_sessions": {
+        "before": {
+          "rows": 1,
+          "sha256": "96d13e938423e9f86396083f34061f6a545e0661f19e2863d661c950c0b735ba"
+        },
+        "after": {
+          "rows": 1,
+          "sha256": "96d13e938423e9f86396083f34061f6a545e0661f19e2863d661c950c0b735ba"
+        },
+        "equal": true
+      },
+      "bookshelf_items": {
+        "before": {
+          "rows": 2,
+          "sha256": "92ff817d1a4d5f5b376939fe3ea942657654a1a629004daf9630e902b48e9c47"
+        },
+        "after": {
+          "rows": 2,
+          "sha256": "92ff817d1a4d5f5b376939fe3ea942657654a1a629004daf9630e902b48e9c47"
+        },
+        "equal": true
+      }
+    },
+    "scope": "Supplemental application-version compatibility check on the already upgraded V3 schema. No reverse migration, Flyway metadata edit or validation override was used."
+  },
+  "notes": [
+    "All pre-existing development data was preserved. Two explicitly created verification accounts and their shelves remain; both verification sessions were logged out.",
+    "Credentials and cookie/CSRF values were held only in process memory. The report contains no account IDs, usernames, passwords, password hashes, cookie tokens or CSRF tokens.",
+    "Table content is represented only by row counts and canonical SHA-256 digests. The original dev catalogue remains 30 works and 24 sources.",
+    "No catalogue reimport, data reset, deletion or seed update was performed. Verification processes used only loopback port 18082 and were stopped after completion."
+  ]
+}

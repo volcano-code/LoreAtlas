@@ -1,0 +1,95 @@
+{
+  "milestone": "M3",
+  "checkedAt": "2026-10-22T12:29:41.901240+00:00",
+  "passed": true,
+  "checks": [
+    {
+      "name": "public context and review preflight",
+      "passed": true,
+      "detail": {
+        "fingerprintLength": 64,
+        "unknownWorkStatus": 404,
+        "adminConfigured": true
+      }
+    },
+    {
+      "name": "account ownership and write guards",
+      "passed": true,
+      "detail": {
+        "anonymousStatus": 401,
+        "accountHasNoAdminRole": true,
+        "missingCsrfStatus": 403,
+        "untrustedOriginStatus": 403
+      }
+    },
+    {
+      "name": "field whitelist and evidence validation",
+      "passed": true,
+      "detail": {
+        "rejectedRightsEdit": true,
+        "strictTypes": true,
+        "noOpRejected": true,
+        "linkedEvidenceRequired": true,
+        "invalidWritesCreated": 0
+      }
+    },
+    {
+      "name": "submission replay and owner isolation",
+      "passed": true,
+      "detail": {
+        "sameReplayId": true,
+        "payloadConflictStatus": 409,
+        "otherOwnerDetailStatus": 404,
+        "sourceSnapshotRetained": true
+      }
+    },
+    {
+      "name": "approval updates catalogue and private-safe history",
+      "passed": true,
+      "detail": {
+        "catalogueUpdated": true,
+        "publicAuditRecorded": true,
+        "privateReasonAndReviewNoteOmitted": true,
+        "repeatReviewSafe": true
+      }
+    },
+    {
+      "name": "stale proposals cannot overwrite newer catalogue",
+      "passed": true,
+      "detail": {
+        "staleApproveStatus": 409,
+        "staleSubmitStatus": 409,
+        "staleRejectionAllowed": true,
+        "rejectionChangedCatalogue": false
+      }
+    },
+    {
+      "name": "pagination and bounded request bodies",
+      "passed": true,
+      "detail": {
+        "invalidPageStatus": 422,
+        "submitBodyLimit": 32768,
+        "reviewBodyLimit": 16384,
+        "distinctPages": true
+      }
+    },
+    {
+      "name": "restore catalogue and close test sessions",
+      "passed": true,
+      "detail": {
+        "originalWorkAndSourcesRestored": true,
+        "sessionsLoggedOut": 2,
+        "testAccountsRetained": 2,
+        "immutableReviewRecordsRetained": true
+      }
+    }
+  ],
+  "checkCount": 8,
+  "notes": [
+    "Real HTTP requests; no mocked catalogue or review API.",
+    "Random test accounts and immutable review history are retained.",
+    "Only temporary, explicitly labelled search aliases were proposed.",
+    "The original work and source fingerprint are verified after restoration."
+  ],
+  "executionRelease": "0.6.0"
+}

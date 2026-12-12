@@ -1,0 +1,44 @@
+{
+  "checkedAt": "2026-10-21T15:34:24.998840+00:00",
+  "kind": "initial-stack-acceptance-diagnostic",
+  "passed": false,
+  "failure": "The harness explicitly activated the literal Spring profile default; the health endpoint therefore reported default rather than postgresql. The fixed JDBC URL and PostgreSQL driver were already in use.",
+  "httpGroupsPassed": 31,
+  "httpGroupsTotal": 32,
+  "browserTestsRun": false,
+  "fix": "Remove the redundant SPRING_PROFILES_ACTIVE=default override. Reject inherited Spring/JVM overrides as before and keep the exact PostgreSQL URL/driver.",
+  "retrievalChecks": [
+    {
+      "name": "postgresql_health_and_truthful_capabilities",
+      "passed": false
+    },
+    {
+      "name": "stable_complete_hydrated_snapshot",
+      "passed": true
+    },
+    {
+      "name": "five_strategies_preserve_hard_constraints",
+      "passed": true
+    },
+    {
+      "name": "multi_field_lexical_retrieval",
+      "passed": true
+    },
+    {
+      "name": "unknown_and_unverified_chinese_stay_empty",
+      "passed": true
+    },
+    {
+      "name": "policy_path_depends_on_candidates",
+      "passed": true
+    },
+    {
+      "name": "clarification_invalid_strategy_and_legacy_default",
+      "passed": true
+    },
+    {
+      "name": "read_only_catalogue_preserved",
+      "passed": true
+    }
+  ]
+}

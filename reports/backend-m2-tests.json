@@ -1,0 +1,25 @@
+{
+  "kind": "executed-maven-integration-tests",
+  "results": [
+    {
+      "database": "h2",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "finishedAt": "2026-10-21T14:46:58+02:00",
+      "newAccountIntegrationTests": 22,
+      "existingCatalogueIntegrationTests": 19
+    },
+    {
+      "database": "postgresql16",
+      "tests": 41,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "finishedAt": "2026-10-21T14:48:03+02:00",
+      "newAccountIntegrationTests": 22,
+      "existingCatalogueIntegrationTests": 19
+    }
+  ]
+}

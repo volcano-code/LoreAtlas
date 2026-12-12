@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-21T13:50:24.517591+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": true,
+  "sessionSurvivedApiRestart": true,
+  "shelfSurvivedApiRestart": true,
+  "proposalAndEvidenceSurvivedApiRestart": true,
+  "publicHistorySurvivedApiRestart": true,
+  "httpResponsesValidatedAgainstOpenApi": true
+}

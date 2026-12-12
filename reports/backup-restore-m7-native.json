@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "checksPassed": 13,
+  "checks": [
+    "real_custom_dump_private_permissions_and_integrity",
+    "manifest_excludes_private_fixture_values",
+    "source_logout_and_completion_after_backup",
+    "all_restored_sessions_revoked",
+    "active_runs_interrupted_once_without_replayable_queue",
+    "all_claims_cleared_including_cancelled_run",
+    "terminal_results_and_event_prefixes_preserved",
+    "accounts_shelves_plans_catalogue_permissions_and_reviews_preserved",
+    "source_is_unchanged_by_restore",
+    "existing_target_refused_without_modification",
+    "corrupt_dump_refused_before_database_creation",
+    "real_pg_restore_failure_retains_empty_new_target",
+    "invalid_event_history_rolls_back_entire_quarantine"
+  ],
+  "transport": "native",
+  "postgresMajor": 16,
+  "archiveSha256": "adcde22566bb8a2a220359117c4154ad11f343aaeac1ea6373e088af45346efb",
+  "syntheticDataOnly": true,
+  "applicationStarted": false,
+  "modelCallsMadeByTool": 0,
+  "replayVerification": "The recovered database contains no queued/running runs; no application worker was started by this DB-layer drill.",
+  "fixtureSchemaSetup": "Real migration SQL applied directly with synthetic Flyway history; Flyway engine and application HTTP behavior require separate acceptance tests.",
+  "databasesCreated": 4,
+  "databasesAutomaticallyDropped": 0,
+  "retainedInspection": "inspection.json contains generated test database names, no credentials."
+}

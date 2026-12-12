@@ -1,0 +1,88 @@
+LoreAtlas Catalogue API — actual PostgreSQL verification
+Recorded at: 2026-10-20T15:51:20Z
+
+RESULT
+Latest source passed Maven verify with both configured database implementations.
+H2:         19 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS.
+PostgreSQL: 19 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS.
+The PostgreSQL run exercised a real PostgreSQL server through JDBC, not H2's
+compatibility mode. The same integration test class was used for both runs.
+
+ENVIRONMENT
+- Java: OpenJDK 21.0.2, privately extracted toolchain.
+- Maven: 3.9.11.
+- Application: Spring Boot 3.5.16, catalogue-api 0.1.0.
+- PostgreSQL: 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), x86_64, 64-bit.
+- PostgreSQL packages were downloaded and extracted to a temporary directory.
+  No system PostgreSQL installation, system service or long-lived configuration
+  was changed. The server runs as an unprivileged OS account.
+- Test server endpoint: 127.0.0.1:15432, loopback only.
+- Integration database: loreatlas_test.
+- Development database: loreatlas, separate from test fixtures and cleanup.
+- Temporary local trust authentication was used for this isolated verification;
+  deployment credentials and access control must be configured separately.
+- Flyway schema history was read from PostgreSQL and contained the successful
+  V1 migration: installed_rank=1, version=1, description=catalogue, success=true.
+  V1 was applied to the fresh PostgreSQL test database during this verification
+  session; subsequent suite executions validated the existing migration.
+
+REPRODUCTION
+Run from apps/api with JDK 21 and Maven 3.9+ installed:
+
+  mvn -B verify
+
+For the same suite on an isolated PostgreSQL database:
+
+  SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:15432/loreatlas_test \
+  SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver \
+  SPRING_DATASOURCE_USERNAME=<test-database-user> \
+  SPRING_DATASOURCE_PASSWORD=<test-database-password> \
+  mvn -B verify
+
+The verification environment used a privately extracted JDK/Maven installation
+and environment-specific Maven proxy/trust settings. They are not project
+dependencies and are not included in the project deliverable.
+
+The tests erase their fixture tables between test cases. The test context accepts
+only in-memory H2 or a PostgreSQL database explicitly named loreatlas_test; it
+refuses to migrate or clear any other PostgreSQL database name. Never point this
+suite at application data.
+
+VERIFIED BEHAVIOR
+- fantasy, aos, 30k and 40k filters are isolated; statistics are data-derived.
+- Chinese-only results require a sourced, verified Chinese edition; a working
+  translation of a title cannot satisfy the filter.
+- Category, entity and alias query filters combine with AND semantics.
+- SQL/LIKE metacharacters remain literal query text; pagination and invalid
+  input bounds are enforced.
+- Details expose linked evidence and do not claim full-text availability.
+- Administration rejects missing/wrong tokens and is disabled when no admin
+  token is configured.
+- Import replay returns the original durable job with no duplicated rows.
+- Reusing an idempotency key with changed content fails without mutation.
+- Concurrent duplicate imports produce one durable outcome.
+- Updating works replaces dependent relation/edition data without duplication.
+- Invalid references, forged language status and forbidden content permissions
+  reject the whole batch; no partial writes remain.
+- A partial entity-category update cannot invalidate relations of existing works
+  omitted from that import; rejection preserves the previous catalogue state.
+- Startup initialization checks emptiness while holding the import lock.
+  Existing catalogue data is preserved, including administrator corrections,
+  even when an older-content seed bundle receives a different version string.
+  An explicit authorized import still updates existing catalogue data.
+- Two concurrent startup initializers read/import only one seed bundle.
+- A page of 100 hydrated candidate works stays within a budget of 10 actual
+  JDBC statement executions. Current code uses eight; the counter observes real
+  database statement execution and does not replace query results with mocks.
+- Malformed JSON, unknown fields and oversized import payloads are rejected.
+
+BUILD ARTIFACT
+apps/api/target/catalogue-api-0.1.0.jar
+SHA-256: dee0167b50f06ca66b27b854044c92975bcc53b925bc148c9d1d754e90355f96
+The build output is reproducible with Maven and is excluded from source archives.
+
+SCOPE
+This records local backend integration verification, not cloud deployment, load
+testing or a Docker image execution. Frontend and recommendation-service checks
+are reported separately. Vector search, model calls, copyrighted full text and
+asynchronous import workers are not implemented or claimed by this milestone.

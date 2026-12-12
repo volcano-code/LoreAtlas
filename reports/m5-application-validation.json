@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "release": "0.5.0",
+  "recordedAt": "2026-10-22T07:47:51.485215+00:00",
+  "kind": "consolidated-observed-local-acceptance",
+  "passed": true,
+  "runtime": {
+    "jdk": "21.0.12",
+    "maven": "3.9.11",
+    "postgresql": "16.15",
+    "python": "Python 3.12.14",
+    "node": "v24.19.0",
+    "npm": "11.9.0",
+    "browser": "Google Chrome 156.0.8078.47",
+    "browserChoice": "Google Chrome executablePath override; not Playwright bundled Chromium",
+    "springBoot": "3.5.16",
+    "next": "16.4.2",
+    "react": "19.3.1",
+    "langgraph": "1.2.16",
+    "playwright": "1.62.1"
+  },
+  "dataValidation": {
+    "catalogueReport": "../data/validation-report.json",
+    "routesReport": "../data/reading-routes-validation.json",
+    "routeInvariantTests": {
+      "command": "python3 -m unittest discover -s data -p 'test_*.py' -v",
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "recordType": "observed_tool_result"
+    },
+    "factsAreIndependentHumanGold": false
+  },
+  "java": {
+    "report": "backend-m5-validation.json",
+    "postgresql": {
+      "tests": 96,
+      "passed": 96,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "h2": {
+      "tests": 96,
+      "passed": 94,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 2
+    },
+    "postgresqlUpgradeSeparateRun": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "validatedSourceHashCount": 13,
+    "validatedSourceHashesStillMatch": true,
+    "testedJarSha256": "2e3255b6f4095c0b1d336bb59446df5fc81a73ad72b9975f93073225bf147998"
+  },
+  "python": {
+    "agent": {
+      "tests": 230,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 230,
+      "report": "agent-m5-tests.xml"
+    },
+    "metricsAndReviewWorkflow": {
+      "tests": 31,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 31,
+      "report": "evaluation-m5-tests.xml"
+    },
+    "syntheticCanaryProtocol": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 13,
+      "report": "planner-canary-m5-tests.xml"
+    }
+  },
+  "frontend": {
+    "report": "frontend-m5-validation.json",
+    "unitTestsPassed": 39,
+    "typecheckExitCode": 0,
+    "productionBuildExitCode": 0,
+    "buildId": "jlAyFghXMTwM_K9NdXcDb",
+    "validatedSourceHashCount": 65,
+    "validatedSourceHashesStillMatch": true
+  },
+  "openapi": {
+    "operationCounts": {
+      "catalogue.json": 34,
+      "agent.json": 3
+    },
+    "schemaAndRouteChecksPassed": true,
+    "actualHttpResponsesValidated": true
+  },
+  "http": {
+    "reports": {
+      "system-m5-smoke.json": {
+        "passed": true,
+        "groups": 7
+      },
+      "account-m5-smoke.json": {
+        "passed": true,
+        "groups": 9
+      },
+      "review-m5-smoke.json": {
+        "passed": true,
+        "groups": 8
+      },
+      "retrieval-m5-smoke.json": {
+        "passed": true,
+        "groups": 8
+      },
+      "reading-plan-m5-smoke.json": {
+        "passed": true,
+        "groups": 8
+      }
+    },
+    "passedGroups": 40
+  },
+  "browser": {
+    "report": "browser-m5-tests.json",
+    "stats": {
+      "startTime": "2026-10-22T07:44:55.594Z",
+      "duration": 85229.21399999999,
+      "expected": 30,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "retries": 0
+  },
+  "guestVisual": {
+    "report": "m5-visual-checks.json",
+    "pageStates": 6,
+    "viewports": [
+      [
+        1440,
+        1000
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "horizontalOverflow": 0,
+    "pageErrors": 0,
+    "failedApiRequests": 0,
+    "cancelledNonApiRequests": 16,
+    "screenshotsDistributed": false
+  },
+  "restart": {
+    "report": "stack-m5-verification.json",
+    "sessionSurvivedApiRestart": true,
+    "shelfSurvivedApiRestart": true,
+    "proposalAndEvidenceSurvivedApiRestart": true,
+    "publicHistorySurvivedApiRestart": true,
+    "readingPlanAndEvidenceSurvivedApiRestart": true,
+    "planBaseline": "Database GET before restart compared with complete GET after restart"
+  },
+  "model": {
+    "report": "planner-canary-m5.json",
+    "status": "not_configured",
+    "modelCalls": 0,
+    "expectedExitCode": 2,
+    "liveProviderVerified": false
+  },
+  "evaluation": {
+    "regressionReport": "retrieval-m5-regression.json",
+    "frozenWorkCount": 30,
+    "queries": 34,
+    "strategies": 5,
+    "completedExecutions": 170,
+    "behaviorChecksPassed": 45,
+    "constraintViolations": 0,
+    "telemetryErrors": 0,
+    "modelCalls": 0,
+    "annotationStatus": "provisional_not_independent_human_gold",
+    "freshBlindHoldout": false,
+    "m5ReviewReadinessReport": "annotation-m5-readiness.json",
+    "m5CompletedHumanReviews": 0,
+    "m5PendingJudgments": 70,
+    "m5QualityScoresProduced": false
+  },
+  "sourceHashesAfterAcceptance": {
+    "data/catalogue.v1.json": "b65e7ef1efebb51a3df04cc82036ed402a49bfce486570e9843dc270db9e1de6",
+    "data/reading-routes.v1.json": "6a6e0bd8db2d0a4ee97416342abf7ab5ae5e9d472935356ff0569e404db091ba",
+    "evaluation/fixtures/catalogue.m4.json": "28b3450275b8a97a6d85d815e2cc529e767be612e5b5db1d7caf08c7130daea7",
+    "evaluation/queries.v1.json": "2f531a8341cc09b07d9cff0a4d6c96fe0ccef8a5c369a00742fd26d67e9ad4bc",
+    "evaluation/review.py": "fea47143aa50362adece2aa07f7ff1bfe7c47320f538192017a30e8ca9b03319",
+    "scripts/review-benchmark.py": "04ec5f341988129e6a939cc1269e7f7bbdffa86bf591b51641643808981d9f4e",
+    "scripts/reading-plan-smoke.py": "81941567268c474684adfbd9a8c334d39bc98f06e3480e6449fc518f757b43bb",
+    "scripts/verify-stack.py": "bbc881f385ebf1e72cd26ee0e2c02d273baf45b5a30cc33ff8fb320c9ee8f277",
+    "scripts/export-openapi.py": "886c3d5e1aca9a741268eaf47bbfe29da5783b532677fcbc6df85b0785eb904f",
+    "scripts/evaluate-retrieval.py": "3edf406ec05f6a2b27af5b09d8280e4b29ae31a6193694b14c350f89c2303612",
+    "tests/e2e/admin.spec.ts": "574080a548ef3464f91a374a13c819d788e3e1f64e7341aa58eeef5389785eeb",
+    "tests/e2e/reading-plans.spec.ts": "e17f47bab43c6ef3435bedc57f3d25d6e40519071528cc52fec79536a1b06105",
+    "playwright.config.ts": "5e18d733dad2c557eff99fe4d52f8a4d60b206de368f638d7f583c1634b6c3f4",
+    ".github/workflows/ci.yml": "1fbf6108788f48f727be9df13f7c7bea987ff288dc86d11cc75430bc7fda2a5e"
+  },
+  "preservedAttempts": [
+    "stack-m5-first-attempt.json",
+    "stack-m5-second-attempt.json",
+    "stack-m5-third-attempt.json"
+  ],
+  "limitations": [
+    "PostgreSQL 96-test full suite and 1 migration test were separate runs; the new migration test is not retroactively counted in H2 results.",
+    "Frontend unit/typecheck/build result records are retrospective; exact missing execution timestamps are not reconstructed.",
+    "Four local full-stack invocations: the first two found import fixture assumptions; the third passed HTTP/browser/canary but found timestamp baseline mismatch; final invocation passed restart too.",
+    "No Docker build/Compose execution, remote GitHub Actions run or public deployment.",
+    "No configured external model, completed independent human labels, new blind experiment or production load benchmark."
+  ]
+}

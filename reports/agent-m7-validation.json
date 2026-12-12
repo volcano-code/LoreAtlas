@@ -1,0 +1,67 @@
+{
+  "release": "0.7.0",
+  "recordedAt": "2026-10-26T14:01:40.663576+00:00",
+  "testCommand": "apps/agent/.venv/bin/python -m pytest -q --junitxml=../../reports/agent-m7-tests.xml",
+  "counts": {
+    "tests": 289,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "addedReadinessCases": 29,
+  "ruff": {
+    "scope": "apps/agent/src and apps/agent/tests",
+    "status": "passed"
+  },
+  "frozenSync": {
+    "status": "passed",
+    "editablePackage": "loreatlas-agent==0.7.0",
+    "thirdPartyLockEntriesChanged": false
+  },
+  "readinessBoundaries": [
+    "strict same-release dependency",
+    "fixed origin and no redirects",
+    "no credentials forwarded",
+    "separate two-probe concurrency",
+    "total body deadline",
+    "max 4096 response bytes",
+    "identity encoding only",
+    "malformed and nested JSON failure states",
+    "cancellation closes response",
+    "no recommendation graph or model execution"
+  ],
+  "sourceFiles": [
+    {
+      "path": "apps/agent/src/loreatlas_agent/readiness.py",
+      "sha256": "6c9966b454d73f6c3215613884a6357dcab11741d631881fe1a5e86842737da1"
+    },
+    {
+      "path": "apps/agent/src/loreatlas_agent/api.py",
+      "sha256": "5f3f64251cf27abd8e43acc44cd193ea14793f63bd2f659c757c515f7fcf61e1"
+    },
+    {
+      "path": "apps/agent/src/loreatlas_agent/models.py",
+      "sha256": "b375552734712a0974d5253f0f8318b13a61663b7a6b02d6e324d9e983dbc16c"
+    },
+    {
+      "path": "apps/agent/src/loreatlas_agent/__init__.py",
+      "sha256": "67df37a7d4f0df5f7931495ee684b07afa72dd2ec012132206e2bfb012c1a3c3"
+    },
+    {
+      "path": "apps/agent/tests/test_readiness.py",
+      "sha256": "11bd3a27835517e62ec90188d3a49ce211115ccbda78383514743d3b3212eedf"
+    },
+    {
+      "path": "apps/agent/tests/test_workflow.py",
+      "sha256": "eb643255b982ed200ab8ddc16b338293b051798e5c41a0f19eb1e22223868792"
+    },
+    {
+      "path": "apps/agent/pyproject.toml",
+      "sha256": "969750168d9171ad65fad6ae61a0778be0be36ad3453c750477d4ba8309d87a9"
+    },
+    {
+      "path": "apps/agent/uv.lock",
+      "sha256": "b150fdec521f3ae972513725c111047c88cc1f27d6c48754d6bb0d05d79d190b"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "milestone": "M7",
+  "release": "0.7.0",
+  "startedAt": "2026-10-26T13:57:19.912744+00:00",
+  "finishedAt": "2026-10-26T13:57:25.599608+00:00",
+  "command": "python3 -m unittest discover -s scripts -p 'test_*.py' -v",
+  "exitCode": 0,
+  "tests": 43,
+  "elapsedSeconds": 5.566,
+  "status": "passed",
+  "scope": "Configuration/deployment diagnostic protocol and backup/restore failure guards; simulated Docker responses do not establish real Docker execution.",
+  "rawLogDistributed": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/backup_restore_smoke.py",
+      "sha256": "66514e36ca1c63c1a3cd1af1d800f42680cb6624829d03841dd4dd25be12b392"
+    },
+    {
+      "path": "scripts/configure.py",
+      "sha256": "ad708b2b981ed4dd487ef23935c7a53ef00215ac9e9e386fb75dfd86e7ff2868"
+    },
+    {
+      "path": "scripts/database_backup.py",
+      "sha256": "a82d821fc4903abcf8eb3f71b287170328dad9215801f045b12c739be29c1fb5"
+    },
+    {
+      "path": "scripts/deploy.py",
+      "sha256": "f06df18d93087942d2c68b201f03584bb5170b0b219e75023abfa2b5e7735ab1"
+    },
+    {
+      "path": "scripts/deploy_config.py",
+      "sha256": "e0123d9f16b6faffc150891e3a29ebd4815551125d9dd47c7b06e9ac79351f5e"
+    },
+    {
+      "path": "scripts/test_database_backup.py",
+      "sha256": "1522ad30226b7cc8ba205f65411e8a989e3414b0418b583c7a414e3a019c9a45"
+    },
+    {
+      "path": "scripts/test_deploy.py",
+      "sha256": "ad897420488b9025a977d406a0b833845a2fc865ab01d53a84a7dda0e68e96b6"
+    }
+  ]
+}

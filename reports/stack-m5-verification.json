@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-22T07:44:26.634991+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": true,
+  "executionRelease": "0.5.0",
+  "sessionSurvivedApiRestart": true,
+  "shelfSurvivedApiRestart": true,
+  "proposalAndEvidenceSurvivedApiRestart": true,
+  "publicHistorySurvivedApiRestart": true,
+  "readingPlanAndEvidenceSurvivedApiRestart": true,
+  "modelCanaryStatus": "not_configured",
+  "externalModelCalls": 0,
+  "httpResponsesValidatedAgainstOpenApi": true
+}

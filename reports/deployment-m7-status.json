@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "kind": "local-running-service-status",
+  "checkedAt": "2026-10-26T14:00:31.917559+00:00",
+  "status": "pass",
+  "release": "0.7.0",
+  "readOnly": true,
+  "secretsIncluded": false,
+  "checks": [
+    {
+      "id": "release",
+      "status": "pass",
+      "code": "OK",
+      "message": "已读取源码版本。",
+      "version": "0.7.0"
+    },
+    {
+      "id": "api",
+      "status": "pass",
+      "code": "OK",
+      "message": "服务响应与当前版本匹配。",
+      "httpStatus": 200,
+      "version": "0.7.0",
+      "healthStatus": "ok",
+      "service": "catalogue"
+    },
+    {
+      "id": "agent",
+      "status": "pass",
+      "code": "OK",
+      "message": "服务响应与当前版本匹配。",
+      "httpStatus": 200,
+      "version": "0.7.0",
+      "healthStatus": "ok",
+      "service": "agent"
+    },
+    {
+      "id": "web_api",
+      "status": "pass",
+      "code": "OK",
+      "message": "服务响应与当前版本匹配。",
+      "httpStatus": 200,
+      "version": "0.7.0",
+      "healthStatus": "ok",
+      "service": "catalogue"
+    },
+    {
+      "id": "web_agent",
+      "status": "pass",
+      "code": "OK",
+      "message": "服务响应与当前版本匹配。",
+      "httpStatus": 200,
+      "version": "0.7.0"
+    },
+    {
+      "id": "web",
+      "status": "pass",
+      "code": "OK",
+      "message": "Web 页面可达。",
+      "httpStatus": 200
+    },
+    {
+      "id": "background_execution",
+      "status": "pass",
+      "code": "OK",
+      "message": "API 报告后台执行已启用且启动阶段就绪；本检查没有创建推荐任务。",
+      "backgroundWorker": "enabled",
+      "startup": "ready",
+      "agentStartup": "passed"
+    }
+  ],
+  "notes": [
+    "这里只检查 HTTP 就绪与版本，不代替推荐任务、登录或备份恢复验收。",
+    "Web 检查包含页面可达及两条代理的服务版本，不表示独立验证了 Web 构建版本。",
+    "没有模型调用、登录、写库操作，也没有读取 .env。"
+  ]
+}

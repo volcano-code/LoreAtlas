@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-10-22T07:37:06.033873+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": false,
+  "executionRelease": "0.5.0",
+  "browserReport": "browser-m5-third-attempt.json",
+  "browserReportSha256": "aee99c88e89951dba31b45a35c5e4f4301c793787208ef720f6bf3cafd78e15e",
+  "httpGroupsPassed": 40,
+  "browserTestsPassed": 30,
+  "browserTestsFailed": 0,
+  "modelCanaryStatus": "not_configured",
+  "externalModelCalls": 0,
+  "restartVerificationExecuted": true,
+  "failure": {
+    "probe": "saved reading-plan metadata, evidence or progress comparison across API restart"
+  },
+  "diagnosis": "An actual POST followed immediately by GET differed only at .createdAt: the Java response had nine fractional digits, the PostgreSQL value six. Every other field was identical; the restart probe had compared a transient response with a persisted representation.",
+  "diagnosticReport": "reading-plan-m5-timestamp-diagnostic.json",
+  "resolution": "Capture the saved plan with GET before stopping Java, then compare the complete persisted object after restart. No business implementation or JAR change."
+}

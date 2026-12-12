@@ -1,0 +1,81 @@
+{
+  "checkedAt": "2026-10-21T13:50:31.579119+00:00",
+  "kind": "real-local-http-smoke",
+  "results": [
+    {
+      "name": "service_health",
+      "passed": true,
+      "detail": {
+        "api": {
+          "profile": "default",
+          "status": "ok"
+        },
+        "agent": {
+          "status": "ok",
+          "version": "0.3.0",
+          "mode": "catalogue_workflow",
+          "llmEnabled": false,
+          "generationEnabled": false
+        }
+      }
+    },
+    {
+      "name": "four_category_isolation",
+      "passed": true,
+      "detail": {
+        "readableWorks": 0,
+        "categoryCounts": {
+          "fantasy": 8,
+          "aos": 9,
+          "30k": 6,
+          "40k": 7
+        },
+        "verifiedChineseEditions": 4,
+        "reviewedRelations": 45,
+        "datasetVersion": "2026-10-20.m1",
+        "totalWorks": 30
+      }
+    },
+    {
+      "name": "verified_chinese_editions",
+      "passed": true,
+      "detail": {
+        "verifiedWorks": 4
+      }
+    },
+    {
+      "name": "alias_and_source_traceability",
+      "passed": true,
+      "detail": {
+        "sourceCount": 2
+      }
+    },
+    {
+      "name": "constrained_recommendation",
+      "passed": true,
+      "detail": {
+        "workId": "false-gods",
+        "toolCalls": 2
+      }
+    },
+    {
+      "name": "no_silent_constraint_relaxation",
+      "passed": true,
+      "detail": {
+        "emptyWasNotRelaxed": true,
+        "conflictDetected": true,
+        "negativeNotInverted": true
+      }
+    },
+    {
+      "name": "error_contracts",
+      "passed": true,
+      "detail": {
+        "404": true,
+        "400": true,
+        "422": true
+      }
+    }
+  ],
+  "passed": true
+}

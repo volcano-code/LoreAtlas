@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Export reviewed Java contracts and the running Python application's schema.
+
+No service or external network is needed. Run with apps/agent/.venv/bin/python.
+check-contracts.py verifies endpoint coverage and committed snapshot freshness.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def ref(name):
+    return {"$ref": f"#/components/schemas/{name}"}
+
+
+def obj(properties, required=None, **extra):
+    return {"type": "object", "properties": properties,
+            "required": list(properties) if required is None else required,
+            "additionalProperties": False, **extra}
+
+
+def string(maximum=None, minimum=None, **extra):
+    return {"type": "string", **({"maxLength": maximum} if maximum is not None else {}),
+            **({"minLength": minimum} if minimum is not None else {}), **extra}
+
+
+def enum(*values):
+    return {"type": "string", "enum": list(values)}
+
+
+def nullable(schema):
+    return {"anyOf": [schema, {"type": "null"}]}
+
+
+def array(item, maximum=None, minimum=None, unique=False):
+    return {"type": "array", "items": item,
+            **({"maxItems": maximum} if maximum is not None else {}),
+            **({"minItems": minimum} if minimum is not None else {}),
+            **({"uniqueItems": True} if unique else {})}
+
+
+def integer(minimum=0, maximum=None, **extra):
+    return {"type": "integer", "minimum": minimum,
+            **({"maximum": maximum} if maximum is not None else {}), **extra}
+
+
+def document():
+    identifier = string(120, 1, pattern="^[a-z0-9][a-z0-9-]{0,119}$")
+    uuid = string(format="uuid")
+    timestamp = string(format="date-time")
+    category = enum("fantasy", "aos", "30k", "40k")
+    status = enum("want", "reading", "read")
+    correction_status = enum("pending", "approved", "rejected")
+    boolean = {"type": "boolean"}
+    https_url = string(2048, 1, format="uri", pattern="^https://")
+    schemas = {}
+    schemas["Error"] = obj({"error": obj({"code": string(), "message": string()}), "requestId": string()})
+    schemas["ServiceLiveness"] = obj({"status": enum("ok"), "service": enum("catalogue"),
+        "version": string(100, 1), "checks": obj({"process": enum("up")})})
+    schemas["ServiceReadiness"] = obj({"status": enum("ok", "unavailable"),
+        "service": enum("catalogue"), "version": string(100, 1),
+        "checks": obj({"startup": enum("ready", "starting"),
+            "database": enum("up", "down", "not_checked"),
+            "schema": enum("ready", "unavailable", "not_checked"),
+            "backgroundWorker": enum("enabled", "disabled"),
+            "agentStartup": enum("waiting", "passed", "disabled")})})
+    schemas["Permissions"] = obj({"metadata": {"const": True}, "embedding": {"const": False},
+                                   "llmContext": {"const": False}, "fullText": {"const": False}})
+    schemas["Source"] = obj({"id": identifier, "title": string(500, 1), "url": https_url,
+        "sourceType": enum("publisher", "official", "authorized_retailer"),
+        "checkedAt": string(format="date"), "permissions": ref("Permissions"),
+        "notes": nullable(string(2000))})
+    schemas["Entity"] = obj({"id": identifier, "name": string(200, 1), "englishName": string(200, 1),
+        "type": enum("character", "faction"), "aliases": array(string(200, 1), 50, unique=True),
+        "categories": array(category, 4, 1, unique=True)})
+    schemas["Relation"] = obj({"entityId": identifier, "role": enum("protagonist", "major_support", "setting"),
+        "evidenceIds": array(identifier, 100, 1, unique=True), "reviewStatus": {"const": "source_checked"}})
+    schemas["RelationView"] = obj({**schemas["Relation"]["properties"], "name": string(200, 1),
+        "englishName": string(200, 1), "type": enum("character", "faction")})
+    schemas["Edition"] = obj({"id": identifier, "language": enum("en", "zh-CN"),
+        "title": string(500, 1), "publisher": nullable(string(300)), "translator": nullable(string(300)),
+        "isbn": nullable(string(30)), "verification": enum("verified", "unverified"),
+        "sourceIds": array(identifier, 100, 1, unique=True), "access": enum("external", "unavailable"),
+        "url": nullable(https_url)})
+    work = {"id": identifier, "title": string(300, 1), "chineseTitle": nullable(string(300)),
+        "chineseTitleStatus": enum("official", "working", "none"), "category": category,
+        "author": string(300, 1), "series": nullable(string(300)),
+        "sequence": nullable({"type": "number", "minimum": 0}),
+        "kind": enum("novel", "novella", "anthology", "omnibus"),
+        "year": nullable(integer(1900, 2100)), "intro": string(1200, 1),
+        "introStatus": {"const": "bibliographic"}, "aliases": array(string(300, 1), 50, unique=True),
+        "verifiedChinese": boolean, "siteReadable": {"const": False},
+        "sourceIds": array(identifier, 100, 1, unique=True), "entities": array(ref("Relation"), 50),
+        "editions": array(ref("Edition"), 30)}
+    schemas["WorkInput"] = obj(work)
+    work_view = {**work, "entities": array(ref("RelationView"), 50)}
+    schemas["Work"] = obj(work_view)
+    schemas["WorkDetail"] = obj({**work_view, "sources": array(ref("Source"))})
+    schemas["WorkPage"] = obj({"items": array(ref("Work"), 100), "total": integer(),
+                                "limit": integer(1, 100), "offset": integer(0, 100000)})
+    fingerprint = string(64, 64, pattern="^[a-f0-9]{64}$")
+    schemas["CatalogueSnapshot"] = obj({"revision": fingerprint, "datasetVersion": string(),
+        "complete": {"const": True}, "total": integer(0, 500), "works": array(ref("Work"), 500),
+        "entities": array(ref("Entity"), 500), "sources": array(ref("Source"), 2000)})
+    schemas["Stats"] = obj({"totalWorks": integer(), "categoryCounts": obj({c: integer() for c in category["enum"]}),
+        "verifiedChineseEditions": integer(), "readableWorks": integer(), "reviewedRelations": integer(),
+        "datasetVersion": string()})
+    schemas["Dataset"] = obj({"schemaVersion": {"const": 1}, "datasetVersion": string(100, 1),
+        "sources": array(ref("Source"), 2000, 1), "entities": array(ref("Entity"), 2000),
+        "works": array(ref("WorkInput"), 500, 1)})
+    imports = {"jobId": uuid, "status": {"const": "completed"}, "created": integer(),
+               "updated": integer(), "unchanged": integer(), "datasetVersion": string()}
+    schemas["ImportResult"] = obj(imports)
+    schemas["ImportJob"] = obj({**imports, "completedAt": timestamp})
+    username = string(32, 3, pattern="^[A-Za-z0-9_]{3,32}$")
+    password = string(128, 12, writeOnly=True, format="password")
+    schemas["Registration"] = obj({"username": username, "password": password,
+        "displayName": nullable(string(40, 1))}, ["username", "password"])
+    schemas["Login"] = obj({"username": username, "password": password})
+    schemas["User"] = obj({"id": uuid, "username": string(32, 3), "displayName": string(40, 1)})
+    schemas["Session"] = obj({"user": nullable(ref("User")), "csrfToken": nullable(string()),
+                               "expiresAt": nullable(timestamp)})
+    schemas["ShelfChange"] = obj({"status": status, "expectedVersion": integer()})
+    schemas["ShelfItem"] = obj({"work": ref("Work"), "status": status, "version": integer(1),
+        "addedAt": timestamp, "updatedAt": timestamp})
+    schemas["Shelf"] = obj({"items": array(ref("ShelfItem"), 500), "total": integer(0, 500)})
+    schemas["ShelfImport"] = obj({"items": array(obj({"workId": identifier, "status": status}), 500)})
+    schemas["ShelfImportResult"] = obj({"created": integer(), "preserved": integer(), "total": integer(0, 500)})
+    strategy = enum("baseline", "bm25", "hybrid", "rerank", "agent")
+    recommendation_request = {"query": string(500, 1), "category": nullable(category),
+        "entityId": nullable(identifier), "chineseOnly": {**nullable(boolean), "default": False},
+        "excludeWorkIds": nullable(array(identifier, 500)),
+        "limit": {**nullable(integer(1, 5)), "default": 3},
+        "excludeRead": {**nullable(boolean), "default": True},
+        "strategy": {**nullable(strategy), "default": "baseline"}}
+    schemas["AccountRecommendationRequest"] = obj(recommendation_request, ["query"])
+    schemas["RetrievalScores"] = obj({"channels": array(string(64, 1), 8),
+        "bm25Score": {"type": "number", "minimum": 0}, "rrfScore": {"type": "number", "minimum": 0},
+        "featureScore": {"type": "number", "minimum": 0}})
+    schemas["Execution"] = obj({"planner": enum("fixed", "policy", "llm"),
+        "modelCalls": integer(0, 3), "retrievals": array(string(64, 1), 8),
+        "stopReason": enum("completed", "no_match", "clarification", "budget", "provider_error"),
+        "corpusRevision": nullable(fingerprint), "candidateCount": integer(0, 500),
+        "vectorUsed": {"const": False}, "reranker": enum("none", "feature")})
+    schemas["TraceEvent"] = obj({"sequence": integer(1, 32), "action": string(64, 1),
+        "status": enum("completed", "skipped", "blocked"), "detail": string(1000, 1),
+        "elapsedMs": integer(0, 60000)})
+    schemas["RecommendationResponse"] = obj({"runId": uuid,
+        "mode": enum("catalogue_workflow", "hybrid_retrieval", "adaptive_catalogue"),
+        "query": string(), "constraints": {"type": "object"},
+        "items": array(obj({"work": ref("Work"), "reason": string(), "evidenceIds": array(identifier),
+                             "retrieval": nullable(ref("RetrievalScores"))}, ["work", "reason", "evidenceIds"]), 5),
+        "steps": array(obj({"name": string(), "status": enum("completed", "skipped")})),
+        "warnings": array(string()), "elapsedMs": integer(), "toolCalls": integer(0, 8),
+        "strategy": strategy, "execution": ref("Execution"), "trace": array(ref("TraceEvent"), 32)})
+    run_status = enum("queued", "running", "succeeded", "failed", "cancelled", "interrupted")
+    terminal_status = enum("succeeded", "failed", "cancelled", "interrupted")
+    schemas["RunError"] = obj({"code": string(80, 1), "message": string(1000, 1)})
+    run_summary = {"id": uuid, "status": run_status, "query": string(500, 1),
+        "strategy": strategy, "createdAt": timestamp, "startedAt": nullable(timestamp),
+        "finishedAt": nullable(timestamp), "lastSequence": integer(1, 40),
+        "error": nullable(ref("RunError"))}
+    schemas["RunSummary"] = obj(run_summary)
+    schemas["RunDetail"] = obj({**run_summary, "request": ref("AccountRecommendationRequest"),
+        "effectiveExcludeWorkIds": array(identifier, 500, unique=True),
+        "result": nullable(ref("RecommendationResponse"))})
+    schemas["CreateRunResult"] = obj({"run": ref("RunDetail"), "created": boolean})
+    schemas["RunPage"] = obj({"items": array(ref("RunSummary"), 50), "total": integer(0, 100),
+        "limit": integer(1, 50), "offset": integer(0, 100)})
+    event_base = {"sequence": integer(1, 40), "createdAt": timestamp}
+    schemas["RunEvent"] = {"oneOf": [
+        obj({**event_base, "type": {"const": "accepted"}, "data": obj({"status": {"const": "queued"}})}),
+        obj({**event_base, "type": {"const": "started"}, "data": obj({"status": {"const": "running"}})}),
+        obj({**event_base, "type": {"const": "trace"}, "data": ref("TraceEvent")}),
+        obj({**event_base, "type": {"const": "terminal"}, "data": obj({"status": terminal_status,
+            "error": nullable(ref("RunError"))})}),
+    ]}
+    schemas["RunEventPage"] = obj({"runId": uuid, "items": array(ref("RunEvent"), 40),
+        "lastSequence": integer(1, 40), "status": run_status})
+    order_basis = enum("publisher_series", "publisher_collection", "editorial")
+    route_summary = {"id": identifier, "title": string(300, 1), "category": category,
+        "entityIds": array(identifier, 500, unique=True), "summary": string(2000, 1),
+        "orderBasis": order_basis, "orderExplanation": string(2000, 1),
+        "stepCount": integer(2, 12), "available": boolean,
+        "unavailableReason": nullable(string()), "revision": nullable(fingerprint)}
+    schemas["ReadingRouteSummary"] = obj(route_summary)
+    schemas["ReadingRoutePage"] = obj({"items": array(ref("ReadingRouteSummary"), 20), "total": integer(0, 20)})
+    route_step = {"position": integer(1, 12), "work": ref("Work"), "reason": string(2000, 1),
+        "evidenceIds": array(identifier, 100, 1, unique=True)}
+    schemas["ReadingRouteStep"] = obj(route_step)
+    schemas["ReadingRouteDetail"] = obj({**route_summary, "revision": fingerprint,
+        "available": {"const": True}, "steps": array(ref("ReadingRouteStep"), 12, 2),
+        "sources": array(ref("Source"), 2000)})
+    plan_request = {"routeId": identifier, "targetWorkId": nullable(identifier),
+        "chineseOnly": {**nullable(boolean), "default": False}}
+    schemas["ReadingPlanRequest"] = obj(plan_request, ["routeId"])
+    schemas["GuestReadingPlanRequest"] = obj({**plan_request,
+        "completedWorkIds": nullable(array(identifier, 500))}, ["routeId"])
+    schemas["SaveReadingPlanRequest"] = obj({**plan_request, "expectedRevision": fingerprint},
+        ["routeId", "expectedRevision"])
+    schemas["ReadingPlanStep"] = obj({**route_step, "state": enum("read", "next", "pending", "unavailable_zh")})
+    schemas["ReadingPlanBlocker"] = obj({"workId": identifier,
+        "code": {"const": "CHINESE_EDITION_UNVERIFIED"}, "message": string(1000, 1)})
+    schemas["ReadingPlanPreview"] = obj({"routeId": identifier, "routeTitle": string(300, 1),
+        "category": category, "orderBasis": order_basis, "orderExplanation": string(2000, 1),
+        "revision": fingerprint, "targetWorkId": identifier, "chineseOnly": boolean,
+        "status": enum("ready", "blocked", "completed"), "steps": array(ref("ReadingPlanStep"), 12, 1),
+        "sources": array(ref("Source"), 2000), "nextWorkId": nullable(identifier),
+        "completedCount": integer(0, 12), "totalSteps": integer(1, 12),
+        "blockers": array(ref("ReadingPlanBlocker"), 12), "warnings": array(string(2000))})
+    schemas["SavedReadingPlan"] = obj({"id": uuid, "createdAt": timestamp,
+        "stale": boolean, "plan": ref("ReadingPlanPreview")})
+    schemas["SavedReadingPlanPage"] = obj({"items": array(ref("SavedReadingPlan"), 20), "total": integer(0, 20)})
+    schemas["SaveReadingPlanResult"] = obj({"created": boolean, "plan": ref("SavedReadingPlan")})
+    editable = {key: work[key] for key in ("title", "author", "series", "year", "intro", "aliases")}
+    schemas["EditableValues"] = obj(editable)
+    schemas["Changes"] = obj(editable, [], minProperties=1)
+    schemas["EvidenceInput"] = obj({"sourceId": identifier, "locator": string(300, 1), "note": string(1000, 1)})
+    schemas["Evidence"] = obj({"source": ref("Source"), "locator": string(300, 1), "note": string(1000, 1)})
+    fingerprint = string(64, 64, pattern="^[a-f0-9]{64}$")
+    schemas["ReviewContext"] = obj({"workId": identifier, "baseRevision": fingerprint,
+        "values": ref("EditableValues"), "sources": array(ref("Source"))})
+    schemas["CorrectionSubmission"] = obj({"workId": identifier, "baseRevision": fingerprint,
+        "changes": ref("Changes"), "reason": string(2000, 1), "evidence": array(ref("EvidenceInput"), 5, 1)})
+    correction = {"id": uuid, "workId": identifier, "workTitle": string(), "baseRevision": fingerprint,
+        "previousValues": ref("Changes"), "changes": ref("Changes"), "reason": string(2000, 1),
+        "evidence": array(ref("Evidence"), 5, 1), "status": correction_status,
+        "reviewNote": nullable(string(2000, 1)), "createdAt": timestamp, "reviewedAt": nullable(timestamp)}
+    schemas["Correction"] = obj(correction)
+    schemas["CorrectionPage"] = obj({"items": array(ref("Correction"), 50), "total": integer(),
+        "limit": integer(1, 50), "offset": integer(0, 10000)})
+    schemas["AdminCorrectionDetail"] = obj({"correction": ref("Correction"), "current": ref("ReviewContext"), "stale": boolean})
+    schemas["ReviewDecision"] = obj({"decision": enum("approve", "reject"), "note": string(2000, 1)})
+    schemas["PublicChange"] = obj({key: value for key, value in correction.items()
+                                    if key in {"id", "workId", "previousValues", "changes", "evidence"}}
+                                   | {"reviewedAt": timestamp})
+    schemas["HistoryPage"] = obj({"items": array(ref("PublicChange"), 50), "total": integer(),
+        "limit": integer(1, 50), "offset": integer(0, 10000)})
+
+    doc = {"openapi": "3.1.0", "info": {"title": "LoreAtlas Catalogue and Accounts API",
+        "version": json.loads((ROOT / "package.json").read_text())["version"],
+        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay and M7 bounded dependency readiness. Metadata only; no novel text. Cross-field rules are defined in docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
+        "servers": [{"url": "http://localhost:18080", "description": "Local Java API"},
+                    {"url": "http://localhost:3000", "description": "Same-origin frontend proxy"}],
+        "security": [], "paths": {}, "components": {"schemas": schemas, "securitySchemes": {
+            "SessionCookie": {"type": "apiKey", "in": "cookie", "name": "loreatlas_session",
+                              "description": "HttpOnly, SameSite=Lax, Path=/api/v1; Secure is configurable. Seven-day persistent session."},
+            "CsrfToken": {"type": "apiKey", "in": "header", "name": "X-CSRF-Token",
+                          "description": "Get from /api/v1/auth/session; also send an exact allowed Origin for every account mutation."},
+            "AdminToken": {"type": "apiKey", "in": "header", "name": "X-Admin-Token",
+                           "description": "Separate administrator credential; disabled until configured. A reader account has no admin authority."}}}}
+    error_descriptions = {400: "Malformed JSON, parameter types or invalid M1/M2 request.",
+        401: "Missing/expired session or invalid administrator credential.", 403: "Origin or CSRF check failed.",
+        404: "Resource not found; private records also use 404 for a different owner.",
+        409: "Conflict: idempotency, stale content, already reviewed, account capacity or optimistic version.",
+        413: "Actual request bytes exceed the endpoint body limit, or the complete catalogue snapshot exceeds its capacity.", 415: "Use application/json.",
+        422: "Invalid M3 fields, bounds, references, no-op proposal, or combined exclusions exceed capacity.",
+        429: "Authentication, run admission or streaming subscription limit exceeded.", 500: "Internal failure; use requestId for correlation.",
+        502: "Upstream Agent response failed validation.", 503: "Administration disabled or required service unavailable.",
+        504: "Recommendation service deadline exceeded."}
+    session_security = [{"SessionCookie": []}]
+    mutation_security = [{"SessionCookie": [], "CsrfToken": []}]
+    admin_security = [{"AdminToken": []}]
+    origin = {"name": "Origin", "in": "header", "required": True, "schema": string(format="uri"),
+              "description": "Exact configured origin, without a trailing slash."}
+
+    def param(name, schema, location="query", required=False, **other):
+        return {"name": name, "in": location, "required": required, "schema": schema, **other}
+
+    def pagination(maximum=50, offset=10000):
+        return [param("limit", integer(1, maximum, default=20)), param("offset", integer(0, offset, default=0))]
+
+    def operation(path, method, name, summary, response=None, *, code=200, body=None, security=None,
+                  parameters=None, errors=(), description=None, body_limit=None):
+        responses = {str(code): {"description": "No content" if code == 204 else "Successful result"}}
+        response_headers = {"X-Request-Id": {"schema": string(), "description": "Server generated correlation ID"},
+                            "Cache-Control": {"schema": {"const": "no-store"}}}
+        responses[str(code)]["headers"] = response_headers
+        if response is not None:
+            responses[str(code)]["content"] = {"application/json": {"schema": response}}
+        for error in sorted(set((400, 500, *errors))):
+            responses[str(error)] = {"description": error_descriptions[error],
+                "headers": response_headers, "content": {"application/json": {"schema": ref("Error")}}}
+        op = {"operationId": name, "summary": summary, "responses": responses, "security": security or []}
+        if description: op["description"] = description
+        if parameters: op["parameters"] = parameters
+        if body is not None:
+            op["requestBody"] = {"required": True, "content": {"application/json": {"schema": body}}}
+        if body_limit: op["x-max-body-bytes"] = body_limit
+        doc["paths"].setdefault(path, {})[method] = op
+
+    base = "/api/v1"
+    operation(base + "/health", "get", "health", "Check the database-backed service health",
+              obj({"status": {"const": "ok"}, "profile": string()}))
+    operation(base + "/health/live", "get", "serviceLiveness", "Check process liveness without database I/O",
+              ref("ServiceLiveness"))
+    operation(base + "/health/ready", "get", "serviceReadiness", "Check startup, database and core schema readiness",
+              ref("ServiceReadiness"), description="Returns 503 until startup is complete or when the bounded database/schema probe fails. The Agent startup barrier and maintenance worker switch are observations, not API readiness dependencies; they never create a circular health dependency. Versions come from packaged Maven build metadata, with unknown when absent.")
+    readiness = doc["paths"][base + "/health/ready"]["get"]["responses"]
+    readiness["503"] = {**readiness["200"], "description": "Service startup or dependency is unavailable; sanitized health result."}
+    operation(base + "/catalog/stats", "get", "catalogueStats", "Read current catalogue coverage", ref("Stats"))
+    operation(base + "/catalog/snapshot", "get", "catalogueSnapshot", "Read one complete atomic catalogue revision",
+        ref("CatalogueSnapshot"), errors=(413,),
+        description="PostgreSQL REPEATABLE_READ transaction; SHA-256 over stable canonical returned data. At most 500 works, 500 entities, 2000 sources and 4 MiB. Oversize fails with SNAPSHOT_CAPACITY_EXCEEDED; no partial snapshots. H2 is a development profile and does not provide the same cross-table concurrency guarantee.")
+    operation(base + "/works", "get", "findWorks", "Search works with AND-combined filters", ref("WorkPage"),
+        parameters=[param("q", string(200)), param("category", category), param("entity", identifier),
+                    param("chineseOnly", {"type": "boolean", "default": False}), *pagination(100, 100000)])
+    work_id = param("id", identifier, "path", True)
+    operation(base + "/works/{id}", "get", "workDetail", "Read a work and linked sources", ref("WorkDetail"), parameters=[work_id], errors=(404,))
+    operation(base + "/entities", "get", "findEntities", "Read bounded characters and factions", obj({"items": array(ref("Entity"), 500)}),
+              parameters=[param("q", string(200)), param("category", category)])
+    operation(base + "/sources", "get", "sources", "Read registered metadata source records", obj({"items": array(ref("Source"))}))
+    key = param("Idempotency-Key", string(128, 1, pattern="^[A-Za-z0-9._:-]+$"), "header")
+    operation(base + "/admin/imports", "post", "importDataset", "Atomically import validated metadata", ref("ImportResult"),
+        body=ref("Dataset"), security=admin_security, parameters=[key], errors=(401, 409, 413, 415, 503), body_limit=2097152,
+        description="Omitted key defaults to a dataset content hash. Equal key and body replay the previous result. Referenced sources and entities must be included. Omitted works are retained.")
+    operation(base + "/admin/imports", "get", "importHistory", "Read the most recent 100 import jobs", obj({"items": array(ref("ImportJob"), 100)}),
+              security=admin_security, errors=(401, 503))
+    operation(base + "/auth/session", "get", "currentSession", "Read the current or anonymous session", ref("Session"))
+    for route, input_type, code in (("register", "Registration", 201), ("login", "Login", 200)):
+        operation(base + "/auth/" + route, "post", route, "Create an authenticated session", ref("Session"),
+            body=ref(input_type), code=code, parameters=[origin], body_limit=8192, errors=(401, 403, 409, 413, 415, 429),
+            description="Sets the session cookie and rotates any previous session. If already signed in, supply that session's X-CSRF-Token. Usernames are normalized to lowercase.")
+    operation(base + "/auth/logout", "post", "logout", "Revoke the current session and clear its cookie", code=204, parameters=[origin],
+        security=[{}, {"SessionCookie": [], "CsrfToken": []}], errors=(403, 413),
+        description="Anonymous logout is idempotent. Authenticated logout requires CSRF; Origin is always required.")
+    operation(base + "/me/shelf", "get", "myShelf", "Read the current account's bookshelf", ref("Shelf"), security=session_security, errors=(401,))
+    shelf_id = param("workId", identifier, "path", True)
+    operation(base + "/me/shelf/{workId}", "put", "putShelfItem", "Create or update one versioned shelf item", ref("ShelfItem"),
+        body=ref("ShelfChange"), security=mutation_security, parameters=[shelf_id, origin], errors=(401, 403, 404, 409, 413, 415), body_limit=65536,
+        description="expectedVersion=0 creates; existing records require their current version. Version counters are monotonic per account, including delete/recreate.")
+    operation(base + "/me/shelf/{workId}", "delete", "deleteShelfItem", "Delete a shelf item at its current version", code=204,
+        security=mutation_security, parameters=[shelf_id, origin, param("expectedVersion", integer(1), required=True)], errors=(401, 403, 404, 409))
+    operation(base + "/me/shelf/import", "post", "importShelf", "Explicitly merge a guest bookshelf", ref("ShelfImportResult"),
+        body=ref("ShelfImport"), security=mutation_security, parameters=[origin], errors=(401, 403, 404, 409, 413, 415), body_limit=131072,
+        description="Up to 500 distinct works. Existing account statuses win. Missing works or capacity overflow roll back the entire import.")
+    operation(base + "/me/recommendations", "post", "accountRecommendations", "Recommend using account read exclusions", ref("RecommendationResponse"),
+        body=ref("AccountRecommendationRequest"), security=mutation_security, parameters=[origin], body_limit=65536,
+        errors=(401, 403, 413, 415, 422, 502, 503, 504),
+        description="Java loads read work IDs from the database, forwards only query constraints to the fixed Agent origin, and validates its bounded response. No account IDs, cookies or credentials reach Python.")
+    runs = base + "/me/recommendation-runs"
+    run_id = param("id", uuid, "path", True)
+    cursor = param("after", integer(0, 40), description="Last committed event already received; default zero. A cursor ahead of the run is invalid.")
+    operation(runs, "post", "createRecommendationRun", "Persist and enqueue an account recommendation run", ref("CreateRunResult"),
+        code=202, body=ref("AccountRecommendationRequest"), security=mutation_security,
+        parameters=[origin, {**key, "required": True}], errors=(401, 403, 409, 413, 415, 422, 429, 503), body_limit=65536,
+        description="The first creation freezes server read exclusions. Equal owner, key and normalized caller input replay the same run even after shelf changes. Limits: 2 active and 100 retained runs per account, 20 queued and 2 executing globally. No automatic replay of external model work.")
+    operation(runs, "get", "myRecommendationRuns", "List private execution history without result bodies", ref("RunPage"),
+        security=session_security, parameters=pagination(50, 100), errors=(401,))
+    operation(runs + "/{id}", "get", "myRecommendationRun", "Read an owned execution and frozen result", ref("RunDetail"),
+        security=session_security, parameters=[run_id], errors=(401, 404))
+    operation(runs + "/{id}/cancel", "post", "cancelRecommendationRun", "Cancel active work or return its already terminal state", ref("RunDetail"),
+        security=mutation_security, parameters=[run_id, origin], errors=(401, 403, 404, 413),
+        description="Completion and cancellation serialize: exactly one terminal event wins. Cancellation does not undo completed reads or provider calls already made.")
+    operation(runs + "/{id}", "delete", "deleteRecommendationRun", "Delete a terminal run, result and event history", code=204,
+        security=mutation_security, parameters=[run_id, origin], errors=(401, 403, 404, 409),
+        description="Active runs and terminal records whose live HTTP claim is still being released return RUN_ACTIVE. Once cleanup finishes, deleting a terminal record also releases its history slot and idempotency key.")
+    operation(runs + "/{id}/events", "get", "recommendationRunEvents", "Read committed events after a sequence cursor", ref("RunEventPage"),
+        security=session_security, parameters=[run_id, cursor], errors=(401, 404))
+    operation(runs + "/{id}/stream", "get", "streamRecommendationRunEvents", "Stream committed run events with cursor-based replay",
+        security=session_security, parameters=[run_id, cursor,
+            param("Last-Event-ID", string(2, 1, pattern="^(0|[1-9][0-9]?)$"), "header",
+                  description="Last received sequence; must agree with after when both are explicitly supplied.")],
+        errors=(401, 404, 503),
+        description="SSE subscription configured with a 20-second timeout; blocking network writes remain subject to Servlet container behavior. id is sequence, event is run, and data is one RunEvent. Heartbeat comments do not advance the cursor. Only committed events are sent, session validity is rechecked, terminal delivery closes the stream, and disconnect does not cancel the job. Errors after headers close the stream; reconnect or GET detail verifies current state.")
+    doc["paths"][runs + "/{id}/stream"]["get"]["responses"]["200"]["content"] = {
+        "text/event-stream": {"schema": {"type": "string"},
+            "x-event-schema": ref("RunEvent"),
+            "example": 'id: 1\nevent: run\ndata: {"sequence":1,"type":"accepted","createdAt":"2026-10-22T00:00:00Z","data":{"status":"queued"}}\n\n'}}
+    route_id = param("id", identifier, "path", True)
+    plan_id = param("id", uuid, "path", True)
+    operation(base + "/reading-routes", "get", "readingRoutes", "Browse source-backed reading routes", ref("ReadingRoutePage"),
+        parameters=[param("category", category), param("entity", identifier)], errors=(413,))
+    operation(base + "/reading-routes/{id}", "get", "readingRoute", "Read a route and its ordered source-linked steps", ref("ReadingRouteDetail"),
+        parameters=[route_id], errors=(404, 409, 413))
+    operation(base + "/reading-plans/preview", "post", "guestReadingPlan", "Preview a route using explicit guest read IDs", ref("ReadingPlanPreview"),
+        body=ref("GuestReadingPlanRequest"), errors=(404, 409, 413, 415), body_limit=65536,
+        description="Selects the prefix ending at targetWorkId. Missing verified Chinese editions block the route without deleting steps. No account write occurs.")
+    operation(base + "/me/reading-plans/preview", "post", "accountReadingPlanPreview", "Preview using only server-owned read progress", ref("ReadingPlanPreview"),
+        body=ref("ReadingPlanRequest"), security=mutation_security, parameters=[origin],
+        errors=(401, 403, 404, 409, 413, 415), body_limit=65536)
+    operation(base + "/me/reading-plans", "post", "saveReadingPlan", "Save an immutable route and evidence snapshot", ref("SaveReadingPlanResult"),
+        body=ref("SaveReadingPlanRequest"), security=mutation_security, parameters=[origin],
+        errors=(401, 403, 404, 409, 413, 415, 422), body_limit=65536,
+        description="expectedRevision must match the current route. Equal owner, route, target, Chinese flag and revision reuse the existing plan. Account locking enforces a 20-plan cap. Blocked routes cannot create a plan. Saved snapshots are bounded to 256 KiB.")
+    operation(base + "/me/reading-plans", "get", "myReadingPlans", "Read private plans with current server bookshelf progress", ref("SavedReadingPlanPage"),
+        security=session_security, errors=(401, 413))
+    operation(base + "/me/reading-plans/{id}", "get", "myReadingPlan", "Read an owned plan and its stale indicator", ref("SavedReadingPlan"),
+        security=session_security, parameters=[plan_id], errors=(401, 404, 413))
+    operation(base + "/me/reading-plans/{id}", "delete", "deleteReadingPlan", "Delete an owned immutable plan", code=204,
+        security=mutation_security, parameters=[plan_id, origin], errors=(401, 403, 404))
+    operation(base + "/works/{id}/review-context", "get", "reviewContext", "Read editable values and content precondition", ref("ReviewContext"), parameters=[work_id], errors=(404, 422))
+    operation(base + "/works/{id}/history", "get", "workHistory", "Read approved public changes without submitter identity or private notes", ref("HistoryPage"),
+        parameters=[work_id, *pagination()], errors=(404, 422))
+    operation(base + "/me/corrections", "post", "submitCorrection", "Submit an evidence-backed correction", ref("Correction"), code=201,
+        body=ref("CorrectionSubmission"), security=mutation_security, parameters=[origin, {**key, "required": True}],
+        errors=(401, 403, 404, 409, 413, 415, 422), body_limit=32768,
+        description="At most 20 pending proposals per owner. Equal owner/key/payload replays with 201; a changed payload conflicts. Sources must be linked to the work. Notes and locators become public only after approval; reason and reviewNote remain private.")
+    for prefix, security in (("me", session_security), ("admin", admin_security)):
+        operation(base + "/" + prefix + "/corrections", "get", prefix + "Corrections", "Read a stable paginated correction queue", ref("CorrectionPage"),
+            security=security, parameters=[param("status", correction_status), *pagination()], errors=(401, 422, 503) if prefix == "admin" else (401, 422))
+        operation(base + "/" + prefix + "/corrections/{id}", "get", prefix + "Correction", "Read correction detail", ref("AdminCorrectionDetail" if prefix == "admin" else "Correction"),
+            security=security, parameters=[param("id", uuid, "path", True)], errors=(401, 404, 422, 503) if prefix == "admin" else (401, 404, 422))
+    operation(base + "/admin/corrections/{id}/review", "post", "reviewCorrection", "Approve atomically or reject a pending correction", ref("Correction"),
+        body=ref("ReviewDecision"), security=admin_security, parameters=[param("id", uuid, "path", True)],
+        errors=(401, 404, 409, 413, 415, 422, 503), body_limit=16384,
+        description="Approval compares the work-plus-sources fingerprint and commits the update, decision and public history together. Stale proposals can only be rejected. Exact decision/note retries return the recorded result; different closed decisions conflict.")
+    return doc
+
+
+def agent_document():
+    from loreatlas_agent.api import create_app
+    return create_app().openapi()
+
+
+def exports():
+    return {"catalogue.json": document(), "agent.json": agent_document()}
+
+
+def serialize(value):
+    return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
+
+
+if __name__ == "__main__":
+    destination = ROOT / "docs/openapi"
+    destination.mkdir(parents=True, exist_ok=True)
+    for name, payload in exports().items():
+        (destination / name).write_text(serialize(payload))
+        print("Exported", name)

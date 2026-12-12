@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-10-22T07:28:39.615877+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": false,
+  "executionRelease": "0.5.0",
+  "browserReport": "browser-m5-first-attempt.json",
+  "browserReportSha256": "bcbd6b33d6b3598fa2cb2f68172b0555281969eae72d4234650d70285f341dc2",
+  "httpGroupsPassed": 40,
+  "browserTestsPassed": 29,
+  "browserTestsFailed": 1,
+  "canaryExecuted": false,
+  "restartVerificationExecuted": false,
+  "failure": {
+    "test": "replays an authenticated import without duplicate data",
+    "assertion": "first.updated == 0",
+    "observedUpdated": 20
+  },
+  "diagnosis": "The source-only acceptance probe reimported every hydrated work. Stable database relation/list ordering differed from raw import ordering for 20 works, changing import content hashes despite restored public snapshot content.",
+  "resolution": "Restrict the source-change fixture to one referenced work and its sources/entities; assert only the selected source changes in the full public snapshot and restore it exactly. Initialize the administrator browser test with its exact seed fixture before retaining all original no-op and replay assertions, removing test-order dependence. No application hashing semantics changed."
+}

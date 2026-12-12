@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "milestone": "M5",
+  "executionRelease": "0.5.0",
+  "checkedAt": "2026-10-22T07:44:50.567271+00:00",
+  "passed": true,
+  "kind": "real-http-reading-plans",
+  "checks": [
+    {
+      "name": "route discovery, category bounds and linked evidence",
+      "passed": true
+    },
+    {
+      "name": "guest target prefix and deduplicated read progress",
+      "passed": true
+    },
+    {
+      "name": "Chinese-edition blockers preserve every route step",
+      "passed": true
+    },
+    {
+      "name": "account session, Origin, CSRF and server-owned read state",
+      "passed": true
+    },
+    {
+      "name": "saved-plan natural-key idempotence and reload",
+      "passed": true
+    },
+    {
+      "name": "cross-account isolation and live bookshelf progress",
+      "passed": true
+    },
+    {
+      "name": "source-only revision invalidation, immutable evidence and exact restore",
+      "passed": true
+    },
+    {
+      "name": "owned deletion and subsequent not-found state",
+      "passed": true
+    }
+  ],
+  "passedGroups": 8,
+  "expectedGroups": 8
+}

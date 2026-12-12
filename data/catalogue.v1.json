@@ -1,0 +1,2504 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026-10-22.m5",
+  "sources": [
+    {
+      "id": "ss-gotrek-first",
+      "title": "Gotrek and Felix: The First Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Felix-The-First-Omnibus/William-King/Warhammer-Chronicles/9781784967857",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对作者、人物及合集列出的 Trollslayer、Skavenslayer、Daemonslayer 顺序。目录仅收录后两部长篇；不将此顺序写成官方剧情时间线，不把合集 ISBN 用于单篇。"
+    },
+    {
+      "id": "ss-horus-rising",
+      "title": "Horus Rising — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Horus-Rising/Dan-Abnett/The-Horus-Heresy-Saga/9781836093145",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "标题区标为 The Horus Heresy 第 1 部，作者介绍亦称原系列开篇；本页版本同时属于 12 部精选 Saga，不能将其全部编号套用原系列。核对 ISBN 9781836093145。"
+    },
+    {
+      "id": "douban-horus-rising-zh",
+      "title": "战锤·荷鲁斯之乱：荷鲁斯崛起 — 豆瓣阅读正式出版信息",
+      "url": "https://read.douban.com/ebook/314020996/",
+      "sourceType": "authorized_retailer",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "页面列明赵笛译、浙江科学技术出版社、2020-05、ISBN 9787534188541、提供方浙版数媒；购买不等于本站传播许可。"
+    },
+    {
+      "id": "ss-false-gods",
+      "title": "Horus Heresy - False Gods — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Horus-Heresy-False-Gods/Graham-McNeill/The-Horus-Heresy/9781849707466",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "标题区明确标为 The Horus Heresy 第 2 部；核对作者 Graham McNeill 与 ISBN 9781849707466。编号为出版系列顺序，不是故事年代。"
+    },
+    {
+      "id": "ss-soul-wars",
+      "title": "Soul Wars — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Soul-Wars/Josh-Reynolds/Warhammer-Age-of-Sigmar/9781784969899",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-elemental-council",
+      "title": "Elemental Council — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Elemental-Council/Noah-Van-Nguyen/Warhammer-40-000/9781836091899",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-gotrek-fourth",
+      "title": "Gotrek and Felix: The Fourth Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Felix-The-Fourth-Omnibus/Nathan-Long/Warhammer-Chronicles/9781781939598",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-gotrek-sixth",
+      "title": "Gotrek and Felix: The Sixth Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Felix-The-Sixth-Omnibus/David-Guymer/Warhammer-Chronicles/9781800260047",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-josh-reynolds",
+      "title": "Josh Reynolds — 出版方作者书目",
+      "url": "https://www.simonandschuster.com/authors/Josh-Reynolds/503002159",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "页面列明所录 AOS 作品的作者、名称及部分系列归属；未据此推断角色视角、剧情、初版年份或单行本 ISBN。"
+    },
+    {
+      "id": "ss-gotrek-maleneth",
+      "title": "Gotrek and Maleneth: The Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Maleneth-The-Omnibus/Darius-Hinks/Warhammer-Age-of-Sigmar/9781804079669",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "页面说明合集含三部长篇、一部中篇及四篇短篇；作者介绍列出 Ghoulslayer、Gitslayer、Soulslayer。路线收录顺序另由 wc-gotrek-maleneth-contents 支持，未推断数字系列编号。"
+    },
+    {
+      "id": "ss-ghoulslayer",
+      "title": "Ghoulslayer — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Ghoulslayer/Darius-Hinks/Warhammer-Age-of-Sigmar/9781789990553",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-eisenhorn-omnibus",
+      "title": "Eisenhorn: The Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Eisenhorn-The-Omnibus/Dan-Abnett/Warhammer-40-000/9781789990546",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对 Dan Abnett、Gregor Eisenhorn 与审判庭；合集依次列出 Xenos、Malleus、Hereticus、The Magos，并含短篇。本项目核心三部路线只采用前三部的收录顺序，不声称覆盖完整合集。"
+    },
+    {
+      "id": "ss-ravenor-omnibus",
+      "title": "Ravenor: The Omnibus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Ravenor-The-Omnibus/Dan-Abnett/Warhammer-40-000/9781836090915",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对作者、Gideon Ravenor 及审判庭；合集依次列出 Ravenor、Ravenor Returned、Ravenor Rogue，并含短篇。采用合集收录顺序，没有据此回填作品数字系列编号。"
+    },
+    {
+      "id": "ss-xenos",
+      "title": "Xenos — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Xenos/Dan-Abnett/Eisenhorn/9781849708722",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "正文明确为 Eisenhorn 第 1 部；核对作者 Dan Abnett 与 Games Workshop 英文版本 ISBN 9781849708722。原有数字编号保留，未将其解释为剧情年份。"
+    },
+    {
+      "id": "ss-malleus",
+      "title": "Malleus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Malleus/Dan-Abnett/Eisenhorn/9781849709613",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "正文明确为 Eisenhorn 第 2 部；核对作者 Dan Abnett 与 Games Workshop 英文版本 ISBN 9781849709613。原有数字编号保留，未将其解释为剧情年份。"
+    },
+    {
+      "id": "ss-hereticus",
+      "title": "Hereticus — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Hereticus/Dan-Abnett/Eisenhorn/9781849709651",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-galaxy-in-flames",
+      "title": "Horus Heresy - Galaxy in Flames — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Horus-Heresy-Galaxy-in-Flames/Ben-Counter/The-Horus-Heresy/9781849707534",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "标题区明确标为 The Horus Heresy 第 3 部；核对作者 Ben Counter 与 ISBN 9781849707534。编号为出版系列顺序，不是故事年代。"
+    },
+    {
+      "id": "ss-legion",
+      "title": "Legion — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Legion/Dan-Abnett/The-Horus-Heresy/9781849708067",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-scars",
+      "title": "Scars — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Scars/Chris-Wraight/The-Horus-Heresy/9781849707503",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-a-thousand-sons",
+      "title": "A Thousand Sons — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/A-Thousand-Sons/Graham-McNeill/The-Horus-Heresy/9781849708111",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "ss-false-gods-saga",
+      "title": "False Gods — Saga 版出版信息与人物说明",
+      "url": "https://www.simonandschuster.com/books/False-Gods/Graham-McNeill/The-Horus-Heresy-Saga/9781836093947",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "已核对页面中的书目事实；不包含页面正文或封面授权。"
+    },
+    {
+      "id": "douban-false-gods-zh",
+      "title": "战锤·荷鲁斯之乱：伪神 — 豆瓣阅读正式出版信息",
+      "url": "https://read.douban.com/ebook/314033505/?dcs=provider-63688047-%E6%B5%99%E7%89%88%E6%95%B0%E5%AA%92",
+      "sourceType": "authorized_retailer",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对标题、作者、赵笛译、浙江科学技术出版社、ISBN 9787534188565。该页简介段出现与标示作者不同的姓名，因此未采用其剧情描述或角色关系。"
+    },
+    {
+      "id": "douban-galaxy-in-flames-zh",
+      "title": "战锤·荷鲁斯之乱：燃烧的银河 — 豆瓣阅读正式出版信息",
+      "url": "https://read.douban.com/ebook/314027860/",
+      "sourceType": "authorized_retailer",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对标题、赵笛译、浙江科学技术出版社、2020-05、ISBN 9787534188558；不含站内传播许可。"
+    },
+    {
+      "id": "douban-a-thousand-sons-zh",
+      "title": "战锤·荷鲁斯之乱：千子 — 豆瓣阅读正式出版信息",
+      "url": "https://read.douban.com/ebook/334149552/",
+      "sourceType": "authorized_retailer",
+      "checkedAt": "2026-10-20",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "核对标题、赵笛译、浙江科学技术出版社、2021-07、ISBN 9787534196577；不含站内传播许可。"
+    },
+    {
+      "id": "wc-gotrek-maleneth-contents",
+      "title": "Gotrek and Maleneth 合集内容 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/ndhfp4zl/sunday-preview-get-ready-for-the-black-library-celebration/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "合集内容清单按 Ghoulslayer、Gitslayer、Soulslayer 的相对顺序列出三部长篇，另有中短篇。本路线只选长篇，不声称完整角色时间线；作者拼写采用出版方页面的 Darius Hinks。"
+    },
+    {
+      "id": "wc-dark-imperium-preview",
+      "title": "Dark Imperium 三部曲介绍 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/xZPhMPFN/the-warhammer-preview-online-black-library/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "2020-12-05 文章的 Dark Imperium 小节确认 Guy Haley、40K 背景、基里曼、三部曲书名及 Dark Imperium / Plague War 在 Godblight 之前；未把同名作品的数字编号或初版年份写入数据。"
+    },
+    {
+      "id": "ss-plague-war",
+      "title": "Plague War — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Plague-War/Guy-Haley/Warhammer-40-000/9781800261235",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "明确为 Dark Imperium 第 2 部；核对 Guy Haley、基里曼、莫塔里安与死亡守卫。ISBN 9781800261235 对应 Games Workshop 英文版本；该版日期不等于作品首发年。"
+    },
+    {
+      "id": "ss-godblight",
+      "title": "Godblight — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Godblight/Guy-Haley/Dark-Imperium/9781800262034",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "标题区及简介明确为 Dark Imperium 第 3 部；核对 Guy Haley、基里曼与莫塔里安，以及 Games Workshop 英文版本 ISBN 9781800262034。"
+    },
+    {
+      "id": "wc-bequin-follow-up",
+      "title": "Pariah 与 Penitent 前后作关系 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/wu7evagU/watch-dan-abnett-shed-new-light-on-eisenhorn-ravenor-and-the-long-awaited-release-of-penitent/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "2021-02-19 文章确认 Dan Abnett、Penitent 是 Pariah 后续作品、Beta Bequin 视角及审判庭背景；不依据看似相同的姓名把 Beta Bequin 与其他同名人物自动合并。"
+    },
+    {
+      "id": "wc-inquisitor-fiction",
+      "title": "审判官小说书目导览 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/4rRrvgp3/inquisitor-fiction-infiltrate-the-archives-for-top-secret-titles-from-black-library/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "2024-08-28 文章明确贝奎因系列以 Pariah 开始，支持该作品开篇编号；正文另有 Maleus 拼写，未据此修改已由出版方核实的 Malleus 标题。只保留相关书目事实，不导入剧情段落。"
+    },
+    {
+      "id": "ss-penitent",
+      "title": "Penitent — 出版方书目",
+      "url": "https://www.simonandschuster.com/books/Penitent/Dan-Abnett/Warhammer-40-000/9781800260382",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "明确为 Bequin Saga 第 2 部；核对 Dan Abnett、贝奎因、Eisenhorn、Ravenor 及审判庭。Games Workshop 英文版本 ISBN 9781800260382；不作为中文译本证据。"
+    },
+    {
+      "id": "ss-guy-haley",
+      "title": "Guy Haley — 出版方作者书目",
+      "url": "https://www.simonandschuster.com/authors/Guy-Haley/501916882",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "作者介绍明确 The Arkanaut’s Oath 与 The Ghosts of Barak-Minoz 为 Age of Sigmar 的 Drekki Flynt novels，也确认 Dark Imperium 三部曲；未列数字系列编号或单行本 ISBN 的字段保持空值。"
+    },
+    {
+      "id": "wc-drekki-follow-up",
+      "title": "Drekki Flynt 前后作介绍 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/mYgo9Ume/codewright-consults-our-kharadron-legal-expert-addresses-drekki-flynt-vs-everyone/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "2024-02-08 开头确认卡拉德隆霸主角色 Drekki Flynt 在 The Arkanaut’s Oath 之后回归 The Ghosts of Barak-Minoz，作者 Guy Haley。仅采用书目与人物事实；后文虚构法律信件未作现实法律来源或复制内容。"
+    },
+    {
+      "id": "ss-james-swallow",
+      "title": "James Swallow — 出版方作者书目",
+      "url": "https://www.simonandschuster.com/authors/James-Swallow/525097988",
+      "sourceType": "publisher",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "作者介绍明确 The Flight of the Eisenstein 是 James Swallow 的 Horus Heresy 长篇；与同页 Garro 中篇及合集区分，不推断 ISBN 或原系列数字编号。"
+    },
+    {
+      "id": "wc-flight-eisenstein-saga",
+      "title": "Flight of the Eisenstein 的 Saga 版本介绍 — Warhammer Community",
+      "url": "https://www.warhammer-community.com/en-gb/articles/aplo2bxs/revealed-the-new-flight-of-the-eisenstein-cover-for-the-horus-heresy-saga/",
+      "sourceType": "official",
+      "checkedAt": "2026-10-22",
+      "permissions": {
+        "metadata": true,
+        "embedding": false,
+        "llmContext": false,
+        "fullText": false
+      },
+      "notes": "2026-10-14 文章确认 James Swallow、Nathaniel Garro、死亡守卫，以及精选 The Horus Heresy Saga 第 4 部身份。此编号属于精选版本，本数据未把它自动填成原始 The Horus Heresy 全系列编号；预告不视为已核实销售库存。"
+    }
+  ],
+  "entities": [
+    {
+      "id": "gotrek-gurnisson",
+      "name": "高崔克·葛尼森",
+      "englishName": "Gotrek Gurnisson",
+      "type": "character",
+      "categories": [
+        "fantasy",
+        "aos"
+      ],
+      "aliases": [
+        "高崔克",
+        "Gotrek"
+      ]
+    },
+    {
+      "id": "felix-jaeger",
+      "name": "菲利克斯·耶格尔",
+      "englishName": "Felix Jaeger",
+      "type": "character",
+      "categories": [
+        "fantasy"
+      ],
+      "aliases": [
+        "菲利克斯",
+        "Felix"
+      ]
+    },
+    {
+      "id": "horus-lupercal",
+      "name": "荷鲁斯",
+      "englishName": "Horus Lupercal",
+      "type": "character",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "Horus",
+        "卢佩卡尔"
+      ]
+    },
+    {
+      "id": "nagash",
+      "name": "纳迦什",
+      "englishName": "Nagash",
+      "type": "character",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "不死之王"
+      ]
+    },
+    {
+      "id": "stormcast-eternals",
+      "name": "风暴铸造者",
+      "englishName": "Stormcast Eternals",
+      "type": "faction",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "雷铸神兵",
+        "暴风铸造者",
+        "Stormcast"
+      ]
+    },
+    {
+      "id": "tau-empire",
+      "name": "钛帝国",
+      "englishName": "T'au Empire",
+      "type": "faction",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "钛族",
+        "Tau",
+        "T'au"
+      ]
+    },
+    {
+      "id": "gregor-eisenhorn",
+      "name": "格雷戈尔·艾森霍恩",
+      "englishName": "Gregor Eisenhorn",
+      "type": "character",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "艾森霍恩",
+        "艾森豪恩",
+        "Eisenhorn"
+      ]
+    },
+    {
+      "id": "gideon-ravenor",
+      "name": "吉迪恩·拉文诺",
+      "englishName": "Gideon Ravenor",
+      "type": "character",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "拉文诺",
+        "Ravenor"
+      ]
+    },
+    {
+      "id": "inquisition",
+      "name": "审判庭",
+      "englishName": "Inquisition",
+      "type": "faction",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "帝国审判庭",
+        "Inquisitors"
+      ]
+    },
+    {
+      "id": "alpha-legion",
+      "name": "阿尔法军团",
+      "englishName": "Alpha Legion",
+      "type": "faction",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "阿尔法",
+        "Alpha"
+      ]
+    },
+    {
+      "id": "white-scars",
+      "name": "白色伤疤",
+      "englishName": "White Scars",
+      "type": "faction",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "白疤",
+        "白疤军团"
+      ]
+    },
+    {
+      "id": "jaghatai-khan",
+      "name": "察合台可汗",
+      "englishName": "Jaghatai Khan",
+      "type": "character",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "察合台",
+        "可汗",
+        "Khan"
+      ]
+    },
+    {
+      "id": "thousand-sons",
+      "name": "千子军团",
+      "englishName": "Thousand Sons",
+      "type": "faction",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "千子"
+      ]
+    },
+    {
+      "id": "magnus-the-red",
+      "name": "马格努斯",
+      "englishName": "Magnus the Red",
+      "type": "character",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "红色马格努斯",
+        "Magnus"
+      ]
+    },
+    {
+      "id": "sons-of-horus",
+      "name": "荷鲁斯之子",
+      "englishName": "Sons of Horus",
+      "type": "faction",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "第十六军团",
+        "XVI Legion"
+      ]
+    },
+    {
+      "id": "hallowed-knights",
+      "name": "圣锤骑士",
+      "englishName": "Hallowed Knights",
+      "type": "faction",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "神圣骑士",
+        "圣洁骑士"
+      ]
+    },
+    {
+      "id": "maleneth-witchblade",
+      "name": "马蕾奈斯·巫刃",
+      "englishName": "Maleneth Witchblade",
+      "type": "character",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "Maleneth",
+        "马蕾奈斯"
+      ]
+    },
+    {
+      "id": "roboute-guilliman",
+      "name": "罗伯特·基里曼",
+      "englishName": "Roboute Guilliman",
+      "type": "character",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "基里曼",
+        "Guilliman"
+      ]
+    },
+    {
+      "id": "mortarion",
+      "name": "莫塔里安",
+      "englishName": "Mortarion",
+      "type": "character",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "莫塔利安"
+      ]
+    },
+    {
+      "id": "death-guard",
+      "name": "死亡守卫",
+      "englishName": "Death Guard",
+      "type": "faction",
+      "categories": [
+        "30k",
+        "40k"
+      ],
+      "aliases": [
+        "死亡守卫军团"
+      ]
+    },
+    {
+      "id": "nathaniel-garro",
+      "name": "纳撒尼尔·加罗",
+      "englishName": "Nathaniel Garro",
+      "type": "character",
+      "categories": [
+        "30k"
+      ],
+      "aliases": [
+        "加罗",
+        "Garro"
+      ]
+    },
+    {
+      "id": "beta-bequin",
+      "name": "贝塔·贝奎因",
+      "englishName": "Beta Bequin",
+      "type": "character",
+      "categories": [
+        "40k"
+      ],
+      "aliases": [
+        "贝奎因",
+        "Bequin",
+        "Beta"
+      ]
+    },
+    {
+      "id": "drekki-flynt",
+      "name": "德雷基·弗林特",
+      "englishName": "Drekki Flynt",
+      "type": "character",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "德雷基",
+        "Drekki"
+      ]
+    },
+    {
+      "id": "kharadron-overlords",
+      "name": "卡拉德隆霸主",
+      "englishName": "Kharadron Overlords",
+      "type": "faction",
+      "categories": [
+        "aos"
+      ],
+      "aliases": [
+        "卡拉德隆",
+        "Kharadron"
+      ]
+    }
+  ],
+  "works": [
+    {
+      "id": "skavenslayer",
+      "title": "Skavenslayer",
+      "chineseTitle": "鼠人杀手",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "William King",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "William King 著；《Gotrek & Felix》系列作品，出版方第一部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-first"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-first"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-first"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "daemonslayer",
+      "title": "Daemonslayer",
+      "chineseTitle": "恶魔杀手",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "William King",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "William King 著；《Gotrek & Felix》系列作品，出版方第一部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-first"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-first"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-first"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "horus-rising",
+      "title": "Horus Rising",
+      "chineseTitle": "战锤·荷鲁斯之乱：荷鲁斯崛起",
+      "chineseTitleStatus": "official",
+      "category": "30k",
+      "author": "Dan Abnett",
+      "series": "The Horus Heresy",
+      "sequence": 1,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；荷鲁斯之乱系列开篇，已核实赵笛翻译的正式中文版本。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "荷鲁斯崛起",
+        "荷鲁斯之乱第一部"
+      ],
+      "verifiedChinese": true,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-horus-rising",
+        "douban-horus-rising-zh"
+      ],
+      "entities": [
+        {
+          "entityId": "horus-lupercal",
+          "role": "protagonist",
+          "evidenceIds": [
+            "douban-horus-rising-zh"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "horus-rising-en-9781836093145",
+          "language": "en",
+          "title": "Horus Rising",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781836093145",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-horus-rising"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Horus-Rising/Dan-Abnett/The-Horus-Heresy-Saga/9781836093145"
+        },
+        {
+          "id": "horus-rising-zh-9787534188541",
+          "language": "zh-CN",
+          "title": "战锤·荷鲁斯之乱：荷鲁斯崛起",
+          "publisher": "浙江科学技术出版社",
+          "translator": "赵笛",
+          "isbn": "9787534188541",
+          "verification": "verified",
+          "sourceIds": [
+            "douban-horus-rising-zh"
+          ],
+          "access": "external",
+          "url": "https://read.douban.com/ebook/314020996/"
+        }
+      ]
+    },
+    {
+      "id": "false-gods",
+      "title": "False Gods",
+      "chineseTitle": "战锤·荷鲁斯之乱：伪神",
+      "chineseTitleStatus": "official",
+      "category": "30k",
+      "author": "Graham McNeill",
+      "series": "The Horus Heresy",
+      "sequence": 2,
+      "kind": "novel",
+      "year": null,
+      "intro": "Graham McNeill 著；荷鲁斯之乱系列第 2 部，已核实赵笛翻译的正式中文版本。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "伪神"
+      ],
+      "verifiedChinese": true,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-false-gods",
+        "ss-false-gods-saga",
+        "douban-false-gods-zh"
+      ],
+      "entities": [
+        {
+          "entityId": "horus-lupercal",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-false-gods-saga"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "sons-of-horus",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-false-gods-saga"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "false-gods-en-9781849707466",
+          "language": "en",
+          "title": "False Gods",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849707466",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-false-gods"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Horus-Heresy-False-Gods/Graham-McNeill/The-Horus-Heresy/9781849707466"
+        },
+        {
+          "id": "false-gods-zh-9787534188565",
+          "language": "zh-CN",
+          "title": "战锤·荷鲁斯之乱：伪神",
+          "publisher": "浙江科学技术出版社",
+          "translator": "赵笛",
+          "isbn": "9787534188565",
+          "verification": "verified",
+          "sourceIds": [
+            "douban-false-gods-zh"
+          ],
+          "access": "external",
+          "url": "https://read.douban.com/ebook/314033505/?dcs=provider-63688047-%E6%B5%99%E7%89%88%E6%95%B0%E5%AA%92"
+        }
+      ]
+    },
+    {
+      "id": "soul-wars",
+      "title": "Soul Wars",
+      "chineseTitle": "灵魂战争",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": "Soul Wars",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；Age of Sigmar 小说，出版方介绍关联纳迦什与风暴铸造者。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-soul-wars"
+      ],
+      "entities": [
+        {
+          "entityId": "nagash",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-soul-wars"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "stormcast-eternals",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-soul-wars"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "soul-wars-en-9781784969899",
+          "language": "en",
+          "title": "Soul Wars",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781784969899",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-soul-wars"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Soul-Wars/Josh-Reynolds/Warhammer-Age-of-Sigmar/9781784969899"
+        }
+      ]
+    },
+    {
+      "id": "elemental-council",
+      "title": "Elemental Council",
+      "chineseTitle": "元素议会",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Noah Van Nguyen",
+      "series": null,
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Noah Van Nguyen 著；以钛帝国议会成员为主要对象的 Warhammer 40,000 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-elemental-council"
+      ],
+      "entities": [
+        {
+          "entityId": "tau-empire",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-elemental-council"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "elemental-council-en-9781836091899",
+          "language": "en",
+          "title": "Elemental Council",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781836091899",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-elemental-council"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Elemental-Council/Noah-Van-Nguyen/Warhammer-40-000/9781836091899"
+        }
+      ]
+    },
+    {
+      "id": "elfslayer",
+      "title": "Elfslayer",
+      "chineseTitle": "精灵杀手",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "Nathan Long",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Nathan Long 著；《Gotrek & Felix》系列作品，出版方第四部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-fourth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "shamanslayer",
+      "title": "Shamanslayer",
+      "chineseTitle": "萨满杀手",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "Nathan Long",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Nathan Long 著；《Gotrek & Felix》系列作品，出版方第四部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-fourth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "zombieslayer",
+      "title": "Zombieslayer",
+      "chineseTitle": "僵尸杀手",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "Nathan Long",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Nathan Long 著；《Gotrek & Felix》系列作品，出版方第四部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-fourth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "city-of-the-damned",
+      "title": "City of the Damned",
+      "chineseTitle": "诅咒之城",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "David Guymer",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "David Guymer 著；《Gotrek & Felix》系列作品，出版方第六部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-sixth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "kinslayer",
+      "title": "Kinslayer",
+      "chineseTitle": "弑亲者",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "David Guymer",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "David Guymer 著；《Gotrek & Felix》系列作品，出版方第六部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-sixth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "slayer",
+      "title": "Slayer",
+      "chineseTitle": "屠夫",
+      "chineseTitleStatus": "working",
+      "category": "fantasy",
+      "author": "David Guymer",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "David Guymer 著；《Gotrek & Felix》系列作品，出版方第六部合订本收录。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-sixth"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "felix-jaeger",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "plague-garden",
+      "title": "Plague Garden",
+      "chineseTitle": "瘟疫花园",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": "Hallowed Knights",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；出版方作者书目确认的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-josh-reynolds"
+      ],
+      "entities": [
+        {
+          "entityId": "hallowed-knights",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-josh-reynolds"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "black-pyramid",
+      "title": "Black Pyramid",
+      "chineseTitle": "黑色金字塔",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": "Hallowed Knights",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；出版方作者书目确认的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-josh-reynolds"
+      ],
+      "entities": [
+        {
+          "entityId": "hallowed-knights",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-josh-reynolds"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "nagash-the-undying-king",
+      "title": "Nagash: The Undying King",
+      "chineseTitle": "纳迦什：不死之王",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": null,
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；出版方作者书目确认的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-josh-reynolds"
+      ],
+      "entities": [],
+      "editions": []
+    },
+    {
+      "id": "shadespire-the-mirrored-city",
+      "title": "Shadespire: The Mirrored City",
+      "chineseTitle": "暗影之城：镜像之城",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": null,
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；出版方作者书目确认的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-josh-reynolds"
+      ],
+      "entities": [],
+      "editions": []
+    },
+    {
+      "id": "spear-of-shadows",
+      "title": "Eight Lamentations: Spear of Shadows",
+      "chineseTitle": "八重哀歌：暗影之矛",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Josh Reynolds",
+      "series": "Eight Lamentations",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Josh Reynolds 著；出版方作者书目确认的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-josh-reynolds"
+      ],
+      "entities": [],
+      "editions": []
+    },
+    {
+      "id": "ghoulslayer",
+      "title": "Ghoulslayer",
+      "chineseTitle": "食尸鬼杀手",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Darius Hinks",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Darius Hinks 著；高崔克在 Age of Sigmar 背景下的小说，马蕾奈斯同行。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-ghoulslayer",
+        "wc-gotrek-maleneth-contents"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-ghoulslayer"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "maleneth-witchblade",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-ghoulslayer"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "ghoulslayer-en-9781789990553",
+          "language": "en",
+          "title": "Ghoulslayer",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781789990553",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-ghoulslayer"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Ghoulslayer/Darius-Hinks/Warhammer-Age-of-Sigmar/9781789990553"
+        }
+      ]
+    },
+    {
+      "id": "gitslayer",
+      "title": "Gitslayer",
+      "chineseTitle": "地精杀手",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Darius Hinks",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Darius Hinks 著；出版方作者介绍列明的高崔克 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-maleneth",
+        "wc-gotrek-maleneth-contents"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-maleneth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "soulslayer",
+      "title": "Soulslayer",
+      "chineseTitle": "灵魂杀手",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Darius Hinks",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Darius Hinks 著；出版方作者介绍列明的高崔克 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-gotrek-maleneth",
+        "wc-gotrek-maleneth-contents"
+      ],
+      "entities": [
+        {
+          "entityId": "gotrek-gurnisson",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-gotrek-maleneth"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "galaxy-in-flames",
+      "title": "Galaxy in Flames",
+      "chineseTitle": "战锤·荷鲁斯之乱：燃烧的银河",
+      "chineseTitleStatus": "official",
+      "category": "30k",
+      "author": "Ben Counter",
+      "series": "The Horus Heresy",
+      "sequence": 3,
+      "kind": "novel",
+      "year": null,
+      "intro": "Ben Counter 著；荷鲁斯之乱系列第 3 部，已核实赵笛翻译的正式中文版本。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "燃烧的银河",
+        "银河烈焰"
+      ],
+      "verifiedChinese": true,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-galaxy-in-flames",
+        "douban-galaxy-in-flames-zh"
+      ],
+      "entities": [],
+      "editions": [
+        {
+          "id": "galaxy-in-flames-en-9781849707534",
+          "language": "en",
+          "title": "Galaxy in Flames",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849707534",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-galaxy-in-flames"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Horus-Heresy-Galaxy-in-Flames/Ben-Counter/The-Horus-Heresy/9781849707534"
+        },
+        {
+          "id": "galaxy-in-flames-zh-9787534188558",
+          "language": "zh-CN",
+          "title": "战锤·荷鲁斯之乱：燃烧的银河",
+          "publisher": "浙江科学技术出版社",
+          "translator": "赵笛",
+          "isbn": "9787534188558",
+          "verification": "verified",
+          "sourceIds": [
+            "douban-galaxy-in-flames-zh"
+          ],
+          "access": "external",
+          "url": "https://read.douban.com/ebook/314027860/"
+        }
+      ]
+    },
+    {
+      "id": "legion",
+      "title": "Legion",
+      "chineseTitle": "军团",
+      "chineseTitleStatus": "working",
+      "category": "30k",
+      "author": "Dan Abnett",
+      "series": "The Horus Heresy",
+      "sequence": 7,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；荷鲁斯之乱系列第 7 部，出版方说明聚焦阿尔法军团。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-legion"
+      ],
+      "entities": [
+        {
+          "entityId": "alpha-legion",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-legion"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "legion-en-9781849708067",
+          "language": "en",
+          "title": "Legion",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849708067",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-legion"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Legion/Dan-Abnett/The-Horus-Heresy/9781849708067"
+        }
+      ]
+    },
+    {
+      "id": "scars",
+      "title": "Scars",
+      "chineseTitle": "疤痕",
+      "chineseTitleStatus": "working",
+      "category": "30k",
+      "author": "Chris Wraight",
+      "series": "The Horus Heresy",
+      "sequence": 28,
+      "kind": "novel",
+      "year": null,
+      "intro": "Chris Wraight 著；荷鲁斯之乱系列第 28 部，关联察合台可汗与白色伤疤。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-scars"
+      ],
+      "entities": [
+        {
+          "entityId": "jaghatai-khan",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-scars"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "white-scars",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-scars"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "scars-en-9781849707503",
+          "language": "en",
+          "title": "Scars",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849707503",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-scars"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Scars/Chris-Wraight/The-Horus-Heresy/9781849707503"
+        }
+      ]
+    },
+    {
+      "id": "a-thousand-sons",
+      "title": "A Thousand Sons",
+      "chineseTitle": "战锤·荷鲁斯之乱：千子",
+      "chineseTitleStatus": "official",
+      "category": "30k",
+      "author": "Graham McNeill",
+      "series": "The Horus Heresy",
+      "sequence": 12,
+      "kind": "novel",
+      "year": null,
+      "intro": "Graham McNeill 著；荷鲁斯之乱系列第 12 部，关联马格努斯与千子军团，已有核实中文译本。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "千子"
+      ],
+      "verifiedChinese": true,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-a-thousand-sons",
+        "douban-a-thousand-sons-zh"
+      ],
+      "entities": [
+        {
+          "entityId": "magnus-the-red",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-a-thousand-sons"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "thousand-sons",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-a-thousand-sons"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "a-thousand-sons-en-9781849708111",
+          "language": "en",
+          "title": "A Thousand Sons",
+          "publisher": "Black Industries",
+          "translator": null,
+          "isbn": "9781849708111",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-a-thousand-sons"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/A-Thousand-Sons/Graham-McNeill/The-Horus-Heresy/9781849708111"
+        },
+        {
+          "id": "a-thousand-sons-zh-9787534196577",
+          "language": "zh-CN",
+          "title": "战锤·荷鲁斯之乱：千子",
+          "publisher": "浙江科学技术出版社",
+          "translator": "赵笛",
+          "isbn": "9787534196577",
+          "verification": "verified",
+          "sourceIds": [
+            "douban-a-thousand-sons-zh"
+          ],
+          "access": "external",
+          "url": "https://read.douban.com/ebook/334149552/"
+        }
+      ]
+    },
+    {
+      "id": "xenos",
+      "title": "Xenos",
+      "chineseTitle": "异形",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Eisenhorn",
+      "sequence": 1,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；《Eisenhorn》系列作品，围绕审判官格雷戈尔·艾森霍恩。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-xenos",
+        "ss-eisenhorn-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gregor-eisenhorn",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "xenos-en-9781849708722",
+          "language": "en",
+          "title": "Xenos",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849708722",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-xenos"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Xenos/Dan-Abnett/Eisenhorn/9781849708722"
+        }
+      ]
+    },
+    {
+      "id": "malleus",
+      "title": "Malleus",
+      "chineseTitle": "魔锤",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Eisenhorn",
+      "sequence": 2,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；《Eisenhorn》系列作品，围绕审判官格雷戈尔·艾森霍恩。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-malleus",
+        "ss-eisenhorn-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gregor-eisenhorn",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "malleus-en-9781849709613",
+          "language": "en",
+          "title": "Malleus",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849709613",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-malleus"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Malleus/Dan-Abnett/Eisenhorn/9781849709613"
+        }
+      ]
+    },
+    {
+      "id": "hereticus",
+      "title": "Hereticus",
+      "chineseTitle": "异端",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Eisenhorn",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；《Eisenhorn》系列作品，围绕审判官格雷戈尔·艾森霍恩。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-hereticus",
+        "ss-eisenhorn-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gregor-eisenhorn",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "hereticus-en-9781849709651",
+          "language": "en",
+          "title": "Hereticus",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781849709651",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-hereticus"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Hereticus/Dan-Abnett/Eisenhorn/9781849709651"
+        }
+      ]
+    },
+    {
+      "id": "ravenor",
+      "title": "Ravenor",
+      "chineseTitle": "拉文诺",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；出版方《Ravenor》合订本收录的审判官拉文诺系列小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gideon-ravenor",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "ravenor-returned",
+      "title": "Ravenor Returned",
+      "chineseTitle": "拉文诺归来",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；出版方《Ravenor》合订本收录的审判官拉文诺系列小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gideon-ravenor",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "ravenor-rogue",
+      "title": "Ravenor Rogue",
+      "chineseTitle": "拉文诺叛逆",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；出版方《Ravenor》合订本收录的审判官拉文诺系列小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "entities": [
+        {
+          "entityId": "gideon-ravenor",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "dark-imperium",
+      "title": "Dark Imperium",
+      "chineseTitle": "黑暗帝国",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Guy Haley",
+      "series": "Dark Imperium",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Guy Haley 著；《Dark Imperium》三部曲的同名小说，关联基里曼在 40K 背景下的故事。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "暗黑帝国"
+      ],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "wc-dark-imperium-preview",
+        "ss-guy-haley"
+      ],
+      "entities": [
+        {
+          "entityId": "roboute-guilliman",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-dark-imperium-preview"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "plague-war",
+      "title": "Plague War",
+      "chineseTitle": "瘟疫战争",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Guy Haley",
+      "series": "Dark Imperium",
+      "sequence": 2,
+      "kind": "novel",
+      "year": null,
+      "intro": "Guy Haley 著；《Dark Imperium》第 2 部，围绕基里曼与莫塔里安、死亡守卫的冲突。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-plague-war",
+        "wc-dark-imperium-preview"
+      ],
+      "entities": [
+        {
+          "entityId": "roboute-guilliman",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-plague-war"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "mortarion",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-plague-war"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "death-guard",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-plague-war"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "plague-war-en-9781800261235",
+          "language": "en",
+          "title": "Plague War",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781800261235",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-plague-war"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Plague-War/Guy-Haley/Warhammer-40-000/9781800261235"
+        }
+      ]
+    },
+    {
+      "id": "godblight",
+      "title": "Godblight",
+      "chineseTitle": "神疫",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Guy Haley",
+      "series": "Dark Imperium",
+      "sequence": 3,
+      "kind": "novel",
+      "year": null,
+      "intro": "Guy Haley 著；《Dark Imperium》第 3 部，延续基里曼与莫塔里安在奥特拉玛的对抗。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-godblight",
+        "wc-dark-imperium-preview"
+      ],
+      "entities": [
+        {
+          "entityId": "roboute-guilliman",
+          "role": "protagonist",
+          "evidenceIds": [
+            "ss-godblight"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "mortarion",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-godblight"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "godblight-en-9781800262034",
+          "language": "en",
+          "title": "Godblight",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781800262034",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-godblight"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Godblight/Guy-Haley/Dark-Imperium/9781800262034"
+        }
+      ]
+    },
+    {
+      "id": "pariah",
+      "title": "Pariah",
+      "chineseTitle": "贱民",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Bequin",
+      "sequence": 1,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；贝奎因系列的开篇小说，采用贝塔·贝奎因视角，属于审判庭题材。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "wc-bequin-follow-up",
+        "wc-inquisitor-fiction"
+      ],
+      "entities": [
+        {
+          "entityId": "beta-bequin",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-bequin-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "wc-bequin-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "penitent",
+      "title": "Penitent",
+      "chineseTitle": "忏悔者",
+      "chineseTitleStatus": "working",
+      "category": "40k",
+      "author": "Dan Abnett",
+      "series": "Bequin",
+      "sequence": 2,
+      "kind": "novel",
+      "year": null,
+      "intro": "Dan Abnett 著；贝奎因系列第 2 部，贝奎因与艾森霍恩、拉文诺的故事在此交汇。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-penitent",
+        "wc-bequin-follow-up"
+      ],
+      "entities": [
+        {
+          "entityId": "beta-bequin",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-bequin-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "gregor-eisenhorn",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-penitent"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "gideon-ravenor",
+          "role": "major_support",
+          "evidenceIds": [
+            "ss-penitent"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "inquisition",
+          "role": "setting",
+          "evidenceIds": [
+            "ss-penitent"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": [
+        {
+          "id": "penitent-en-9781800260382",
+          "language": "en",
+          "title": "Penitent",
+          "publisher": "Games Workshop",
+          "translator": null,
+          "isbn": "9781800260382",
+          "verification": "verified",
+          "sourceIds": [
+            "ss-penitent"
+          ],
+          "access": "external",
+          "url": "https://www.simonandschuster.com/books/Penitent/Dan-Abnett/Warhammer-40-000/9781800260382"
+        }
+      ]
+    },
+    {
+      "id": "the-arkanauts-oath",
+      "title": "The Arkanaut’s Oath",
+      "chineseTitle": "空航者之誓",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Guy Haley",
+      "series": "Drekki Flynt",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Guy Haley 著；以卡拉德隆霸主角色德雷基·弗林特为主角的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-guy-haley",
+        "wc-drekki-follow-up"
+      ],
+      "entities": [
+        {
+          "entityId": "drekki-flynt",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "kharadron-overlords",
+          "role": "setting",
+          "evidenceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "the-ghosts-of-barak-minoz",
+      "title": "The Ghosts of Barak-Minoz",
+      "chineseTitle": "巴拉克米诺兹的幽灵",
+      "chineseTitleStatus": "working",
+      "category": "aos",
+      "author": "Guy Haley",
+      "series": "Drekki Flynt",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "Guy Haley 著；以卡拉德隆霸主角色德雷基·弗林特为主角的 Age of Sigmar 小说。",
+      "introStatus": "bibliographic",
+      "aliases": [],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-guy-haley",
+        "wc-drekki-follow-up"
+      ],
+      "entities": [
+        {
+          "entityId": "drekki-flynt",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "kharadron-overlords",
+          "role": "setting",
+          "evidenceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    },
+    {
+      "id": "the-flight-of-the-eisenstein",
+      "title": "The Flight of the Eisenstein",
+      "chineseTitle": "艾森斯坦号的逃亡",
+      "chineseTitleStatus": "working",
+      "category": "30k",
+      "author": "James Swallow",
+      "series": "The Horus Heresy",
+      "sequence": null,
+      "kind": "novel",
+      "year": null,
+      "intro": "James Swallow 著；荷鲁斯之乱背景下以死亡守卫军官纳撒尼尔·加罗为主要人物的长篇小说。",
+      "introStatus": "bibliographic",
+      "aliases": [
+        "艾森斯坦号逃亡",
+        "Flight of the Eisenstein"
+      ],
+      "verifiedChinese": false,
+      "siteReadable": false,
+      "sourceIds": [
+        "ss-james-swallow",
+        "wc-flight-eisenstein-saga"
+      ],
+      "entities": [
+        {
+          "entityId": "nathaniel-garro",
+          "role": "protagonist",
+          "evidenceIds": [
+            "wc-flight-eisenstein-saga"
+          ],
+          "reviewStatus": "source_checked"
+        },
+        {
+          "entityId": "death-guard",
+          "role": "setting",
+          "evidenceIds": [
+            "wc-flight-eisenstein-saga"
+          ],
+          "reviewStatus": "source_checked"
+        }
+      ],
+      "editions": []
+    }
+  ]
+}

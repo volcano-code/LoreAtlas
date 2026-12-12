@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-10-22T07:34:14.146877+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": false,
+  "executionRelease": "0.5.0",
+  "browserReport": "browser-m5-second-attempt.json",
+  "browserReportSha256": "ff50a98ba382e8b6053acb9ff5993f984e3ddc3e879b7fc4653789176215d65f",
+  "httpGroupsPassed": 40,
+  "browserTestsPassed": 29,
+  "browserTestsFailed": 1,
+  "canaryExecuted": false,
+  "restartVerificationExecuted": false,
+  "failure": {
+    "test": "replays an authenticated import without duplicate data",
+    "assertion": "first.updated == 0",
+    "observedUpdated": 20
+  },
+  "diagnosis": "The minimal source fixture and exact-snapshot restoration passed. The browser intentionally derives its idempotency key from file content; rerunning the same file in a retained test DB correctly replays the first historical import result (updated=20), even after a fresh seed setup.",
+  "resolution": "Give the administrator no-op test an isolated datasetVersion per run, establish that exact fixture, keep all original first-import and same-job replay assertions, and restore the original seed in finally. Do not delete retained import history or change application idempotence."
+}

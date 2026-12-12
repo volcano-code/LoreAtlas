@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026-10-22.m5",
+  "routes": [
+    {
+      "id": "horus-opening",
+      "title": "荷鲁斯之乱：开篇三部",
+      "category": "30k",
+      "entityIds": ["horus-lupercal", "sons-of-horus"],
+      "summary": "从系列开篇进入荷鲁斯之乱，按出版方编号阅读前 3 部。当前目录已核实这三部作品的正式中文版本。",
+      "orderBasis": "publisher_series",
+      "orderExplanation": "出版方分别标明 Horus Rising、False Gods、Galaxy in Flames 为 The Horus Heresy 第 1、2、3 部。本路线采用出版系列编号，不代表所有相关故事的剧情年代顺序。",
+      "sourceIds": ["ss-horus-rising", "ss-false-gods", "ss-galaxy-in-flames"],
+      "steps": [
+        {"workId": "horus-rising", "reason": "以出版方标注的系列开篇建立阅读起点。", "evidenceIds": ["ss-horus-rising"]},
+        {"workId": "false-gods", "reason": "接续第 1 部，阅读出版方标明的系列第 2 部。", "evidenceIds": ["ss-false-gods"]},
+        {"workId": "galaxy-in-flames", "reason": "读到系列第 3 部，完成这条开篇三部路线。", "evidenceIds": ["ss-galaxy-in-flames"]}
+      ]
+    },
+    {
+      "id": "eisenhorn-core",
+      "title": "艾森霍恩：核心三部",
+      "category": "40k",
+      "entityIds": ["gregor-eisenhorn", "inquisition"],
+      "summary": "围绕审判官艾森霍恩，选取合订本中列出的 Xenos、Malleus 与 Hereticus 三部长篇。未纳入 The Magos 或附加短篇。",
+      "orderBasis": "publisher_collection",
+      "orderExplanation": "依出版方 Eisenhorn: The Omnibus 内容介绍中 Xenos、Malleus、Hereticus 的列出顺序整理。这是核心三部选读，不是完整合集或角色剧情时间线。",
+      "sourceIds": ["ss-eisenhorn-omnibus"],
+      "steps": [
+        {"workId": "xenos", "reason": "从合订本首先列出的 Xenos 开始接触艾森霍恩。", "evidenceIds": ["ss-eisenhorn-omnibus"]},
+        {"workId": "malleus", "reason": "按同一合集的列出顺序，继续阅读 Malleus。", "evidenceIds": ["ss-eisenhorn-omnibus"]},
+        {"workId": "hereticus", "reason": "以 Hereticus 完成这组三部长篇的选读；后续作品另行选择。", "evidenceIds": ["ss-eisenhorn-omnibus"]}
+      ]
+    },
+    {
+      "id": "ravenor-core",
+      "title": "拉文诺：三部长篇",
+      "category": "40k",
+      "entityIds": ["gideon-ravenor", "inquisition"],
+      "summary": "集中阅读以审判官拉文诺为核心的三部长篇，适合从同一人物主题进入审判庭题材。合集中的附加短篇未包含在此路线中。",
+      "orderBasis": "publisher_collection",
+      "orderExplanation": "出版方 Ravenor: The Omnibus 按 Ravenor、Ravenor Returned、Ravenor Rogue 列出三部长篇。本路线沿用这一合集顺序，不将其扩展成完整故事时间线。",
+      "sourceIds": ["ss-ravenor-omnibus"],
+      "steps": [
+        {"workId": "ravenor", "reason": "从合集首先列出的同名小说进入拉文诺主题。", "evidenceIds": ["ss-ravenor-omnibus"]},
+        {"workId": "ravenor-returned", "reason": "按合集排列，在同名小说之后阅读 Ravenor Returned。", "evidenceIds": ["ss-ravenor-omnibus"]},
+        {"workId": "ravenor-rogue", "reason": "继续到合集列出的第三部长篇，完成本路线。", "evidenceIds": ["ss-ravenor-omnibus"]}
+      ]
+    },
+    {
+      "id": "gotrek-maleneth",
+      "title": "高崔克与马蕾奈斯：AOS 长篇选读",
+      "category": "aos",
+      "entityIds": ["gotrek-gurnisson", "maleneth-witchblade"],
+      "summary": "从 Gotrek and Maleneth 合集中选择已收录的三部长篇，阅读高崔克在 Age of Sigmar 背景下的故事。中篇和短篇不在此路线中。",
+      "orderBasis": "publisher_collection",
+      "orderExplanation": "官方合集内容介绍按 Ghoulslayer、Gitslayer、Soulslayer 的相对顺序列出这三部长篇。本路线仅保留长篇之间的收录顺序，不声称覆盖所有相关作品或剧情时间线。",
+      "sourceIds": ["wc-gotrek-maleneth-contents"],
+      "steps": [
+        {"workId": "ghoulslayer", "reason": "从本次选读中首先列出的长篇 Ghoulslayer 开始。", "evidenceIds": ["wc-gotrek-maleneth-contents"]},
+        {"workId": "gitslayer", "reason": "沿用合集中的相对排列，继续到 Gitslayer。", "evidenceIds": ["wc-gotrek-maleneth-contents"]},
+        {"workId": "soulslayer", "reason": "以合集所列的 Soulslayer 完成这组三部长篇选读。", "evidenceIds": ["wc-gotrek-maleneth-contents"]}
+      ]
+    },
+    {
+      "id": "gotrek-first-collection",
+      "title": "高崔克与菲利克斯：首合集已收录长篇选读（缺 Trollslayer）",
+      "category": "fantasy",
+      "entityIds": ["gotrek-gurnisson", "felix-jaeger"],
+      "summary": "从第一合集选择当前目录已收录的两部长篇；缺 Trollslayer，亦未纳入附加短篇，非完整合集。适合已了解前作或接受选读范围的读者。",
+      "orderBasis": "publisher_collection",
+      "orderExplanation": "依出版方第一合集的列出顺序选取 Skavenslayer、Daemonslayer；本路线为已收录长篇选读，缺 Trollslayer，非完整合集或人物剧情时间线。",
+      "sourceIds": ["ss-gotrek-first"],
+      "steps": [
+        {"workId": "skavenslayer", "reason": "本路线从已收录的 Skavenslayer 开始；合集在它之前还列有未收录的 Trollslayer。", "evidenceIds": ["ss-gotrek-first"]},
+        {"workId": "daemonslayer", "reason": "按第一合集的列出顺序，在 Skavenslayer 后阅读 Daemonslayer。", "evidenceIds": ["ss-gotrek-first"]}
+      ]
+    },
+    {
+      "id": "dark-imperium-trilogy",
+      "title": "黑暗帝国：三部曲选读",
+      "category": "40k",
+      "entityIds": ["roboute-guilliman", "mortarion"],
+      "summary": "围绕基里曼与莫塔里安的冲突，串联 Guy Haley 的 Dark Imperium、Plague War 与 Godblight 三部长篇。",
+      "orderBasis": "editorial",
+      "orderExplanation": "依据官方介绍的前后作关系，以及出版方明确的 Plague War 第 2 部、Godblight 第 3 部编号，整理为本路线的编辑建议。未把它写成 40K 官方剧情时间线。",
+      "sourceIds": ["wc-dark-imperium-preview", "ss-plague-war", "ss-godblight"],
+      "steps": [
+        {"workId": "dark-imperium", "reason": "从三部曲同名小说开始；官方介绍将它列在 Plague War 与 Godblight 之前。", "evidenceIds": ["wc-dark-imperium-preview"]},
+        {"workId": "plague-war", "reason": "继续阅读出版方明确标注的三部曲第 2 部。", "evidenceIds": ["ss-plague-war", "wc-dark-imperium-preview"]},
+        {"workId": "godblight", "reason": "以出版方明确标注的第 3 部完成这条三部曲路线。", "evidenceIds": ["ss-godblight", "wc-dark-imperium-preview"]}
+      ]
+    },
+    {
+      "id": "drekki-flynt",
+      "title": "德雷基·弗林特：空航冒险两部",
+      "category": "aos",
+      "entityIds": ["drekki-flynt", "kharadron-overlords"],
+      "summary": "围绕卡拉德隆霸主角色德雷基·弗林特，阅读 Guy Haley 的 The Arkanaut’s Oath 与 The Ghosts of Barak-Minoz 两部长篇。",
+      "orderBasis": "editorial",
+      "orderExplanation": "官方介绍明确德雷基在 The Arkanaut’s Oath 之后，于 The Ghosts of Barak-Minoz 回归。本路线据此前后作关系给出编辑建议；不补写数字系列编号，也不声称是完整角色时间线。",
+      "sourceIds": ["ss-guy-haley", "wc-drekki-follow-up"],
+      "steps": [
+        {"workId": "the-arkanauts-oath", "reason": "先阅读官方介绍中作为前作提及的 The Arkanaut’s Oath。", "evidenceIds": ["ss-guy-haley", "wc-drekki-follow-up"]},
+        {"workId": "the-ghosts-of-barak-minoz", "reason": "继续到官方介绍确认德雷基回归的后续小说。", "evidenceIds": ["ss-guy-haley", "wc-drekki-follow-up"]}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "checkedAt": "2026-10-26T14:00:35.070924+00:00",
+  "kind": "real-local-http-smoke",
+  "results": [
+    {
+      "name": "service_health",
+      "passed": true,
+      "detail": {
+        "api": {
+          "profile": "postgresql",
+          "status": "ok"
+        },
+        "agent": {
+          "status": "ok",
+          "version": "0.7.0",
+          "mode": "catalogue_workflow",
+          "llmEnabled": false,
+          "generationEnabled": false
+        }
+      }
+    },
+    {
+      "name": "four_category_isolation",
+      "passed": true,
+      "detail": {
+        "categoryCounts": {
+          "fantasy": 8,
+          "aos": 11,
+          "30k": 7,
+          "40k": 12
+        },
+        "readableWorks": 0,
+        "totalWorks": 38,
+        "datasetVersion": "2026-10-22.m5",
+        "reviewedRelations": 63,
+        "verifiedChineseEditions": 4
+      }
+    },
+    {
+      "name": "verified_chinese_editions",
+      "passed": true,
+      "detail": {
+        "verifiedWorks": 4
+      }
+    },
+    {
+      "name": "alias_and_source_traceability",
+      "passed": true,
+      "detail": {
+        "sourceCount": 2
+      }
+    },
+    {
+      "name": "constrained_recommendation",
+      "passed": true,
+      "detail": {
+        "workId": "false-gods",
+        "toolCalls": 2
+      }
+    },
+    {
+      "name": "no_silent_constraint_relaxation",
+      "passed": true,
+      "detail": {
+        "emptyWasNotRelaxed": true,
+        "conflictDetected": true,
+        "negativeNotInverted": true
+      }
+    },
+    {
+      "name": "error_contracts",
+      "passed": true,
+      "detail": {
+        "404": true,
+        "400": true,
+        "422": true
+      }
+    }
+  ],
+  "passed": true,
+  "executionRelease": "0.7.0"
+}

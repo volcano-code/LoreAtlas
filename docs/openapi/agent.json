@@ -1,0 +1,924 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LoreAtlas Catalogue Workflow",
+    "description": "Bounded metadata retrieval and conditional planning. Optional model planning is disabled by default; source content is never sent to the model.",
+    "version": "0.7.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/ready": {
+      "get": {
+        "summary": "Ready",
+        "description": "Bounded catalogue readiness check; does not execute a recommendation or call a model.",
+        "operationId": "ready_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency is unavailable or probe slots are busy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/capabilities": {
+      "get": {
+        "summary": "Capabilities",
+        "operationId": "capabilities_v1_capabilities_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CapabilitiesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recommendations": {
+      "post": {
+        "summary": "Recommend",
+        "operationId": "recommend_v1_recommendations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Content-Length",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Actual request body exceeds 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid query, category, count or work IDs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Concurrency slots are occupied; retry later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Catalogue unavailable or tool budget exhausted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Workflow deadline exceeded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/recommendations/stream": {
+      "post": {
+        "summary": "Recommend Stream",
+        "operationId": "recommend_stream_v1_recommendations_stream_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "UTF-8 NDJSON: one typed frame per line, at most 32 completed-node trace frames followed by exactly one result or sanitized error. Result.trace equals the emitted traces. A dropped connection has no terminal guarantee.",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/StreamTraceFrame"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamResultFrame"
+                    },
+                    {
+                      "$ref": "#/components/schemas/StreamErrorFrame"
+                    }
+                  ],
+                  "title": "Response 200 Recommend Stream V1 Recommendations Stream Post",
+                  "discriminator": {
+                    "propertyName": "type",
+                    "mapping": {
+                      "trace": "#/components/schemas/StreamTraceFrame",
+                      "result": "#/components/schemas/StreamResultFrame",
+                      "error": "#/components/schemas/StreamErrorFrame"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid Content-Length",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Actual request body exceeds 64 KiB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request fields",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Concurrency slots are occupied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CapabilitiesResponse": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "defaultStrategy": {
+            "type": "string",
+            "const": "baseline",
+            "title": "Defaultstrategy",
+            "default": "baseline"
+          },
+          "strategies": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "baseline",
+                "bm25",
+                "hybrid",
+                "rerank",
+                "agent"
+              ]
+            },
+            "type": "array",
+            "title": "Strategies"
+          },
+          "planner": {
+            "type": "string",
+            "enum": [
+              "policy",
+              "llm"
+            ],
+            "title": "Planner"
+          },
+          "llmConfigured": {
+            "type": "boolean",
+            "title": "Llmconfigured"
+          },
+          "denseRetrieval": {
+            "type": "boolean",
+            "const": false,
+            "title": "Denseretrieval",
+            "default": false
+          },
+          "reranker": {
+            "type": "string",
+            "const": "feature",
+            "title": "Reranker",
+            "default": "feature"
+          },
+          "metadataOnly": {
+            "type": "boolean",
+            "const": true,
+            "title": "Metadataonly",
+            "default": true
+          },
+          "maxToolCalls": {
+            "type": "integer",
+            "const": 8,
+            "title": "Maxtoolcalls",
+            "default": 8
+          },
+          "maxModelCalls": {
+            "type": "integer",
+            "const": 3,
+            "title": "Maxmodelcalls",
+            "default": 3
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "strategies",
+          "planner",
+          "llmConfigured"
+        ],
+        "title": "CapabilitiesResponse"
+      },
+      "ErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail"
+      },
+      "ErrorEnvelope": {
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          },
+          "requestId": {
+            "type": "string",
+            "title": "Requestid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "error",
+          "requestId"
+        ],
+        "title": "ErrorEnvelope"
+      },
+      "Execution": {
+        "properties": {
+          "planner": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "policy",
+              "llm"
+            ],
+            "title": "Planner",
+            "default": "fixed"
+          },
+          "modelCalls": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Modelcalls",
+            "default": 0
+          },
+          "retrievals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Retrievals"
+          },
+          "stopReason": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "no_match",
+              "clarification",
+              "budget",
+              "provider_error"
+            ],
+            "title": "Stopreason",
+            "default": "completed"
+          },
+          "corpusRevision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corpusrevision"
+          },
+          "candidateCount": {
+            "type": "integer",
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Candidatecount",
+            "default": 0
+          },
+          "vectorUsed": {
+            "type": "boolean",
+            "const": false,
+            "title": "Vectorused",
+            "default": false
+          },
+          "reranker": {
+            "type": "string",
+            "enum": [
+              "none",
+              "feature"
+            ],
+            "title": "Reranker",
+            "default": "none"
+          }
+        },
+        "type": "object",
+        "title": "Execution"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "mode": {
+            "type": "string",
+            "const": "catalogue_workflow",
+            "title": "Mode"
+          },
+          "llmEnabled": {
+            "type": "boolean",
+            "title": "Llmenabled"
+          },
+          "generationEnabled": {
+            "type": "boolean",
+            "const": false,
+            "title": "Generationenabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "mode",
+          "llmEnabled",
+          "generationEnabled"
+        ],
+        "title": "HealthResponse"
+      },
+      "ReadinessChecks": {
+        "properties": {
+          "catalogue": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "busy"
+            ],
+            "title": "Catalogue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "catalogue"
+        ],
+        "title": "ReadinessChecks"
+      },
+      "ReadinessResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable"
+            ],
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "const": "agent",
+            "title": "Service",
+            "default": "agent"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "checks": {
+            "$ref": "#/components/schemas/ReadinessChecks"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "version",
+          "checks"
+        ],
+        "title": "ReadinessResponse"
+      },
+      "RecommendationItem": {
+        "properties": {
+          "work": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Work"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "evidenceIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidenceids"
+          },
+          "retrieval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RetrievalScores"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "work",
+          "reason",
+          "evidenceIds"
+        ],
+        "title": "RecommendationItem"
+      },
+      "RecommendationRequest": {
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Query"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "fantasy",
+                  "aos",
+                  "30k",
+                  "40k"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "entityId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entityid"
+          },
+          "chineseOnly": {
+            "type": "boolean",
+            "title": "Chineseonly",
+            "default": false
+          },
+          "excludeWorkIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Excludeworkids"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "default": 3
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "bm25",
+              "hybrid",
+              "rerank",
+              "agent"
+            ],
+            "title": "Strategy",
+            "default": "baseline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "title": "RecommendationRequest"
+      },
+      "RecommendationResponse": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "title": "Runid"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "catalogue_workflow",
+              "hybrid_retrieval",
+              "adaptive_catalogue"
+            ],
+            "title": "Mode",
+            "default": "catalogue_workflow"
+          },
+          "query": {
+            "type": "string",
+            "title": "Query"
+          },
+          "constraints": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Constraints"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/RecommendationItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "title": "Elapsedms"
+          },
+          "toolCalls": {
+            "type": "integer",
+            "title": "Toolcalls"
+          },
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "bm25",
+              "hybrid",
+              "rerank",
+              "agent"
+            ],
+            "title": "Strategy",
+            "default": "baseline"
+          },
+          "execution": {
+            "$ref": "#/components/schemas/Execution"
+          },
+          "trace": {
+            "items": {
+              "$ref": "#/components/schemas/TraceEvent"
+            },
+            "type": "array",
+            "maxItems": 32,
+            "title": "Trace"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runId",
+          "query",
+          "constraints",
+          "items",
+          "steps",
+          "warnings",
+          "elapsedMs",
+          "toolCalls"
+        ],
+        "title": "RecommendationResponse"
+      },
+      "RetrievalScores": {
+        "properties": {
+          "channels": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "title": "Channels"
+          },
+          "bm25Score": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Bm25Score"
+          },
+          "rrfScore": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Rrfscore"
+          },
+          "featureScore": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Featurescore"
+          }
+        },
+        "type": "object",
+        "required": [
+          "channels",
+          "bm25Score",
+          "rrfScore",
+          "featureScore"
+        ],
+        "title": "RetrievalScores"
+      },
+      "Step": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "skipped"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "status"
+        ],
+        "title": "Step"
+      },
+      "StreamErrorDetail": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "CATALOGUE_UNAVAILABLE",
+              "WORKFLOW_TIMEOUT",
+              "TOOL_BUDGET_EXCEEDED",
+              "WORKFLOW_FAILED",
+              "RESULT_TOO_LARGE"
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "StreamErrorDetail"
+      },
+      "StreamErrorFrame": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "error",
+            "title": "Type",
+            "default": "error"
+          },
+          "error": {
+            "$ref": "#/components/schemas/StreamErrorDetail"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "title": "StreamErrorFrame"
+      },
+      "StreamResultFrame": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "result",
+            "title": "Type",
+            "default": "result"
+          },
+          "result": {
+            "$ref": "#/components/schemas/RecommendationResponse"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "result"
+        ],
+        "title": "StreamResultFrame"
+      },
+      "StreamTraceFrame": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "trace",
+            "title": "Type",
+            "default": "trace"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/TraceEvent"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace"
+        ],
+        "title": "StreamTraceFrame",
+        "description": "One completed real graph node, without internal state or model text."
+      },
+      "TraceEvent": {
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "maximum": 32.0,
+            "minimum": 1.0,
+            "title": "Sequence"
+          },
+          "action": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Action"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "skipped",
+              "blocked"
+            ],
+            "title": "Status"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Detail"
+          },
+          "elapsedMs": {
+            "type": "integer",
+            "maximum": 60000.0,
+            "minimum": 0.0,
+            "title": "Elapsedms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sequence",
+          "action",
+          "status",
+          "detail",
+          "elapsedMs"
+        ],
+        "title": "TraceEvent"
+      }
+    }
+  }
+}

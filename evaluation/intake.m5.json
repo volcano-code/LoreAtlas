@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "roundId": "m5-review-intake",
+  "queryProvenance": "developer_draft",
+  "cases": [
+    {"id": "fantasy-gotrek", "split": "dev", "request": {"query": "想读中古高崔克的故事", "category": "fantasy", "entityId": "gotrek-gurnisson", "limit": 3}},
+    {"id": "fantasy-chinese", "split": "dev", "request": {"query": "中古高崔克的正式中文版本", "category": "fantasy", "chineseOnly": true, "limit": 3}},
+    {"id": "aos-gotrek", "split": "dev", "request": {"query": "高崔克在AOS的冒险", "category": "aos", "entityId": "gotrek-gurnisson", "limit": 3}},
+    {"id": "aos-hallowed", "split": "dev", "request": {"query": "圣锤骑士相关故事", "category": "aos", "entityId": "hallowed-knights", "limit": 3}},
+    {"id": "heresy-opening", "split": "dev", "request": {"query": "30K 荷鲁斯", "category": "30k", "entityId": "horus-lupercal", "limit": 3}},
+    {"id": "heresy-read-exclusion", "split": "dev", "request": {"query": "30K 荷鲁斯，只要中文", "category": "30k", "chineseOnly": true, "excludeWorkIds": ["horus-rising"], "limit": 3}},
+    {"id": "imperium-inquisition", "split": "dev", "request": {"query": "40K 审判庭", "category": "40k", "entityId": "inquisition", "limit": 3}},
+    {"id": "imperium-tau", "split": "dev", "request": {"query": "40K 钛帝国", "category": "40k", "entityId": "tau-empire", "limit": 3}}
+  ]
+}

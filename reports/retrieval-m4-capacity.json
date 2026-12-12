@@ -1,0 +1,116 @@
+{
+  "reportVersion": 1,
+  "generatedAtUtc": "2026-10-21T15:34:40.570477+00:00",
+  "kind": "synthetic_capacity_and_deadline_regression",
+  "passed": true,
+  "runtime": {
+    "python": "3.12.14",
+    "implementation": "CPython",
+    "platform": "Linux-6.18.55-x86_64-with-glibc2.39",
+    "packages": {
+      "httpx": "0.28.1",
+      "langgraph": "1.2.16",
+      "pydantic": "2.14.1"
+    },
+    "transport": "httpx.MockTransport; actual RecommendationWorkflow.run"
+  },
+  "input": {
+    "sha256": "45aeb63c0889ef09af8da93834b6d6da7901054bcb52d7db9df36a59c4ad0a4d",
+    "serializedBytes": 3305290,
+    "encoding": "UTF-8 compact JSON, sorted keys, ensure_ascii=False",
+    "revision": "dd8d401a30d5bf4fd587a20e6affe74630deb055b64d09fe4f731968abb7590d",
+    "works": 200,
+    "entities": 50,
+    "relationsPerWork": 50,
+    "aliasesPerEntity": 50,
+    "charactersPerAlias": 200,
+    "construction": "Two-digit alias prefix followed by 99 repetitions of 甲乙.",
+    "request": {
+      "query": "甲乙",
+      "category": "40k",
+      "entityId": null,
+      "chineseOnly": false,
+      "excludeWorkIds": [],
+      "limit": 3,
+      "strategy": "bm25"
+    }
+  },
+  "schemaAndReferenceValidation": {
+    "passed": true,
+    "validator": "loreatlas_agent.retrieval.validate_snapshot",
+    "scope": "M4 complete snapshot shape, bounds, permissions and references",
+    "actualSeconds": 0.036683726000774186
+  },
+  "code": {
+    "sha256": "a7581492051b671e3af25fc8feeac6bab790f7a18dc8f53f25ca9e31106015c6",
+    "files": {
+      "apps/agent/src/loreatlas_agent/__init__.py": "42ebcbeda08ce6a81a19ae18fc456545af1780790177c4814101693db6427b94",
+      "apps/agent/src/loreatlas_agent/api.py": "3f5db47f6482670e955ed2fb42f9a486cef044197c3f312fbbe83d2891bf922b",
+      "apps/agent/src/loreatlas_agent/catalogue.py": "a0d39a34b29afda6aa003af7166752501d53829e37d04873b8738a87e2f50608",
+      "apps/agent/src/loreatlas_agent/models.py": "181c389215051a399382f4d5f482a5373befbe6afef61b0b17767d7c6611421d",
+      "apps/agent/src/loreatlas_agent/planner.py": "36079afbfe63e16af9a2f9988c180a2532bbb1d684d55f2f9521a2e9f9bf9e73",
+      "apps/agent/src/loreatlas_agent/retrieval.py": "3ba96ffa333f11038e6b3bd87c8df0f17a2f934d31963df0e196e3a2d08de492",
+      "apps/agent/src/loreatlas_agent/workflow.py": "ce450045a13d9760de9cd245d19516f05b98a0a6a15a836b3eb389a631ac96af",
+      "scripts/retrieval-capacity-probe.py": "8bb3a88021bb848cf7e2d8de59c3b815bfc37c9cd31ec4e41acf54bef2f07f7c"
+    }
+  },
+  "codeUnchangedDuringRun": true,
+  "configuredDeadlineSeconds": 1.0,
+  "result": {
+    "status": "success",
+    "actualSeconds": 0.25515519300097367,
+    "completedWithinDeadline": true,
+    "returnedWorkIds": [
+      "work-0",
+      "work-1",
+      "work-10"
+    ],
+    "itemCount": 3,
+    "httpToolCalls": 1,
+    "modelCalls": 0,
+    "execution": {
+      "planner": "fixed",
+      "modelCalls": 0,
+      "retrievals": [
+        "search_bm25"
+      ],
+      "stopReason": "completed",
+      "corpusRevision": "dd8d401a30d5bf4fd587a20e6affe74630deb055b64d09fe4f731968abb7590d",
+      "candidateCount": 100,
+      "vectorUsed": false,
+      "reranker": "none"
+    }
+  },
+  "observedHttpRequests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/catalog/snapshot"
+    }
+  ],
+  "earlierObservation": {
+    "status": "timeout",
+    "configuredDeadlineSeconds": 1.0,
+    "actualSeconds": 16.324742228000105,
+    "inputShape": {
+      "works": 200,
+      "entities": 50,
+      "snapshotBytes": 3305290
+    },
+    "provenance": "earlier_observed_from_session_tool_output",
+    "observer": "m4_application",
+    "sourceFile": null,
+    "originalCodeSha256": null,
+    "originalInputSha256": null,
+    "toolSessionId": 22138,
+    "inputChunkId": "9c2813",
+    "completionChunkId": "366f50",
+    "limitations": "Earlier independent run, not a paired benchmark. The application reviewer retained the tool output in the development conversation, not a stdout file. This script reproduces its input structure, with a computed revision digest."
+  },
+  "limitations": [
+    "One synthetic shared-entity workload on this runtime; not a load or throughput test.",
+    "Mock HTTP only; no PostgreSQL, real network, provider or production latency.",
+    "Wall time covers the workflow call, excluding startup and dependency installation.",
+    "No held-out evaluation query or relevance label is used by this probe.",
+    "Current hashes describe this run. Original hashes for the earlier run were not saved."
+  ]
+}

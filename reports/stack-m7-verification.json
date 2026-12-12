@@ -1,0 +1,65 @@
+{
+  "checkedAt": "2026-10-26T14:00:23.527092+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": true,
+  "webPort": 3300,
+  "executionRelease": "0.7.0",
+  "startupQueueBarrier": {
+    "agentAbsentObservedMs": 2248.601,
+    "queuedObservations": 8,
+    "acceptedEventOnlyBeforeAgent": true,
+    "oneStartAfterAgentReady": true,
+    "oneSuccessfulTerminal": true
+  },
+  "applicationRestore": {
+    "archiveVerified": true,
+    "newDatabaseOnly": true,
+    "maintenanceWorkerDisabled": true,
+    "sourceLogoutAfterBackup": true,
+    "oldCookieRejectedByRestoredApi": true,
+    "sameAccountCanLoginAgain": true,
+    "shelfAndPlanUnchanged": true,
+    "proposalAndPublicHistoryUnchanged": true,
+    "completedResultAndEventsUnchanged": true,
+    "sessionsRevoked": 1,
+    "privateBackupExcludedFromRelease": true,
+    "restoredBackgroundExecutionEnabled": false,
+    "targetRetainedForInspection": true,
+    "activeTaskRestoreTransitionCheckedHere": false,
+    "activeTaskTransitionEvidence": "backup-restore-m7-native.json (database-level exercise)"
+  },
+  "dependencyRecovery": {
+    "injection": "stop owned Java; retain Agent; restart Java",
+    "agentLivenessStayed200": true,
+    "agentReadinessBecame503": true,
+    "unavailableObservedMs": 2.187,
+    "agentReadinessRecoveredTo200": true,
+    "healthPayloadsValidatedAgainstOpenApi": true
+  },
+  "sessionSurvivedApiRestart": true,
+  "shelfSurvivedApiRestart": true,
+  "proposalAndEvidenceSurvivedApiRestart": true,
+  "publicHistorySurvivedApiRestart": true,
+  "readingPlanAndEvidenceSurvivedApiRestart": true,
+  "completedRunAndEventsSurvivedApiRestart": true,
+  "crashRecovery": {
+    "injection": "SIGSTOP owned Agent; SIGKILL owned Java; resume Agent; restart Java",
+    "interruptedRunningRuns": 2,
+    "recoveredQueuedRuns": 1,
+    "oneTerminalPerInterruptedRun": true,
+    "preCrashEventsUnchanged": true,
+    "liveSseChecks": {
+      "nextProxyDeliversCommittedEventBeforeJobEnds": true,
+      "activeDisconnectDoesNotCancel": true,
+      "revokedOpenSubscriptionReachedEof": true,
+      "revokedSubscriptionCloseObservedMs": 103.824,
+      "anotherValidOwnerSessionCanStillRead": true
+    },
+    "noAutomaticRetryOfRunningWork": true,
+    "interruptedModelCallCount": null,
+    "interruptedCostObservation": "unknown; no completed execution telemetry was available"
+  },
+  "modelCanaryStatus": "not_configured",
+  "externalModelCalls": 0,
+  "httpResponsesValidatedAgainstOpenApi": true
+}

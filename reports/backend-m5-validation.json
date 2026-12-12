@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "release": "0.5.0",
+  "recordedAt": "2026-10-22T07:29:15.415255+00:00",
+  "scope": "M5 Java reading routes and account-owned immutable reading plans; complete M1-M4 regression suite retained",
+  "runtimeVersions": {
+    "jdk": "21.0.12",
+    "maven": "3.9.11",
+    "springBoot": "3.5.16",
+    "postgresql": "16.15"
+  },
+  "java": {
+    "h2": {
+      "recordedAt": "2026-10-22T07:21:03.118886+00:00",
+      "database": "h2",
+      "command": "mvn -B -ntp verify",
+      "suites": [
+        {
+          "name": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "13.572",
+          "passed": 26,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "0.963",
+          "passed": 19,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanIntegrationTest",
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "time": "5.415",
+          "passed": 21,
+          "skipReasons": [
+            "org.opentest4j.TestAbortedException: Assumption failed: Route cross-table MVCC consistency is verified against production PostgreSQL; H2 differs\n\tat org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:321)\n\tat org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:120)\n\tat com.loreatlas.catalog.ReadingPlanIntegrationTest.postgresRouteReadUsesOneMvccSnapshotAcrossWorksEntitiesAndSources(ReadingPlanIntegrationTest.java:324)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)"
+          ]
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingRouteCatalogueTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "0.021",
+          "passed": 4,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "11.326",
+          "passed": 18,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.SnapshotIntegrationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "time": "0.48",
+          "passed": 6,
+          "skipReasons": [
+            "org.opentest4j.TestAbortedException: Assumption failed: Transaction-wide REPEATABLE_READ MVCC is verified against production PostgreSQL; H2 uses different cross-table semantics\n\tat org.junit.jupiter.api.Assumptions.throwAssumptionFailed(Assumptions.java:321)\n\tat org.junit.jupiter.api.Assumptions.assumeTrue(Assumptions.java:120)\n\tat com.loreatlas.catalog.SnapshotIntegrationTest.concurrentCommitCannotMixOldWorkWithNewEntityOrSourceAndReadIsRepeatable(SnapshotIntegrationTest.java:122)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)\n\tat java.base/java.util.ArrayList.forEach(ArrayList.java:1596)"
+          ]
+        }
+      ],
+      "totals": {
+        "tests": 96,
+        "passed": 94,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "exitCode": 0,
+      "elapsedSeconds": 38.764
+    },
+    "postgresql": {
+      "recordedAt": "2026-10-22T07:23:04.067855+00:00",
+      "database": "postgresql",
+      "command": "mvn -B -ntp verify",
+      "exitCode": 0,
+      "suites": [
+        {
+          "name": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": 26,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "13.33",
+          "passed": 26,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "1.109",
+          "passed": 19,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanIntegrationTest",
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "5.986",
+          "passed": 22,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingRouteCatalogueTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "0.019",
+          "passed": 4,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "10.094",
+          "passed": 18,
+          "skipReasons": []
+        },
+        {
+          "name": "com.loreatlas.catalog.SnapshotIntegrationTest",
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "time": "2.382",
+          "passed": 7,
+          "skipReasons": []
+        }
+      ],
+      "totals": {
+        "tests": 96,
+        "passed": 96,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "elapsedSeconds": 36.311
+    }
+  },
+  "packaging": {
+    "jar": "catalogue-api-0.5.0.jar",
+    "readingRouteResourceMatchesSource": true,
+    "readingRouteSha256": "6a6e0bd8db2d0a4ee97416342abf7ab5ae5e9d472935356ff0569e404db091ba"
+  },
+  "validatedSourceHashes": {
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingModels.java": "2a4be5ac7c2ca19051207a15a8f8705883858a4e0bf62bb36361e72128c6f1c8",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingRouteCatalogue.java": "2690c9d734f9229bd1141b00e8ef7490d9fee40422a912b9650a08498f007960",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingPlanService.java": "7428a692601911cc7a29b8899457b6fd4b453096796d25598f667325a8115e1f",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingController.java": "f34b0dbf6c86a688f40d594bba2e75049794b6822036d6dfa9b3729b489a87b3",
+    "apps/api/src/main/java/com/loreatlas/catalog/CatalogueService.java": "911d935a46897e8f7220b6aaeeffd3ae91513f7ebf05f5d5d3f23051e70395fb",
+    "apps/api/src/main/java/com/loreatlas/catalog/RequestFilter.java": "db79638dcc1bf37e77e32cc502014d9375092feb05d2207c932a5bc9415a9531",
+    "apps/api/src/main/resources/db/migration/V4__reading_plans.sql": "d72dc654e99799870e73157e0bc5977bfa249fca9328b2cd3d382fa6717a3402",
+    "apps/api/pom.xml": "3e2fbc3dbb86945146523966f4eefc99fd9a6bd4aa196f394e40221e3e25eb7b",
+    "apps/api/Dockerfile": "c6e479ecabceefedb9f8bc0f24573d6393b1ab89102520104ca6b39d0a7f6835",
+    "data/reading-routes.v1.json": "6a6e0bd8db2d0a4ee97416342abf7ab5ae5e9d472935356ff0569e404db091ba",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingPlanIntegrationTest.java": "dccb0f7aa417b67169647dc0d18dcbd0eef3c6cc807a8b04059c61836d9b6717",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingRouteCatalogueTest.java": "b37bc9e5b656b758beb6e5910c057e3d34460b848a65079b352ecf44233e8029",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingPlanMigrationTest.java": "be90dde74fa6ddfb4a47751f7a4633d782ab3dc345b3fa7e6a45b0c25a2d255c"
+  },
+  "limitations": [
+    "Fresh V1-V4 migration and a populated V3-to-V4 PostgreSQL upgrade are verified; this does not substitute for testing an operator-specific production database backup.",
+    "No Docker image build or remote CI execution.",
+    "No live external model call. Cross-service and browser acceptance are reported separately."
+  ],
+  "upgradeVerification": {
+    "recordedAt": "2026-10-22T07:29:15.415255+00:00",
+    "database": "PostgreSQL 16.15",
+    "command": "mvn -B -ntp -Dtest=ReadingPlanMigrationTest test",
+    "scope": "Only the new upgrade test was run; the previous 96-test full-suite evidence remains unchanged.",
+    "isolation": "Generated random schema in loreatlas_test, dropped in finally; public schema and loreatlas_e2e are not modified.",
+    "fromVersion": "3",
+    "toVersion": "4",
+    "initialMigrationsApplied": 3,
+    "upgradeMigrationsApplied": 1,
+    "fixture": {
+      "accounts": 2,
+      "sessions": 2,
+      "bookshelfItems": 4,
+      "pendingCorrections": 1,
+      "approvedCorrections": 1,
+      "rejectedCorrections": 1,
+      "publicCatalogueChanges": 1,
+      "data": "Synthetic publications, evidence and credentials, populated through M4 services."
+    },
+    "assertions": [
+      "All preexisting application tables retain every field of every row after V4, including hashes, CSRF tokens, statuses, timestamps, revisions and evidence snapshots.",
+      "Existing V1-V3 Flyway history rows are unchanged; exactly V4 is applied during the upgrade.",
+      "Both preexisting sessions continue to resolve and the original password still verifies.",
+      "Bookshelf and public review-history responses remain identical.",
+      "The original owner can save and read an M5 plan with preserved completed progress; a second existing account sees no saved plans.",
+      "Saving the first M5 plan leaves all existing application-table rows unchanged."
+    ],
+    "suite": "com.loreatlas.catalog.ReadingPlanMigrationTest",
+    "totals": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "testSeconds": 5.381,
+    "elapsedSeconds": 13.925,
+    "exitCode": 0,
+    "existingJarUnchanged": true,
+    "existingJarSha256": "2e3255b6f4095c0b1d336bb59446df5fc81a73ad72b9975f93073225bf147998",
+    "h2": "This PostgreSQL-specific upgrade test is skipped when no PostgreSQL datasource is configured; it was not added retroactively to the prior H2 full-run counts."
+  }
+}

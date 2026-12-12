@@ -1,0 +1,280 @@
+{
+  "milestone": "M7",
+  "version": "0.7.0",
+  "recordedAt": "2026-10-26T13:52:16.044065+00:00",
+  "checks": [
+    {
+      "name": "typecheck",
+      "command": "npm run typecheck",
+      "status": "passed",
+      "evidence": "Observed TypeScript command completed without diagnostic errors in the three-command validation session."
+    },
+    {
+      "name": "unit",
+      "command": "npm test",
+      "tests": 53,
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "productionBuild",
+      "command": "npm run build",
+      "status": "passed",
+      "buildId": "0ku-EgoBtjRFwS8tc7R09"
+    }
+  ],
+  "combinedSessionExitCode": 0,
+  "productChangeScope": "Version metadata and M7 footer only; no new frontend flow",
+  "dockerImageExecution": "not_run_no_docker_daemon",
+  "sourceFiles": [
+    {
+      "path": "apps/web/next.config.ts",
+      "sha256": "e8ff37cec3d8c0badf23355414facdbbcb78371a6f59dffd1ac3f143b30e1792"
+    },
+    {
+      "path": "apps/web/package-lock.json",
+      "sha256": "3ed5cc65cffb0f9d97145dd04d0b101ca9d5507f2d33e00e35474df0ad6ae7b0"
+    },
+    {
+      "path": "apps/web/package.json",
+      "sha256": "c96080cbded2551e65f780c64f2e39e6e163b3eeac2740be1eaa65ea5f291e28"
+    },
+    {
+      "path": "apps/web/src/app/account/page.tsx",
+      "sha256": "2706124cc7d3bdbcf1e9f7be2731b22c918a61afa22d6011b11b4889a4cf83d3"
+    },
+    {
+      "path": "apps/web/src/app/admin/page.tsx",
+      "sha256": "9c830e3711e7f9cb8e8cb24f5df62de32bb952d8dd152e7514c3f369a1487876"
+    },
+    {
+      "path": "apps/web/src/app/admin/reviews/page.tsx",
+      "sha256": "2f224b9f532787ecc59e86cc38ea6ade468e20b94e1a8ec80b6dea1ecd5e257e"
+    },
+    {
+      "path": "apps/web/src/app/catalog/page.tsx",
+      "sha256": "cdd72009cfdf71718f0c7b61b31857a77738ef11551625289a6c61c2bcefa1fa"
+    },
+    {
+      "path": "apps/web/src/app/corrections/page.tsx",
+      "sha256": "949a515c8f52e1d63c695d013142bfde1c15692adeabfe6d458b18c9a221abb6"
+    },
+    {
+      "path": "apps/web/src/app/error.tsx",
+      "sha256": "f9337407ce9fff57f337231d0561180b51bf77a1b07151101fda857646caca1e"
+    },
+    {
+      "path": "apps/web/src/app/globals.css",
+      "sha256": "037b0f2cfc78a21a1abb2dbbdb25a02c92f9bf230668a33c8b128af7dd1210d6"
+    },
+    {
+      "path": "apps/web/src/app/layout.tsx",
+      "sha256": "6b052c476d96fd0457cd27fce4486c24c572206ef29a23b20603115b975af401"
+    },
+    {
+      "path": "apps/web/src/app/not-found.tsx",
+      "sha256": "768d1bbd6b1e1b2f5cc851289080dd038fc60ce9ac85912a445e2b694430dc92"
+    },
+    {
+      "path": "apps/web/src/app/page.tsx",
+      "sha256": "6a2b10baf24540c33183d1cf8d6760c44b91542d8c6b997c92e7ae2e4e3442dc"
+    },
+    {
+      "path": "apps/web/src/app/plans/page.tsx",
+      "sha256": "5b815796c5a4848b0f49e7ab4ea56db4c4c891cc571631525331d238fdc2f8f0"
+    },
+    {
+      "path": "apps/web/src/app/recommend/page.tsx",
+      "sha256": "f263c4e1a9f07bc659b94e6218eac395413d9718a2db77421f4b42fb17710465"
+    },
+    {
+      "path": "apps/web/src/app/routes/[id]/page.tsx",
+      "sha256": "976fb9fe4e666711d415461df9fab8b6cd2fbf2e36ebf0cb11ef8485da0acca8"
+    },
+    {
+      "path": "apps/web/src/app/routes/page.tsx",
+      "sha256": "5059ffa35846bebbb449fb15ed5dc1156b00b7b40a44bd62fca609b7c495f2b2"
+    },
+    {
+      "path": "apps/web/src/app/runs/[id]/page.tsx",
+      "sha256": "c574331b6055d97747ef087195ea765aad38838f70ed36e4505330f4f4c8030f"
+    },
+    {
+      "path": "apps/web/src/app/runs/page.tsx",
+      "sha256": "517f1b5c93542c7a95af976d9e52e629ee38dc8bf0e9f2f6e2719e439549aad1"
+    },
+    {
+      "path": "apps/web/src/app/shelf/page.tsx",
+      "sha256": "010dc64b8ec9cd5419bb4abb2c87a2413c7246294447779278bdc1b849f8282c"
+    },
+    {
+      "path": "apps/web/src/app/works/[id]/correct/page.tsx",
+      "sha256": "0719f5c604da09bc85e7407fb9a56e0c30b096dd4d664718b76f2272b277093d"
+    },
+    {
+      "path": "apps/web/src/app/works/[id]/page.tsx",
+      "sha256": "785f540ae952876dc8f72ae0126522f07843bce1b06a1df728955aa854ffabef"
+    },
+    {
+      "path": "apps/web/src/components/account.tsx",
+      "sha256": "6e340e13701c9a0b6bcadf0037c3671a802e8b536e9230a48636628f7efa7f25"
+    },
+    {
+      "path": "apps/web/src/components/admin-reviews.tsx",
+      "sha256": "82a03190eb7ad937b5521cd7f9ad2316fd43e5d119b9810dc239823a3adcbbc2"
+    },
+    {
+      "path": "apps/web/src/components/admin.tsx",
+      "sha256": "143deda8777bcbaff2b6611d57552a9db796026168773ca23e9764800905c5a4"
+    },
+    {
+      "path": "apps/web/src/components/art.tsx",
+      "sha256": "130f2e2fbc333e9e772363292613f5f23d0eb4c16975d2051540ab2a3db8f1c9"
+    },
+    {
+      "path": "apps/web/src/components/auth-provider.tsx",
+      "sha256": "19fa21a6b4da5d8ea2be1c5fe7f9de3df5a68f23843741b65b9ce6f78f070b1c"
+    },
+    {
+      "path": "apps/web/src/components/bookshelf.tsx",
+      "sha256": "e1e926ead14abfdb242016db4d6154ab57ca2622dc42dea28dd0e303e5b5f2e0"
+    },
+    {
+      "path": "apps/web/src/components/catalogue.tsx",
+      "sha256": "aca6a62fef120276a6b32a43f85311f43b320165360ed84952ff203c5675f77e"
+    },
+    {
+      "path": "apps/web/src/components/common.tsx",
+      "sha256": "6defc15c6bced7d8df3587ea890a5c48beccf1cf6fb8758905189ed423e7d2d1"
+    },
+    {
+      "path": "apps/web/src/components/correction-form.tsx",
+      "sha256": "7a4a8e21127d0e55f0df1b44d5a6db380ef571c0d54f957baaef2624562ed5e0"
+    },
+    {
+      "path": "apps/web/src/components/home.tsx",
+      "sha256": "b57e046178840c25fd61de29755f8751f619839353b19a89dcbcb64b617fb06d"
+    },
+    {
+      "path": "apps/web/src/components/icon.tsx",
+      "sha256": "4894a07b0f85598e27746fe5c826973dc2e631d745954750a10ac62b7b7869d2"
+    },
+    {
+      "path": "apps/web/src/components/my-corrections.tsx",
+      "sha256": "f3fcc21bb9b237d782ddeb2c35eb306a0a2e6ed8bd02543ed455a257b5169988"
+    },
+    {
+      "path": "apps/web/src/components/reading-plan-view.tsx",
+      "sha256": "60d6a2cd8ea5a15b15a1b4cb6f00e06596c29c4c2dd49d2b780f0628439204ee"
+    },
+    {
+      "path": "apps/web/src/components/reading-plans.tsx",
+      "sha256": "c1f584d7136c857d743d0c8eac51c5d65379de3af569fd136cdac2095f33aff2"
+    },
+    {
+      "path": "apps/web/src/components/reading-route-detail.tsx",
+      "sha256": "bf66ce7ac91f3197f99b7be75efce59c928e0444134d331ca14c3f849d73d0b7"
+    },
+    {
+      "path": "apps/web/src/components/reading-routes.tsx",
+      "sha256": "6b18a2c4b4ed4bcebd3493679018cc94dfbc62479329031f522aba2e50ab9e08"
+    },
+    {
+      "path": "apps/web/src/components/recommend.tsx",
+      "sha256": "4e0416e4b6f3f404d0fa91a46ea065d1b36a2f6b5902ca365dedd92085a7ab4f"
+    },
+    {
+      "path": "apps/web/src/components/recommendation-result.tsx",
+      "sha256": "c5b349174ba2490d136daa1ec62b95c2b3d3f430df4ad6e64e981b435f909dcc"
+    },
+    {
+      "path": "apps/web/src/components/recommendation-run-detail.tsx",
+      "sha256": "fd5588c42d1b69bb5b83cd190ade8b063af2c2898d4801cf786ff6acca0f57b1"
+    },
+    {
+      "path": "apps/web/src/components/recommendation-runs.tsx",
+      "sha256": "a345b71dfabd61d28f97488d2a71c0593ff34a07a3c32b03ca3e3e4d8c5d21ae"
+    },
+    {
+      "path": "apps/web/src/components/review-common.tsx",
+      "sha256": "5cb6ce5a829aa1aa980a5190071e220a57bc4db07b468745cac507f19f36c764"
+    },
+    {
+      "path": "apps/web/src/components/shelf-provider.tsx",
+      "sha256": "f140451c261fa7fa63a6c099dc0c68457398fc9228624cd818a429f68bab3670"
+    },
+    {
+      "path": "apps/web/src/components/shell.tsx",
+      "sha256": "4b82c6cb56036792f89995aef602081b49c20989b1794a9d60789e4b7716630f"
+    },
+    {
+      "path": "apps/web/src/components/work-card.tsx",
+      "sha256": "7810cb9ad93c3caa7647222a28b69b59394e2ee046efaa82f6f63440057ad9b8"
+    },
+    {
+      "path": "apps/web/src/components/work-detail.tsx",
+      "sha256": "745235ee90100c86be2a46d6010cc86c3f3b025ff14286f7d4a50ff555d8c941"
+    },
+    {
+      "path": "apps/web/src/components/work-history.tsx",
+      "sha256": "d01340a98804d01b20e3ed993e10c8cd4bec8d4e5a87c0ae02eb76dabe1347e4"
+    },
+    {
+      "path": "apps/web/src/lib/account-state.ts",
+      "sha256": "b503660d4f71587ec66860524c87af6624f53dd926c71c69cb168d2aa18aa4e8"
+    },
+    {
+      "path": "apps/web/src/lib/api.ts",
+      "sha256": "53cc304c2ff1aa5c222926e734b10e1d1b2116f0b1473df738f4facf09162e4a"
+    },
+    {
+      "path": "apps/web/src/lib/catalogue.ts",
+      "sha256": "d8410c42b6b587cd0925a6c563098032c865e0e21d3165c6903b84c912e924c1"
+    },
+    {
+      "path": "apps/web/src/lib/reading-plan-state.ts",
+      "sha256": "b2804a2ef6287949e92ef4c5b61cdda340948e65b2723500dcd73a2d100f0c7d"
+    },
+    {
+      "path": "apps/web/src/lib/recommendation-state.ts",
+      "sha256": "8a1ce6843ebdb61f35ec43c1e189dded0be9a03298c98ff054570045894430b0"
+    },
+    {
+      "path": "apps/web/src/lib/request-deadline.ts",
+      "sha256": "dcd624558006f1b8223fa4ce048c4ec544c10f1914d1ed55d670372aff3c2a55"
+    },
+    {
+      "path": "apps/web/src/lib/review-state.ts",
+      "sha256": "526ca133adacbf941171a19ced84f7e83ddd66340fe2f4471a1e14259016faa8"
+    },
+    {
+      "path": "apps/web/src/lib/run-state.ts",
+      "sha256": "e95712526c4c09d55a40ddb1ba217dc3713335a1e4d2563d5110a5d1aac034f9"
+    },
+    {
+      "path": "apps/web/src/lib/shelf-store.ts",
+      "sha256": "212c0cd719f0c7859805e723d3d1f962bcbff10ca8fa36acabad77ca43b04421"
+    },
+    {
+      "path": "apps/web/src/lib/types.ts",
+      "sha256": "a2ee050e1bde185e3b0e7804f60e27f41048edd43147d23b7cb8e2fe499561bb"
+    },
+    {
+      "path": "apps/web/src/lib/use-api.ts",
+      "sha256": "24bf1a23790d952dc64859d8a36a29216ec5240d598c2d7f57a4b6034ee5cf39"
+    },
+    {
+      "path": "apps/web/src/lib/use-plan-operation.ts",
+      "sha256": "32aea43589a55fe98ca5f0dec320ad49e792c9c8544dd3a1f1ae67a6ea5d7f0a"
+    },
+    {
+      "path": "apps/web/src/lib/use-recommendation-run.ts",
+      "sha256": "bb9e6a406682eba80349d98aed4b1d02230c7363b6162d6bb7e157f8affa3e37"
+    },
+    {
+      "path": "apps/web/src/lib/use-review-query.ts",
+      "sha256": "6ffc9c9c6287e042c6d3bb0fba614a1011798304c9b14e65a2f0ac10dcfa22cc"
+    }
+  ]
+}

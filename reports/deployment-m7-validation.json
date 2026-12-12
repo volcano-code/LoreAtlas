@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "kind": "m7-deployment-implementation-validation",
+  "recordedAt": "2026-10-26T13:53:39.242215+00:00",
+  "configurationValuesIncluded": false,
+  "dockerInstalledOrStarted": false,
+  "unitTests": {
+    "runner": "python3 -m unittest discover -s scripts -p test_deploy.py -v",
+    "passed": 22,
+    "failed": 0,
+    "elapsedSeconds": 5.617,
+    "loopbackFixtures": true,
+    "dockerResultsAreSyntheticFixtures": true
+  },
+  "compiledJavaProbe": {
+    "status": "pass",
+    "javaRelease": 21,
+    "targetGuardRejectedNonLoopback": true,
+    "cases": [
+      {
+        "httpStatus": 200,
+        "exitCode": 0,
+        "elapsedSeconds": 0.451
+      },
+      {
+        "httpStatus": 503,
+        "exitCode": 1,
+        "elapsedSeconds": 0.317
+      },
+      {
+        "httpStatus": 302,
+        "exitCode": 1,
+        "elapsedSeconds": 0.373
+      },
+      {
+        "fixture": "headers-delayed-3-seconds",
+        "exitCode": 1,
+        "elapsedSeconds": 2.293
+      }
+    ],
+    "stdoutAndStderrEmpty": true
+  },
+  "composeDefinition": {
+    "validation": "PyYAML parse plus startup dependencies and port/build contract assertions",
+    "status": "pass",
+    "healthyStartupChain": [
+      "db",
+      "api",
+      "agent",
+      "web"
+    ],
+    "loopbackPublishedServices": 3,
+    "databasePublished": false
+  },
+  "actualDoctor": {
+    "report": "m7-deploy-doctor.json",
+    "status": "blocked",
+    "blockedChecks": [
+      "DOCKER_MISSING",
+      "PORT_UNAVAILABLE:3000"
+    ],
+    "configurationValid": true
+  },
+  "limitations": [
+    "Docker and Compose are unavailable in this cloud environment. Image builds and a Compose deployment have not been run.",
+    "The real multi-service status verification is performed separately by the integration owner.",
+    "No external model/provider call was performed."
+  ],
+  "sourceHashes": {
+    ".dockerignore": "4fb6a1b5a5a72e2eeb9e881b688015e0e9fcccad90f22dc2b45550e01058f7fa",
+    "compose.yml": "46d04580a7027eb772192fbf1d0012ba245ee9bc651222c0ec97f2ed2a815009",
+    "apps/api/Dockerfile": "178e5906fcae9e210a71355abc5ad3f49a6337822e8b62281fc4b93ed03ea6d4",
+    "apps/agent/Dockerfile": "de4219a72c0f03bc1334bf34c107ce20f5f309d1b8f034f6426652a4cb84cdb0",
+    "apps/agent/.dockerignore": "39ea8b09176c8cd03773af67cf6beb373873a3a4745b77c176505c8610dde588",
+    "apps/web/Dockerfile": "18205292d47c1f934d84dd31cfe4fd2d2ff34bb9e6c805c5498523660bd834d1",
+    "apps/web/.dockerignore": "552b1fa4b9b6af722e217e522839a8befb89419ddc4430569ca31bc820fddb57",
+    "scripts/configure.py": "ad708b2b981ed4dd487ef23935c7a53ef00215ac9e9e386fb75dfd86e7ff2868",
+    "scripts/deploy.py": "f06df18d93087942d2c68b201f03584bb5170b0b219e75023abfa2b5e7735ab1",
+    "scripts/deploy_config.py": "e0123d9f16b6faffc150891e3a29ebd4815551125d9dd47c7b06e9ac79351f5e",
+    "scripts/test_deploy.py": "ad897420488b9025a977d406a0b833845a2fc865ab01d53a84a7dda0e68e96b6",
+    "ops/health/HttpHealthProbe.java": "a6d9b46749bd6ac0e08bb4f065d3301fd1175676d6b5dc6cb543365af31a7da4"
+  }
+}

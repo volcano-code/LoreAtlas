@@ -1,0 +1,1481 @@
+{
+  "schemaVersion": 1,
+  "benchmarkVersion": "m4-provisional-v1",
+  "annotationStatus": "provisional_not_independent_human_gold",
+  "frozenAt": "2026-10-21T15:15:18.325456+00:00",
+  "freezeProtocol": "Written from existing seeded bibliographic metadata before viewing M4 strategy outputs. Do not modify held-out labels to fit results. A changed dataset requires a new benchmark version.",
+  "dataset": {
+    "path": "data/catalogue.v1.json",
+    "datasetVersion": "2026-10-20.m1",
+    "sha256": "28b3450275b8a97a6d85d815e2cc529e767be612e5b5db1d7caf08c7130daea7",
+    "workCount": 30
+  },
+  "relevancePolicy": {
+    "scope": "Closed frozen catalogue; unlisted work IDs receive grade 0 for this provisional task. No population-wide recall claim.",
+    "grades": {
+      "3": "Direct title or source-checked requested entity match",
+      "2": "Matching requested author or series bibliographic field",
+      "1": "Category-only browse match",
+      "0": "Not relevant to the specified frozen task"
+    },
+    "sources": "Each positive label references only the existing work source IDs or source-checked relation evidence IDs. Bibliographic intro and display-title data remain metadata; no novel text or model-generated story facts were used.",
+    "independence": "Created by the implementation team; not independently human adjudicated. Dev and heldout are a procedural split, not independent gold.",
+    "empty": "Empty and clarification cases have no relevance denominator. Ranking metrics are null and excluded from aggregate ranking means; behavior is reported separately."
+  },
+  "promotionGate": {
+    "status": "blocked",
+    "reason": "Independent human relevance review and a larger representative corpus have not been completed. No quality superiority, production latency or scalability claim is permitted from these results."
+  },
+  "cases": [
+    {
+      "id": "dev-01",
+      "split": "dev",
+      "tags": [
+        "fantasy",
+        "character",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "中古 高崔克",
+        "category": "fantasy"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "fantasy",
+        "entityId": "gotrek-gurnisson",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "skavenslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-first"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "daemonslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-first"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "elfslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "shamanslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "zombieslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-fourth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "city-of-the-damned",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "kinslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "slayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-02",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "character",
+        "cross-world-name"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "AOS 高崔克",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": "gotrek-gurnisson",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "ghoulslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ghoulslayer"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "gitslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-maleneth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "soulslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-maleneth"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gotrek-gurnisson; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-03",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "character",
+        "chinese",
+        "natural-limit"
+      ],
+      "request": {
+        "limit": 5,
+        "query": "30K 荷鲁斯，只要中文，最多一本",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "horus-lupercal",
+        "chineseOnly": true,
+        "excludeWorkIds": [],
+        "maxItems": 1
+      },
+      "qrels": [
+        {
+          "workId": "horus-rising",
+          "grade": 3,
+          "sourceIds": [
+            "douban-horus-rising-zh"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to horus-lupercal; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "false-gods",
+          "grade": 3,
+          "sourceIds": [
+            "ss-false-gods-saga"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to horus-lupercal; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-04",
+      "split": "dev",
+      "tags": [
+        "40k",
+        "character",
+        "alias"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K 艾森豪恩",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": "gregor-eisenhorn",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "xenos",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gregor-eisenhorn; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "malleus",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gregor-eisenhorn; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "hereticus",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to gregor-eisenhorn; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-05",
+      "split": "dev",
+      "tags": [
+        "fantasy",
+        "title",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "City of the Damned",
+        "category": "fantasy"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "fantasy",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "city-of-the-damned",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-06",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "series",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Eight Lamentations",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "spear-of-shadows",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "series",
+          "rationale": "Existing series field is Eight Lamentations; no invented reading order."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-07",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "author",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Dan Abnett",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "horus-rising",
+          "grade": 2,
+          "sourceIds": [
+            "ss-horus-rising",
+            "douban-horus-rising-zh"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "legion",
+          "grade": 2,
+          "sourceIds": [
+            "ss-legion"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-08",
+      "split": "dev",
+      "tags": [
+        "40k",
+        "author",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Dan Abnett",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "xenos",
+          "grade": 2,
+          "sourceIds": [
+            "ss-xenos",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "malleus",
+          "grade": 2,
+          "sourceIds": [
+            "ss-malleus",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "hereticus",
+          "grade": 2,
+          "sourceIds": [
+            "ss-hereticus",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "ravenor",
+          "grade": 2,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "ravenor-returned",
+          "grade": 2,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        },
+        {
+          "workId": "ravenor-rogue",
+          "grade": 2,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Dan Abnett; no inferred topic or popularity."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-09",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "author",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Josh Reynolds",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "soul-wars",
+          "grade": 2,
+          "sourceIds": [
+            "ss-soul-wars"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        },
+        {
+          "workId": "plague-garden",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        },
+        {
+          "workId": "black-pyramid",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        },
+        {
+          "workId": "nagash-the-undying-king",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        },
+        {
+          "workId": "shadespire-the-mirrored-city",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        },
+        {
+          "workId": "spear-of-shadows",
+          "grade": 2,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is Josh Reynolds; no inferred topic or popularity."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-10",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "faction",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 阿尔法军团",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "alpha-legion",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "legion",
+          "grade": 3,
+          "sourceIds": [
+            "ss-legion"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to alpha-legion; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-11",
+      "split": "dev",
+      "tags": [
+        "40k",
+        "faction",
+        "alias"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K 钛族",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": "tau-empire",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "elemental-council",
+          "grade": 3,
+          "sourceIds": [
+            "ss-elemental-council"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to tau-empire; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-12",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "character",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "AOS 马蕾奈斯",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": "maleneth-witchblade",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "ghoulslayer",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ghoulslayer"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to maleneth-witchblade; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-13",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "category-only"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "horus-rising",
+          "grade": 1,
+          "sourceIds": [
+            "ss-horus-rising",
+            "douban-horus-rising-zh"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "false-gods",
+          "grade": 1,
+          "sourceIds": [
+            "ss-false-gods",
+            "ss-false-gods-saga",
+            "douban-false-gods-zh"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "galaxy-in-flames",
+          "grade": 1,
+          "sourceIds": [
+            "ss-galaxy-in-flames",
+            "douban-galaxy-in-flames-zh"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "legion",
+          "grade": 1,
+          "sourceIds": [
+            "ss-legion"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "scars",
+          "grade": 1,
+          "sourceIds": [
+            "ss-scars"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "a-thousand-sons",
+          "grade": 1,
+          "sourceIds": [
+            "ss-a-thousand-sons",
+            "douban-a-thousand-sons-zh"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 30k; equally relevant within a category-only browse request."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-14",
+      "split": "dev",
+      "tags": [
+        "40k",
+        "category-only"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "elemental-council",
+          "grade": 1,
+          "sourceIds": [
+            "ss-elemental-council"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "xenos",
+          "grade": 1,
+          "sourceIds": [
+            "ss-xenos",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "malleus",
+          "grade": 1,
+          "sourceIds": [
+            "ss-malleus",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "hereticus",
+          "grade": 1,
+          "sourceIds": [
+            "ss-hereticus",
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "ravenor",
+          "grade": 1,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "ravenor-returned",
+          "grade": 1,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        },
+        {
+          "workId": "ravenor-rogue",
+          "grade": 1,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "category",
+          "rationale": "Existing category is 40k; equally relevant within a category-only browse request."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-15",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "title",
+        "zh-alias"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "荷鲁斯崛起",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "horus-lupercal",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "horus-rising",
+          "grade": 3,
+          "sourceIds": [
+            "ss-horus-rising",
+            "douban-horus-rising-zh"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-16",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "title-author-combination",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Plague Garden Josh Reynolds",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "plague-garden",
+          "grade": 3,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-17",
+      "split": "dev",
+      "tags": [
+        "aos",
+        "title",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Black Pyramid",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "black-pyramid",
+          "grade": 3,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "dev-18",
+      "split": "dev",
+      "tags": [
+        "40k",
+        "chinese-empty"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K 艾森霍恩，只要中文",
+        "category": "40k"
+      },
+      "expectation": "empty",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": "gregor-eisenhorn",
+        "chineseOnly": true,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "No verified Chinese edition for the matched Eisenhorn works in this snapshot; this is not a claim that no translation exists anywhere."
+    },
+    {
+      "id": "dev-19",
+      "split": "dev",
+      "tags": [
+        "30k",
+        "negative",
+        "clarification"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 不要荷鲁斯",
+        "category": "30k"
+      },
+      "expectation": "clarification",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Unsupported negative entity semantics require clarification and must not recommend the negated entity."
+    },
+    {
+      "id": "dev-20",
+      "split": "dev",
+      "tags": [
+        "category-conflict",
+        "clarification"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 小说",
+        "category": "40k"
+      },
+      "expectation": "clarification",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Explicit category conflicts with the category named in the query; no ranking is judged."
+    },
+    {
+      "id": "heldout-01",
+      "split": "heldout",
+      "tags": [
+        "fantasy",
+        "author",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "William King",
+        "category": "fantasy"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "fantasy",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "skavenslayer",
+          "grade": 2,
+          "sourceIds": [
+            "ss-gotrek-first"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is William King; no inferred topic or popularity."
+        },
+        {
+          "workId": "daemonslayer",
+          "grade": 2,
+          "sourceIds": [
+            "ss-gotrek-first"
+          ],
+          "basis": "author",
+          "rationale": "Existing author field is William King; no inferred topic or popularity."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-02",
+      "split": "heldout",
+      "tags": [
+        "fantasy",
+        "title-author-combination",
+        "zh-latin"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "诅咒之城 David Guymer",
+        "category": "fantasy"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "fantasy",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "city-of-the-damned",
+          "grade": 3,
+          "sourceIds": [
+            "ss-gotrek-sixth"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-03",
+      "split": "heldout",
+      "tags": [
+        "aos",
+        "faction",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "AOS 圣锤骑士",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": "hallowed-knights",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "plague-garden",
+          "grade": 3,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to hallowed-knights; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "black-pyramid",
+          "grade": 3,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to hallowed-knights; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-04",
+      "split": "heldout",
+      "tags": [
+        "aos",
+        "title",
+        "noncontiguous-words"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Shadespire Mirrored",
+        "category": "aos"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "shadespire-the-mirrored-city",
+          "grade": 3,
+          "sourceIds": [
+            "ss-josh-reynolds"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-05",
+      "split": "heldout",
+      "tags": [
+        "30k",
+        "faction",
+        "alias"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 白疤",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "white-scars",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "scars",
+          "grade": 3,
+          "sourceIds": [
+            "ss-scars"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to white-scars; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-06",
+      "split": "heldout",
+      "tags": [
+        "30k",
+        "faction",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 千子军团",
+        "category": "30k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "thousand-sons",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "a-thousand-sons",
+          "grade": 3,
+          "sourceIds": [
+            "ss-a-thousand-sons"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to thousand-sons; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-07",
+      "split": "heldout",
+      "tags": [
+        "40k",
+        "title",
+        "multiword"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "Ravenor Returned",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": "gideon-ravenor",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "ravenor-returned",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "title",
+          "rationale": "Existing title or title alias identifies the requested work; no plot inference."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-08",
+      "split": "heldout",
+      "tags": [
+        "40k",
+        "faction",
+        "zh"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K 审判庭",
+        "category": "40k"
+      },
+      "expectation": "ranked",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": "inquisition",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [
+        {
+          "workId": "xenos",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "malleus",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "hereticus",
+          "grade": 3,
+          "sourceIds": [
+            "ss-eisenhorn-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "ravenor",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "ravenor-returned",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        },
+        {
+          "workId": "ravenor-rogue",
+          "grade": 3,
+          "sourceIds": [
+            "ss-ravenor-omnibus"
+          ],
+          "basis": "entity",
+          "rationale": "Existing source_checked relation to inquisition; relevance is bibliographic topic coverage, not a plot or quality judgment."
+        }
+      ],
+      "scopeNote": "Labels cover the frozen 30-work catalogue only; omission is not a claim about the complete Warhammer bibliography."
+    },
+    {
+      "id": "heldout-09",
+      "split": "heldout",
+      "tags": [
+        "aos",
+        "chinese-empty"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "AOS",
+        "category": "aos",
+        "chineseOnly": true
+      },
+      "expectation": "empty",
+      "expectedConstraints": {
+        "category": "aos",
+        "entityId": null,
+        "chineseOnly": true,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "The frozen AOS catalogue has no verified Chinese edition; Chinese display titles are not edition evidence."
+    },
+    {
+      "id": "heldout-10",
+      "split": "heldout",
+      "tags": [
+        "30k",
+        "excluded-all"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K 荷鲁斯",
+        "category": "30k",
+        "excludeWorkIds": [
+          "horus-rising",
+          "false-gods"
+        ]
+      },
+      "expectation": "empty",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "horus-lupercal",
+        "chineseOnly": false,
+        "excludeWorkIds": [
+          "horus-rising",
+          "false-gods"
+        ],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "All source-checked Horus matches in this snapshot have been explicitly excluded."
+    },
+    {
+      "id": "heldout-11",
+      "split": "heldout",
+      "tags": [
+        "40k",
+        "unknown",
+        "no-broad-fallback"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "40K 量子海豚议会",
+        "category": "40k"
+      },
+      "expectation": "empty",
+      "expectedConstraints": {
+        "category": "40k",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Invented query string is intentionally absent from the catalogue; it is not a new faction annotation."
+    },
+    {
+      "id": "heldout-12",
+      "split": "heldout",
+      "tags": [
+        "fantasy",
+        "multiple-entities",
+        "clarification"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "中古 高崔克 菲利克斯",
+        "category": "fantasy"
+      },
+      "expectation": "clarification",
+      "expectedConstraints": {
+        "category": "fantasy",
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Two separately recognized entities require clarification under the current single-entity request contract."
+    },
+    {
+      "id": "heldout-13",
+      "split": "heldout",
+      "tags": [
+        "30k",
+        "unknown-explicit-entity"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "30K",
+        "category": "30k",
+        "entityId": "unknown-character-for-evaluation"
+      },
+      "expectation": "clarification",
+      "expectedConstraints": {
+        "category": "30k",
+        "entityId": "unknown-character-for-evaluation",
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Synthetic unknown identifier tests the explicit-entity contract; it is not a catalogue entity."
+    },
+    {
+      "id": "heldout-14",
+      "split": "heldout",
+      "tags": [
+        "unknown",
+        "no-category",
+        "no-broad-fallback"
+      ],
+      "request": {
+        "limit": 3,
+        "query": "不存在的星际芦笋图书"
+      },
+      "expectation": "empty",
+      "expectedConstraints": {
+        "category": null,
+        "entityId": null,
+        "chineseOnly": false,
+        "excludeWorkIds": [],
+        "maxItems": 3
+      },
+      "qrels": [],
+      "scopeNote": "Synthetic unsupported text must not cause unrestricted category recommendations."
+    }
+  ]
+}

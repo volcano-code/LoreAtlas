@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "roundId": "m5-review-intake",
+  "roundSha256": "325388ceef9915f2ce0f1a78d69e8ef2a74d463e7a32601f0d8b9cc2974290b9",
+  "reviewerId": null,
+  "attestation": {
+    "reviewerType": "human",
+    "independent": false,
+    "completed": false
+  },
+  "judgments": [
+    {
+      "caseId": "fantasy-gotrek",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "city-of-the-damned",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "elfslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "skavenslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "kinslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "daemonslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "zombieslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "slayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "shamanslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "fantasy-chinese",
+      "outcome": null,
+      "notes": "",
+      "labels": []
+    },
+    {
+      "caseId": "aos-gotrek",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "ghoulslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "gitslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "soulslayer",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "aos-hallowed",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "black-pyramid",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "plague-garden",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "heresy-opening",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "horus-rising",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "false-gods",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "heresy-read-exclusion",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "galaxy-in-flames",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "false-gods",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "a-thousand-sons",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "imperium-inquisition",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "ravenor",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "ravenor-rogue",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "malleus",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "ravenor-returned",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "hereticus",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "pariah",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "xenos",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        },
+        {
+          "workId": "penitent",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    },
+    {
+      "caseId": "imperium-tau",
+      "outcome": null,
+      "notes": "",
+      "labels": [
+        {
+          "workId": "elemental-council",
+          "grade": null,
+          "rationale": "",
+          "sourceIds": []
+        }
+      ]
+    }
+  ]
+}

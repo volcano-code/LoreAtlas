@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-10-22T12:29:21.592284+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": true,
+  "executionRelease": "0.6.0",
+  "sessionSurvivedApiRestart": true,
+  "shelfSurvivedApiRestart": true,
+  "proposalAndEvidenceSurvivedApiRestart": true,
+  "publicHistorySurvivedApiRestart": true,
+  "readingPlanAndEvidenceSurvivedApiRestart": true,
+  "completedRunAndEventsSurvivedApiRestart": true,
+  "crashRecovery": {
+    "injection": "SIGSTOP owned Agent; SIGKILL owned Java; resume Agent; restart Java",
+    "interruptedRunningRuns": 2,
+    "recoveredQueuedRuns": 1,
+    "oneTerminalPerInterruptedRun": true,
+    "preCrashEventsUnchanged": true,
+    "liveSseChecks": {
+      "nextProxyDeliversCommittedEventBeforeJobEnds": true,
+      "activeDisconnectDoesNotCancel": true,
+      "revokedOpenSubscriptionReachedEof": true,
+      "revokedSubscriptionCloseObservedMs": 113.931,
+      "anotherValidOwnerSessionCanStillRead": true
+    },
+    "noAutomaticRetryOfRunningWork": true,
+    "interruptedModelCallCount": null,
+    "interruptedCostObservation": "unknown; no completed execution telemetry was available"
+  },
+  "modelCanaryStatus": "not_configured",
+  "externalModelCalls": 0,
+  "httpResponsesValidatedAgainstOpenApi": true
+}

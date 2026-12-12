@@ -1,0 +1,746 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026-10-22.m5",
+  "checkedAt": "2026-10-22",
+  "reviewMethod": "assistant_opened_primary_publisher_or_official_page",
+  "independentHumanReview": false,
+  "containsCopiedPageText": false,
+  "sourceChecks": [
+    {
+      "sourceId": "ss-horus-rising",
+      "url": "https://www.simonandschuster.com/books/Horus-Rising/Dan-Abnett/The-Horus-Heresy-Saga/9781836093145",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "标题区标为 The Horus Heresy 第 1 部，作者介绍也明确原系列以此开篇。",
+        "本页对应的 ISBN 9781836093145 同时属于精选 Saga 版本；不据此混用其他作品的原系列编号。"
+      ]
+    },
+    {
+      "sourceId": "ss-false-gods",
+      "url": "https://www.simonandschuster.com/books/Horus-Heresy-False-Gods/Graham-McNeill/The-Horus-Heresy/9781849707466",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "明确标题、Graham McNeill、The Horus Heresy 第 2 部、英文版本 ISBN 9781849707466。"
+      ]
+    },
+    {
+      "sourceId": "ss-galaxy-in-flames",
+      "url": "https://www.simonandschuster.com/books/Horus-Heresy-Galaxy-in-Flames/Ben-Counter/The-Horus-Heresy/9781849707534",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "明确标题、Ben Counter、The Horus Heresy 第 3 部、英文版本 ISBN 9781849707534。"
+      ]
+    },
+    {
+      "sourceId": "ss-gotrek-first",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Felix-The-First-Omnibus/William-King/Warhammer-Chronicles/9781784967857",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "第一合集中按 Trollslayer、Skavenslayer、Daemonslayer 列出作品，另有附加短篇。",
+        "出版方介绍支持 William King、Gotrek 与 Felix；不把合集 ISBN 当成独立小说 ISBN。"
+      ]
+    },
+    {
+      "sourceId": "ss-eisenhorn-omnibus",
+      "url": "https://www.simonandschuster.com/books/Eisenhorn-The-Omnibus/Dan-Abnett/Warhammer-40-000/9781789990546",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "内容介绍依次列出 Xenos、Malleus、Hereticus、The Magos，以及附加短篇。",
+        "支持 Dan Abnett、Eisenhorn 和审判庭主题；本路线仅取前三部。"
+      ]
+    },
+    {
+      "sourceId": "ss-ravenor-omnibus",
+      "url": "https://www.simonandschuster.com/books/Ravenor-The-Omnibus/Dan-Abnett/Warhammer-40-000/9781836090915",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "内容介绍依次列出 Ravenor、Ravenor Returned、Ravenor Rogue，以及附加短篇。",
+        "支持 Dan Abnett、Gideon Ravenor 与审判庭；未据合集顺序补造数字编号。"
+      ]
+    },
+    {
+      "sourceId": "ss-gotrek-maleneth",
+      "url": "https://www.simonandschuster.com/books/Gotrek-and-Maleneth-The-Omnibus/Darius-Hinks/Warhammer-Age-of-Sigmar/9781804079669",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "合集说明含三部长篇、一部中篇、四篇短篇。",
+        "Darius Hinks 的作者介绍列明 Ghoulslayer、Gitslayer、Soulslayer；完整清单另见官方合集发布文章。"
+      ]
+    },
+    {
+      "sourceId": "wc-gotrek-maleneth-contents",
+      "url": "https://www.warhammer-community.com/en-gb/articles/ndhfp4zl/sunday-preview-get-ready-for-the-black-library-celebration/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "Gotrek and Maleneth: The Omnibus 小节给出合集内容；其中三部长篇相对次序是 Ghoulslayer、Gitslayer、Soulslayer。",
+        "仅保留三部长篇之间的列出顺序；页面另有作者名拼写误差，作者姓名采用出版社页面。"
+      ]
+    },
+    {
+      "sourceId": "wc-dark-imperium-preview",
+      "url": "https://www.warhammer-community.com/en-gb/articles/xZPhMPFN/the-warhammer-preview-online-black-library/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "2020-12-05 文章的 Dark Imperium 小节确认 Guy Haley、40K 背景、以 Guilliman 为中心的三部曲。",
+        "正文提及此前的 Dark Imperium、Plague War 与后续 Godblight，未为同名作品单列数字编号。"
+      ]
+    },
+    {
+      "sourceId": "ss-plague-war",
+      "url": "https://www.simonandschuster.com/books/Plague-War/Guy-Haley/Warhammer-40-000/9781800261235",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "简介明确 Dark Imperium 第 2 部；作者 Guy Haley。",
+        "作品关联 Roboute Guilliman、Mortarion 和 Death Guard。",
+        "Games Workshop 英文版本 ISBN 9781800261235；版本日期不当作小说首发年。"
+      ]
+    },
+    {
+      "sourceId": "ss-godblight",
+      "url": "https://www.simonandschuster.com/books/Godblight/Guy-Haley/Dark-Imperium/9781800262034",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "标题区及简介均明确 Dark Imperium 第 3 部；作者 Guy Haley。",
+        "简介明确 Roboute Guilliman 与 Mortarion 的冲突。",
+        "Games Workshop 英文版本 ISBN 9781800262034。"
+      ]
+    },
+    {
+      "sourceId": "wc-bequin-follow-up",
+      "url": "https://www.warhammer-community.com/en-gb/articles/wu7evagU/watch-dan-abnett-shed-new-light-on-eisenhorn-ravenor-and-the-long-awaited-release-of-penitent/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "2021-02-19 文章确认 Penitent 是 Pariah 的后续小说，作者 Dan Abnett。",
+        "Beta Bequin 是阅读视角，系列属于审判庭题材；不把具有相似姓名的人物自动合并。"
+      ]
+    },
+    {
+      "sourceId": "wc-inquisitor-fiction",
+      "url": "https://www.warhammer-community.com/en-gb/articles/4rRrvgp3/inquisitor-fiction-infiltrate-the-archives-for-top-secret-titles-from-black-library/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "2024-08-28 文章在 Ravenor 小节说明贝奎因系列以 Pariah 开始，支持该作 sequence=1。",
+        "原文对 Malleus 有拼写差异，该字段继续采用出版方的准确标题。"
+      ]
+    },
+    {
+      "sourceId": "ss-penitent",
+      "url": "https://www.simonandschuster.com/books/Penitent/Dan-Abnett/Warhammer-40-000/9781800260382",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "简介明确 Bequin Saga 第 2 部；作者 Dan Abnett。",
+        "简介关联 Bequin、Eisenhorn、Ravenor 与审判庭。",
+        "Games Workshop 英文版本 ISBN 9781800260382。"
+      ]
+    },
+    {
+      "sourceId": "ss-guy-haley",
+      "url": "https://www.simonandschuster.com/authors/Guy-Haley/501916882",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "作者介绍将 The Arkanaut’s Oath、The Ghosts of Barak-Minoz 明确称为 AOS 背景的 Drekki Flynt 长篇小说。",
+        "同时确认 Dark Imperium 为 Guy Haley 的三部曲；没有提供这两部 AOS 小说的数字编号或独立版本 ISBN。"
+      ]
+    },
+    {
+      "sourceId": "wc-drekki-follow-up",
+      "url": "https://www.warhammer-community.com/en-gb/articles/mYgo9Ume/codewright-consults-our-kharadron-legal-expert-addresses-drekki-flynt-vs-everyone/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "2024-02-08 文章开头介绍 Kharadron Overlords 角色 Drekki Flynt，在 The Arkanaut’s Oath 之后回归 The Ghosts of Barak-Minoz，作者 Guy Haley。",
+        "只采用开头书目与角色事实；未采用后文虚构法律信件的叙述。"
+      ]
+    },
+    {
+      "sourceId": "ss-james-swallow",
+      "url": "https://www.simonandschuster.com/authors/James-Swallow/525097988",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "作者介绍明确 The Flight of the Eisenstein 是 James Swallow 的 Horus Heresy 长篇，区别于同页中篇与合集。"
+      ]
+    },
+    {
+      "sourceId": "wc-flight-eisenstein-saga",
+      "url": "https://www.warhammer-community.com/en-gb/articles/aplo2bxs/revealed-the-new-flight-of-the-eisenstein-cover-for-the-horus-heresy-saga/",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "2026-10-14 文章确认作者 James Swallow、主角 Nathaniel Garro 与 Death Guard。",
+        "该文的第 4 部编号属于精选 The Horus Heresy Saga，不能据此自动填写原系列编号；预告也不证明现货供应。"
+      ]
+    },
+    {
+      "sourceId": "ss-xenos",
+      "url": "https://www.simonandschuster.com/books/Xenos/Dan-Abnett/Eisenhorn/9781849708722",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "正文明确 Eisenhorn 第 1 部；作者 Dan Abnett；英文版本 ISBN 9781849708722。"
+      ]
+    },
+    {
+      "sourceId": "ss-malleus",
+      "url": "https://www.simonandschuster.com/books/Malleus/Dan-Abnett/Eisenhorn/9781849709613",
+      "checkedAt": "2026-10-22",
+      "accessResult": "opened",
+      "acceptedFacts": [
+        "正文明确 Eisenhorn 第 2 部；作者 Dan Abnett；英文版本 ISBN 9781849709613。"
+      ]
+    }
+  ],
+  "workChecks": [
+    {
+      "workId": "dark-imperium",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind",
+            "entities.roboute-guilliman"
+          ],
+          "sourceIds": [
+            "wc-dark-imperium-preview",
+            "ss-guy-haley"
+          ],
+          "basis": "官方三部曲介绍与出版方作者书目相互对应；同名小说的数字编号没有单独核实。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": null,
+          "sourceIds": [
+            "wc-dark-imperium-preview"
+          ],
+          "basis": "可确认三部曲关系与前后作，不把排列顺序自动写成数字字段。"
+        }
+      ]
+    },
+    {
+      "workId": "plague-war",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind",
+            "entities.roboute-guilliman",
+            "entities.mortarion",
+            "entities.death-guard",
+            "editions"
+          ],
+          "sourceIds": [
+            "ss-plague-war"
+          ],
+          "basis": "出版方独立作品页面与英文 ISBN。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": 2,
+          "sourceIds": [
+            "ss-plague-war"
+          ],
+          "basis": "正文明确为系列第 2 部。"
+        }
+      ]
+    },
+    {
+      "workId": "godblight",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind",
+            "entities.roboute-guilliman",
+            "entities.mortarion",
+            "editions"
+          ],
+          "sourceIds": [
+            "ss-godblight"
+          ],
+          "basis": "出版方独立作品页面与英文 ISBN。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": 3,
+          "sourceIds": [
+            "ss-godblight"
+          ],
+          "basis": "标题区及正文均明确为系列第 3 部。"
+        }
+      ]
+    },
+    {
+      "workId": "pariah",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind",
+            "entities.beta-bequin",
+            "entities.inquisition"
+          ],
+          "sourceIds": [
+            "wc-bequin-follow-up",
+            "wc-inquisitor-fiction"
+          ],
+          "basis": "官方文章确认后续作品、贝奎因视角及审判庭系列。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": 1,
+          "sourceIds": [
+            "wc-inquisitor-fiction"
+          ],
+          "basis": "明确说明贝奎因系列以 Pariah 开始；不是剧情年代判断。"
+        }
+      ]
+    },
+    {
+      "workId": "penitent",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind",
+            "entities.gregor-eisenhorn",
+            "entities.gideon-ravenor",
+            "entities.inquisition",
+            "editions"
+          ],
+          "sourceIds": [
+            "ss-penitent"
+          ],
+          "basis": "出版方独立作品页面与英文 ISBN。"
+        },
+        {
+          "fields": [
+            "entities.beta-bequin"
+          ],
+          "sourceIds": [
+            "wc-bequin-follow-up"
+          ],
+          "basis": "官方采访介绍明确 Beta Bequin 视角。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": 2,
+          "sourceIds": [
+            "ss-penitent"
+          ],
+          "basis": "出版方简介明确为 Bequin Saga 第 2 部。"
+        }
+      ]
+    },
+    {
+      "workId": "the-arkanauts-oath",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind"
+          ],
+          "sourceIds": [
+            "ss-guy-haley"
+          ],
+          "basis": "出版方作者介绍明确 Drekki Flynt 长篇及 AOS 归属。"
+        },
+        {
+          "fields": [
+            "entities.drekki-flynt",
+            "entities.kharadron-overlords"
+          ],
+          "sourceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "basis": "官方前后作介绍明确人物与派系。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": null,
+          "sourceIds": [
+            "ss-guy-haley",
+            "wc-drekki-follow-up"
+          ],
+          "basis": "前后作关系足够支持编辑建议，不足以填入明确数字系列编号。"
+        }
+      ]
+    },
+    {
+      "workId": "the-ghosts-of-barak-minoz",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind"
+          ],
+          "sourceIds": [
+            "ss-guy-haley"
+          ],
+          "basis": "出版方作者介绍明确 Drekki Flynt 长篇及 AOS 归属。"
+        },
+        {
+          "fields": [
+            "entities.drekki-flynt",
+            "entities.kharadron-overlords"
+          ],
+          "sourceIds": [
+            "wc-drekki-follow-up"
+          ],
+          "basis": "官方前后作介绍明确人物与派系。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": null,
+          "sourceIds": [
+            "ss-guy-haley",
+            "wc-drekki-follow-up"
+          ],
+          "basis": "前后作关系足够支持编辑建议，不足以填入明确数字系列编号。"
+        }
+      ]
+    },
+    {
+      "workId": "the-flight-of-the-eisenstein",
+      "fieldGroups": [
+        {
+          "fields": [
+            "title",
+            "author",
+            "category",
+            "series",
+            "kind"
+          ],
+          "sourceIds": [
+            "ss-james-swallow"
+          ],
+          "basis": "出版方作者书目明确标题、作者、长篇形式与 Horus Heresy 归属。"
+        },
+        {
+          "fields": [
+            "entities.nathaniel-garro",
+            "entities.death-guard"
+          ],
+          "sourceIds": [
+            "wc-flight-eisenstein-saga"
+          ],
+          "basis": "官方新版介绍明确 Garro 和死亡守卫。"
+        },
+        {
+          "fields": [
+            "sequence"
+          ],
+          "value": null,
+          "sourceIds": [
+            "wc-flight-eisenstein-saga"
+          ],
+          "basis": "来源的 4 是精选 Saga 版本编号，不向原系列数字字段转填。"
+        }
+      ]
+    }
+  ],
+  "routeChecks": [
+    {
+      "routeId": "horus-opening",
+      "orderBasis": "publisher_series",
+      "sourceIds": [
+        "ss-horus-rising",
+        "ss-false-gods",
+        "ss-galaxy-in-flames"
+      ],
+      "reviewNote": "出版方分别标明 Horus Rising、False Gods、Galaxy in Flames 为 The Horus Heresy 第 1、2、3 部。本路线采用出版系列编号，不代表所有相关故事的剧情年代顺序。"
+    },
+    {
+      "routeId": "eisenhorn-core",
+      "orderBasis": "publisher_collection",
+      "sourceIds": [
+        "ss-eisenhorn-omnibus"
+      ],
+      "reviewNote": "依出版方 Eisenhorn: The Omnibus 内容介绍中 Xenos、Malleus、Hereticus 的列出顺序整理。这是核心三部选读，不是完整合集或角色剧情时间线。"
+    },
+    {
+      "routeId": "ravenor-core",
+      "orderBasis": "publisher_collection",
+      "sourceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "reviewNote": "出版方 Ravenor: The Omnibus 按 Ravenor、Ravenor Returned、Ravenor Rogue 列出三部长篇。本路线沿用这一合集顺序，不将其扩展成完整故事时间线。"
+    },
+    {
+      "routeId": "gotrek-maleneth",
+      "orderBasis": "publisher_collection",
+      "sourceIds": [
+        "wc-gotrek-maleneth-contents"
+      ],
+      "reviewNote": "官方合集内容介绍按 Ghoulslayer、Gitslayer、Soulslayer 的相对顺序列出这三部长篇。本路线仅保留长篇之间的收录顺序，不声称覆盖所有相关作品或剧情时间线。"
+    },
+    {
+      "routeId": "gotrek-first-collection",
+      "orderBasis": "publisher_collection",
+      "sourceIds": [
+        "ss-gotrek-first"
+      ],
+      "reviewNote": "依出版方第一合集的列出顺序选取 Skavenslayer、Daemonslayer；本路线为已收录长篇选读，缺 Trollslayer，非完整合集或人物剧情时间线。"
+    },
+    {
+      "routeId": "dark-imperium-trilogy",
+      "orderBasis": "editorial",
+      "sourceIds": [
+        "wc-dark-imperium-preview",
+        "ss-plague-war",
+        "ss-godblight"
+      ],
+      "reviewNote": "依据官方介绍的前后作关系，以及出版方明确的 Plague War 第 2 部、Godblight 第 3 部编号，整理为本路线的编辑建议。未把它写成 40K 官方剧情时间线。"
+    },
+    {
+      "routeId": "drekki-flynt",
+      "orderBasis": "editorial",
+      "sourceIds": [
+        "ss-guy-haley",
+        "wc-drekki-follow-up"
+      ],
+      "reviewNote": "官方介绍明确德雷基在 The Arkanaut’s Oath 之后，于 The Ghosts of Barak-Minoz 回归。本路线据此前后作关系给出编辑建议；不补写数字系列编号，也不声称是完整角色时间线。"
+    }
+  ],
+  "existingWorkChanges": [
+    {
+      "workId": "ghoulslayer",
+      "fields": [
+        "sourceIds"
+      ],
+      "addedSourceIds": [
+        "wc-gotrek-maleneth-contents"
+      ]
+    },
+    {
+      "workId": "gitslayer",
+      "fields": [
+        "sourceIds"
+      ],
+      "addedSourceIds": [
+        "wc-gotrek-maleneth-contents"
+      ]
+    },
+    {
+      "workId": "soulslayer",
+      "fields": [
+        "sourceIds"
+      ],
+      "addedSourceIds": [
+        "wc-gotrek-maleneth-contents"
+      ]
+    }
+  ],
+  "existingSequenceChanges": [],
+  "existingSourceRechecks": [
+    "ss-horus-rising",
+    "ss-false-gods",
+    "ss-galaxy-in-flames",
+    "ss-gotrek-first",
+    "ss-eisenhorn-omnibus",
+    "ss-ravenor-omnibus",
+    "ss-gotrek-maleneth",
+    "ss-xenos",
+    "ss-malleus"
+  ],
+  "omissions": [
+    "Trollslayer 未导入，避免尚未完成形式核实就按长篇计数；中古路线明确缺项。",
+    "未新增中文正式译本证据；8 部新增作品中文名称均为 working。",
+    "除三个已核实的英文 ISBN 版本外，其他新增作品不推断版本、译者、首发年份。",
+    "Black Library 返回 403 的页面不作为已打开证据，也未尝试绕过限制。",
+    "所有合集顺序与编辑建议均不作为官方剧情时间线。"
+  ],
+  "existingRouteWorkChecks": [
+    {
+      "workId": "horus-rising",
+      "series": "The Horus Heresy",
+      "sequence": 1,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-horus-rising"
+      ],
+      "reviewNote": "保留原有明确系列编号；本轮重查直接数字证据。"
+    },
+    {
+      "workId": "false-gods",
+      "series": "The Horus Heresy",
+      "sequence": 2,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-false-gods"
+      ],
+      "reviewNote": "保留原有明确系列编号；本轮重查直接数字证据。"
+    },
+    {
+      "workId": "galaxy-in-flames",
+      "series": "The Horus Heresy",
+      "sequence": 3,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-galaxy-in-flames"
+      ],
+      "reviewNote": "保留原有明确系列编号；本轮重查直接数字证据。"
+    },
+    {
+      "workId": "xenos",
+      "series": "Eisenhorn",
+      "sequence": 1,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-eisenhorn-omnibus",
+        "ss-xenos"
+      ],
+      "reviewNote": "保留原有明确系列编号；本轮重查直接数字证据。"
+    },
+    {
+      "workId": "malleus",
+      "series": "Eisenhorn",
+      "sequence": 2,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-eisenhorn-omnibus",
+        "ss-malleus"
+      ],
+      "reviewNote": "保留原有明确系列编号；本轮重查直接数字证据。"
+    },
+    {
+      "workId": "hereticus",
+      "series": "Eisenhorn",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-eisenhorn-omnibus"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "ravenor",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "ravenor-returned",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "ravenor-rogue",
+      "series": "Ravenor",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-ravenor-omnibus"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "ghoulslayer",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "wc-gotrek-maleneth-contents"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "gitslayer",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "wc-gotrek-maleneth-contents"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "soulslayer",
+      "series": "Gotrek",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "wc-gotrek-maleneth-contents"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "skavenslayer",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-gotrek-first"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    },
+    {
+      "workId": "daemonslayer",
+      "series": "Gotrek & Felix",
+      "sequence": null,
+      "kind": "novel",
+      "evidenceIds": [
+        "ss-gotrek-first"
+      ],
+      "reviewNote": "系列 / 合集归属与收录顺序可确认；未将合集顺序自动改写成作品数字编号。"
+    }
+  ]
+}

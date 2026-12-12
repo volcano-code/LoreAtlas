@@ -1,0 +1,376 @@
+{
+  "milestone": "M7",
+  "release": "0.7.0",
+  "generatedAt": "2026-10-26T13:51:59.741519+00:00",
+  "sourceCommitAtVerification": "f5e269b1127f2e834c7281e8893f1980632cc53b",
+  "apiSourceSha256": "c0eee3ce1e992d496baef6caea4be3f7241f4289be332b3420f1bab06e08b150",
+  "apiSourceFiles": {
+    "apps/api/pom.xml": "eb1326767351cdb608ae0e9432d3a29b839ddab7ffc2b7ab1e9c12e84d7470d7",
+    "apps/api/src/main/java/com/loreatlas/catalog/AccountController.java": "70800f96cfaa48cb20f0e420cce374f7e41ba32c75476999ac2c621a014c6d59",
+    "apps/api/src/main/java/com/loreatlas/catalog/AccountModels.java": "223594482878ff6ac668ff2b1539a320f49a90a241238448564b0a0c83483b52",
+    "apps/api/src/main/java/com/loreatlas/catalog/AccountRecommendations.java": "15099cfa5f342d7db116d913e7237f875bd232da92f784d93788f918c1fd9306",
+    "apps/api/src/main/java/com/loreatlas/catalog/AccountSecurity.java": "7abb30d8038d888eb41dd2e253da147ec6c5fbb3268428b92c705da29926243c",
+    "apps/api/src/main/java/com/loreatlas/catalog/AccountService.java": "8a75d0890efc4085634456ef6c91d54a37f07d7033a352cb74c6cf3f31fa2dfc",
+    "apps/api/src/main/java/com/loreatlas/catalog/AdminController.java": "17db16ff5bff93d47061a322cb7d8c3426998dcdb51f74593ff222ebf3189022",
+    "apps/api/src/main/java/com/loreatlas/catalog/AdminSecurity.java": "e2e95828bac590631d9781a837bf0011d705204e449c605f8cc29c79f0f53689",
+    "apps/api/src/main/java/com/loreatlas/catalog/AgentStartupGate.java": "3689bab5668593d0d6ed570e1c7fe08a4abd3375eb68b294deba4ffacb507e4a",
+    "apps/api/src/main/java/com/loreatlas/catalog/ApiErrors.java": "4a4393064feef457b96aa85fb7af08c7250a7037224eeea10c03d09384df1631",
+    "apps/api/src/main/java/com/loreatlas/catalog/ApiException.java": "95771e92a93cfd699cbe8b6104ff627b0a4656fa6e90f0c889e8c7c1869ba71f",
+    "apps/api/src/main/java/com/loreatlas/catalog/AuthController.java": "e8b167b96622b52aa521f46b552832edb1c02f80535060c8be99fdb716cfa3af",
+    "apps/api/src/main/java/com/loreatlas/catalog/AuthRateLimiter.java": "366cc17238e1bba6b453cfc7c935188552e287211dcbf5d9d94e475473b11809",
+    "apps/api/src/main/java/com/loreatlas/catalog/BookshelfService.java": "250f26918c63fdda42cd6e28a1cf9848d4aa8e5376512d99a8cf76c1143007e4",
+    "apps/api/src/main/java/com/loreatlas/catalog/BuildVersion.java": "ddcdd0e81ae128ae6e4f217086df7952272ecbac2e64bffff55be117fbb47bef",
+    "apps/api/src/main/java/com/loreatlas/catalog/CatalogueApplication.java": "9cba537e91caf3233e4d724812d10cb635e49851fafe19e54772ff2a0b5bccb5",
+    "apps/api/src/main/java/com/loreatlas/catalog/CatalogueController.java": "eb499033c367aae4bc8c460796bf018d56e5ec0bc050f3704373c87615a61754",
+    "apps/api/src/main/java/com/loreatlas/catalog/CatalogueService.java": "911d935a46897e8f7220b6aaeeffd3ae91513f7ebf05f5d5d3f23051e70395fb",
+    "apps/api/src/main/java/com/loreatlas/catalog/DatasetValidator.java": "2e8d07a73981c8db367a0151079d7d6f21a7024a548b39328566ce67073d5b5a",
+    "apps/api/src/main/java/com/loreatlas/catalog/HealthController.java": "2a119acd0240ee4676cd1932c36ba7373dd59bf058c6c9bf0b272d1368947f57",
+    "apps/api/src/main/java/com/loreatlas/catalog/JsonConfiguration.java": "c43b92850a076ab8ea8d8e6725992f6fff3666822c4a71accf8384dbd48379d4",
+    "apps/api/src/main/java/com/loreatlas/catalog/Models.java": "850b5a12321a17ec94f3e850075ed88fdca8769be34f016678c055405a887fa7",
+    "apps/api/src/main/java/com/loreatlas/catalog/PasswordHasher.java": "539cb01b2c578123dac47ad61e9fd68b67308f489c94c126a42a7d79197a5d47",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingController.java": "f34b0dbf6c86a688f40d594bba2e75049794b6822036d6dfa9b3729b489a87b3",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingModels.java": "2a4be5ac7c2ca19051207a15a8f8705883858a4e0bf62bb36361e72128c6f1c8",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingPlanService.java": "7428a692601911cc7a29b8899457b6fd4b453096796d25598f667325a8115e1f",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReadingRouteCatalogue.java": "2690c9d734f9229bd1141b00e8ef7490d9fee40422a912b9650a08498f007960",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationRunController.java": "e310c00b824ca43dc3cd14f5e0c3dfdd73cf2b3305f4a1e076b9e24350712221",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationRunModels.java": "38e83cf03c8e56651f30de9f4b76d63b7fe97976f524fc7e882f633cfb707acd",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationRunService.java": "3d6756368d43905f086e18b188fe26c1340de8065db1717c0125d1f6936c1143",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationRunStreams.java": "9bf2a640efaa36bb1db80c175046cc9e31990726e79683cebf62f5b446bf7279",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationRunWorker.java": "812d0cee521b9adb7430a04c8f7c139bf6ae462186a9f1c8bdfa5a173f9569ea",
+    "apps/api/src/main/java/com/loreatlas/catalog/RecommendationStreamClient.java": "54ccbee00fc19ee0a9be58c7806c273fd7dfb714b1ecff55b5e1d25bce549479",
+    "apps/api/src/main/java/com/loreatlas/catalog/RequestFilter.java": "db79638dcc1bf37e77e32cc502014d9375092feb05d2207c932a5bc9415a9531",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReviewController.java": "ce074aa15367fb95519cd7f23f3f67e769a8a3aad520a07ab1041e978ac9067a",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReviewModels.java": "d3b519065204bef44bf6b11de31d41fc20274e218139d056ecf5a68fe544860e",
+    "apps/api/src/main/java/com/loreatlas/catalog/ReviewService.java": "4df8cd4bb6b8e5938abf30987d8a9819b4f5a540d624f3ccc5ba02176fa6e8d4",
+    "apps/api/src/main/java/com/loreatlas/catalog/SeedLoader.java": "f7b3f7cdcf37348a5733f7d40e49da82d7c39dd11374dbec0f024a3645c1e018",
+    "apps/api/src/main/resources/application-local.yml": "5c05706f167915aa3e0ba6ec97cdd25bf1a0c54bc1f2c3452e2bf059c8b09be8",
+    "apps/api/src/main/resources/application.yml": "963e72aae7b51314fbc4ff491a1dac63378afd6ffd15c430d5bd8176f8d263cf",
+    "apps/api/src/main/resources/db/migration/V1__catalogue.sql": "8eb518fb9564224a62db715fdaf6c338e7aa4f961cbe29a5e870c045a65638b8",
+    "apps/api/src/main/resources/db/migration/V2__accounts_and_bookshelves.sql": "5e5650dd5fa56313e8632f55a995bfbce127315f977049eba9cc7c48ba1d6d86",
+    "apps/api/src/main/resources/db/migration/V3__corrections_and_history.sql": "f524eb0cae8d3cb99ba8408af78ee23b605a9492f0cb79bc323aa4bd812512d2",
+    "apps/api/src/main/resources/db/migration/V4__reading_plans.sql": "d72dc654e99799870e73157e0bc5977bfa249fca9328b2cd3d382fa6717a3402",
+    "apps/api/src/main/resources/db/migration/V5__recommendation_runs.sql": "2e9235d399a7e0c23d5ab42594cc51927c74890c61d4b9c42fd4b32850cd32db",
+    "apps/api/src/test/java/com/loreatlas/catalog/AccountIntegrationTest.java": "2e11d82e4a6ee47eff0f516a038797fd90277fbc86a22a983c07fb8b2a2dfa22",
+    "apps/api/src/test/java/com/loreatlas/catalog/AgentStartupGateTest.java": "0726c7d61098d133924f6a9421032eb4beb397048b26f32e031b69a6d4f10f3b",
+    "apps/api/src/test/java/com/loreatlas/catalog/CatalogueIntegrationTest.java": "6a4d432291df573c383029b29facba34bb3fb53594ae468dcfbe68a726a0b0f6",
+    "apps/api/src/test/java/com/loreatlas/catalog/HealthControllerTest.java": "a83018eaf4e549cb477db09b04e88cce91f20bf1d0498df5fe345dbf716bf2d1",
+    "apps/api/src/test/java/com/loreatlas/catalog/HealthIntegrationTest.java": "187648b557ad73c9bf0e8c053aa53f4c8f7ef0db16511469c819b10ac9bb81f7",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingPlanIntegrationTest.java": "dccb0f7aa417b67169647dc0d18dcbd0eef3c6cc807a8b04059c61836d9b6717",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingPlanMigrationTest.java": "be90dde74fa6ddfb4a47751f7a4633d782ab3dc345b3fa7e6a45b0c25a2d255c",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReadingRouteCatalogueTest.java": "b37bc9e5b656b758beb6e5910c057e3d34460b848a65079b352ecf44233e8029",
+    "apps/api/src/test/java/com/loreatlas/catalog/RecommendationRunHttpIntegrationTest.java": "3568424c492c7a378443a7507ffdc6c0901dac6b615006249a147019f0cd3098",
+    "apps/api/src/test/java/com/loreatlas/catalog/RecommendationRunIntegrationTest.java": "8ce0fd0d0e983063b1d5f7d87e0cae8edf2daf9e6c534dacf970188ad0e70076",
+    "apps/api/src/test/java/com/loreatlas/catalog/RecommendationRunMigrationTest.java": "8e379528323683135badaf76a337d489ed3dc186f6023d8a2b6fe25cf23333aa",
+    "apps/api/src/test/java/com/loreatlas/catalog/ReviewIntegrationTest.java": "b5a1107d11bb7254871751576e6ce242910542a0b1bd24e619b9ff16036dfdc1",
+    "apps/api/src/test/java/com/loreatlas/catalog/SnapshotIntegrationTest.java": "22233bd863aea2addc5442ee703544f59efebd7ae61aa48eaa528d6fd9967b8a",
+    "apps/api/src/test/java/com/loreatlas/catalog/SqlCountingConfiguration.java": "c5a1ae85e2fc13328a6fbe7e2485a79e375bb2c5af96a79630021115de7337d9",
+    "apps/api/src/test/resources/application-test.yml": "229af23c1275b430d0e39bd10af026f09b09baeac8f9d9aaef5c0b78db967837",
+    "apps/api/src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker": "8eca853a5a457f17e0479b71dfbe95f2a13aff9eeff250261ecdc8ca9b847a6a",
+    "apps/api/src/test/resources/reading-routes.test.json": "f2bbcdc63024d2e5236b3e9db7c0310351e3ed957f137d6f7603362471f4f3da",
+    "data/reading-routes.v1.json": "6a6e0bd8db2d0a4ee97416342abf7ab5ae5e9d472935356ff0569e404db091ba"
+  },
+  "runtimeReport": "/workspace/scratch/64021bdc0569/qa/m7-runtime.json",
+  "phases": [
+    {
+      "name": "focused-health-and-gate",
+      "status": "passed",
+      "tests": 38,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log": "/workspace/scratch/64021bdc0569/qa/m7-backend-focused.log",
+      "note": "Before final broader schema coverage and the additional durable worker gate integration test."
+    },
+    {
+      "name": "postgresql-clean-verify",
+      "status": "passed",
+      "tests": 168,
+      "passed": 168,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "mavenGoals": "clean verify",
+      "database": "PostgreSQL 16.15, dedicated loreatlas_test on loopback:15432",
+      "log": "/workspace/scratch/64021bdc0569/qa/m7-backend-postgresql.log",
+      "reports": "/workspace/scratch/64021bdc0569/qa/m7-backend-postgresql-surefire",
+      "suites": [
+        {
+          "name": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": "26",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "10.506"
+        },
+        {
+          "name": "com.loreatlas.catalog.AgentStartupGateTest",
+          "tests": "27",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "6.088"
+        },
+        {
+          "name": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": "19",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.287"
+        },
+        {
+          "name": "com.loreatlas.catalog.HealthControllerTest",
+          "tests": "9",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.36"
+        },
+        {
+          "name": "com.loreatlas.catalog.HealthIntegrationTest",
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.495"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanIntegrationTest",
+          "tests": "22",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "5.298"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanMigrationTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.394"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingRouteCatalogueTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.016"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunHttpIntegrationTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.434"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunIntegrationTest",
+          "tests": "28",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "11.707"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunMigrationTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.425"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": "18",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "8.173"
+        },
+        {
+          "name": "com.loreatlas.catalog.SnapshotIntegrationTest",
+          "tests": "7",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "1.325"
+        }
+      ]
+    },
+    {
+      "name": "jar-build-info-inspection",
+      "status": "passed",
+      "attempts": [
+        {
+          "status": "failed",
+          "reason": "Inspection initially assumed BOOT-INF/classes/META-INF/build-info.properties; Spring repackage places this metadata in root META-INF."
+        },
+        {
+          "status": "passed",
+          "path": "META-INF/build-info.properties",
+          "buildVersion": "0.7.0"
+        }
+      ]
+    },
+    {
+      "name": "h2-complete-suite",
+      "status": "passed",
+      "tests": 168,
+      "passed": 164,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 4,
+      "mavenGoals": "test",
+      "log": "/workspace/scratch/64021bdc0569/qa/m7-backend-h2.log",
+      "reports": "/workspace/scratch/64021bdc0569/qa/m7-backend-h2-surefire",
+      "suites": [
+        {
+          "name": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": "26",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "10.651"
+        },
+        {
+          "name": "com.loreatlas.catalog.AgentStartupGateTest",
+          "tests": "27",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "6.301"
+        },
+        {
+          "name": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": "19",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.936"
+        },
+        {
+          "name": "com.loreatlas.catalog.HealthControllerTest",
+          "tests": "9",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.443"
+        },
+        {
+          "name": "com.loreatlas.catalog.HealthIntegrationTest",
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.523"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanIntegrationTest",
+          "tests": "22",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "1",
+          "time": "4.389"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingPlanMigrationTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "1",
+          "time": "0.002"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReadingRouteCatalogueTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "0.014"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunHttpIntegrationTest",
+          "tests": "4",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "2.41"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunIntegrationTest",
+          "tests": "28",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "11.755"
+        },
+        {
+          "name": "com.loreatlas.catalog.RecommendationRunMigrationTest",
+          "tests": "1",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "1",
+          "time": "0.001"
+        },
+        {
+          "name": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": "18",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "7.705"
+        },
+        {
+          "name": "com.loreatlas.catalog.SnapshotIntegrationTest",
+          "tests": "7",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "1",
+          "time": "0.681"
+        }
+      ],
+      "skippedTests": [
+        "com.loreatlas.catalog.ReadingPlanIntegrationTest.postgresRouteReadUsesOneMvccSnapshotAcrossWorksEntitiesAndSources",
+        "com.loreatlas.catalog.ReadingPlanMigrationTest.populatedV3UpgradePreservesAccountsSessionsShelvesAndReviewHistory",
+        "com.loreatlas.catalog.RecommendationRunMigrationTest.populatedV4ToV5PreservesEveryExistingTableAndEnablesRunsForOldSession",
+        "com.loreatlas.catalog.SnapshotIntegrationTest.concurrentCommitCannotMixOldWorkWithNewEntityOrSourceAndReadIsRepeatable"
+      ],
+      "skipReason": "PostgreSQL-specific MVCC and fresh/upgrade migration tests; all four passed in the PostgreSQL phase."
+    }
+  ],
+  "jar": {
+    "path": "/workspace/scratch/64021bdc0569/LoreAtlas/apps/api/target/catalogue-api-0.7.0.jar",
+    "sha256": "5924c917789abf68f5af6b0018a10a4d129e23715154f9a7c5031de78a8925f5",
+    "bytes": 26883846,
+    "buildInfo": "build.artifact=catalogue-api\nbuild.group=com.loreatlas\nbuild.name=LoreAtlas catalogue API\nbuild.time=2026-10-26T13\\:49\\:54.985Z\nbuild.version=0.7.0\n",
+    "manifest": "Manifest-Version: 1.0\r\nCreated-By: Maven JAR Plugin 3.4.2\r\nBuild-Jdk-Spec: 21\r\nImplementation-Title: LoreAtlas catalogue API\r\nImplementation-Version: 0.7.0\r\nMain-Class: org.springframework.boot.loader.launch.JarLauncher\r\nStart-Class: com.loreatlas.catalog.CatalogueApplication\r\nSpring-Boot-Version: 3.5.16\r\nSpring-Boot-Classes: BOOT-INF/classes/\r\nSpring-Boot-Lib: BOOT-INF/lib/\r\nSpring-Boot-Classpath-Index: BOOT-INF/classpath.idx\r\nSpring-Boot-Layers-Index: BOOT-INF/layers.idx\r\n\r\n",
+    "builtBy": "postgresql-clean-verify"
+  },
+  "coverage": [
+    "Availability startup gate before database access",
+    "Sanitized database/schema failure while liveness remains independent",
+    "Generated BuildProperties version and unknown fallback",
+    "Hikari 2000ms acquisition, 1000ms validation; JDBC query/network timeouts and restoration",
+    "Fixed Agent origin, no redirects, strict health schema/version, 4096-byte bound",
+    "1500ms complete-body deadline, EOF required, 2000ms retry spacing, bounded executor",
+    "Durable queued run preserved and expired run recovered before Agent readiness; exactly one execution after ready",
+    "Existing M6 protocol, SSE ownership, MVCC and migration assertions preserved"
+  ],
+  "limitations": [
+    "Docker daemon/Compose runtime is unavailable in this cloud environment; no container execution is claimed.",
+    "External deployment and user local deployment are not performed by this report."
+  ],
+  "status": "passed",
+  "verifiedAt": "2026-10-26T13:52:54.957148+00:00",
+  "sourceUnchangedAcrossCompleteSuites": true,
+  "jarUnchangedByH2Tests": true,
+  "m7NewTestCases": 39,
+  "logsSha256": {
+    "m7-backend-focused.log": "35796e2761cd6f3f584454e77059bd728d88578d6622f2b1576ee59c97679e28",
+    "m7-backend-postgresql.log": "4f3ef09464a947c580a05f7bb3a659559e20da170053b0aca19fa3d51283b6e0",
+    "m7-backend-h2.log": "0eac15dde22766b39e310fcb3d0cb0d242292731195794f760efe02e4c596803"
+  }
+}

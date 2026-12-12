@@ -1,0 +1,120 @@
+{
+  "kind": "m6-python-agent-validation",
+  "release": "0.6.0",
+  "assembledAt": "2026-10-22T12:13:08.302604+00:00",
+  "testRun": {
+    "command": ".venv/bin/python -m pytest -q --junitxml=../../reports/agent-m6-tests.xml",
+    "cwd": "apps/agent",
+    "executionMode": "require_escalated local execution",
+    "exitCode": 0,
+    "observedConsoleSummary": "260 passed in 3.82s",
+    "tests": 260,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junitTimeSeconds": 3.802,
+    "junitTimestamp": "2026-10-22T20:08:01.287521+08:00",
+    "report": "reports/agent-m6-tests.xml",
+    "reportSha256": "0e684f9c842fc5c9eb2aabb0a793859594961c32893e3998344b5d06334a743d",
+    "priorTests": 230,
+    "newStreamingTests": 30
+  },
+  "otherChecks": [
+    {
+      "command": ".venv/bin/ruff check src tests/test_streaming.py",
+      "cwd": "apps/agent",
+      "exitCode": 0,
+      "observed": "All checks passed!"
+    },
+    {
+      "command": "UV_CACHE_DIR=/tmp/loreatlas-m5-uv-cache uv lock --offline --check",
+      "cwd": "apps/agent",
+      "exitCode": 0,
+      "observed": "Resolved 67 packages in 1ms",
+      "changes": "Project version 0.6.0 and existing AnyIO 4.15.1 declared directly; no locked third-party package versions changed."
+    },
+    {
+      "check": "openapi_spec_validator.validate(create_app().openapi())",
+      "exitCode": 0,
+      "version": "0.6.0",
+      "operations": 4,
+      "streamMediaType": "application/x-ndjson",
+      "frameTypes": [
+        "trace",
+        "result",
+        "error"
+      ],
+      "admissionErrorMediaType": "application/json"
+    }
+  ],
+  "sourceFiles": {
+    "apps/agent/pyproject.toml": {
+      "sha256": "66e2a4c77a9d380724bca2c3bdb3b9d3edef34501f983d90646bfe2bf27b9b19",
+      "bytes": 783
+    },
+    "apps/agent/uv.lock": {
+      "sha256": "a4856bf03e3504a75d19fcb148e17aaede5085c271523a361609a98e9a84a6c7",
+      "bytes": 394073
+    },
+    "apps/agent/src/loreatlas_agent/__init__.py": {
+      "sha256": "4a5eb32e3d721435134772d4e50517e88ed3656f96b111def919dc0a573d95f9",
+      "bytes": 96
+    },
+    "apps/agent/src/loreatlas_agent/api.py": {
+      "sha256": "7c82f153e77e58544cf127084f61b25267cca697f40486cf7c658a6dec53789b",
+      "bytes": 12396
+    },
+    "apps/agent/src/loreatlas_agent/models.py": {
+      "sha256": "d10ba72935874e1507257aab7362d78231a69cb7bb0ef783e511b13114cd331c",
+      "bytes": 4752
+    },
+    "apps/agent/src/loreatlas_agent/workflow.py": {
+      "sha256": "af4e4a227e965f6ab1a65c67b0884af1195b971167c5baa51ab035fb5fb307aa",
+      "bytes": 29426
+    },
+    "apps/agent/src/loreatlas_agent/streaming.py": {
+      "sha256": "e65cc5706501cc4ef05af858c90315d8f32e201371e7b8e68b514469a7713c34",
+      "bytes": 7178
+    },
+    "apps/agent/tests/test_streaming.py": {
+      "sha256": "c1b47508fddc1fcdfb6bc0e1fe9e5130397c773c85ff65080dfeea6f0bfdb732",
+      "bytes": 23397
+    }
+  },
+  "verifiedCases": [
+    "All five strategies produce equivalent synchronous/streamed results under explicit category, entity, Chinese and read-exclusion filters.",
+    "A real LangGraph parse trace arrives while the snapshot transport is still blocked; no final result exists yet.",
+    "ASGI 2.3 and 2.4 disconnect cancels the catalogue operation and returns the admission slot.",
+    "Header/body send OSError and parent cancellation release the slot once and clean the producer.",
+    "Sync and stream use shared admission slots; overload is pre-header JSON HTTP 429.",
+    "Errors, timeout, oversized results, trace disagreement and excessive traces terminate without false success.",
+    "A two-frame queue and transport deadline bound a stalled consumer.",
+    "Cancelled graph requests do not release actual CPU worker tickets before the threads finish.",
+    "Synthetic planner failures and model-call budgets preserve workflow result semantics."
+  ],
+  "environmentObservations": [
+    {
+      "executionMode": "workspace sandbox",
+      "command": "timeout 8 .venv/bin/python -m pytest tests/test_workflow.py::test_api_success_contains_real_source_ids_and_no_generated_claims -vv",
+      "exitCode": 124,
+      "observed": "The unchanged existing test was collected and began, then the 8-second command deadline expired.",
+      "rootCause": "not established"
+    },
+    {
+      "executionMode": "workspace sandbox",
+      "observed": "A diagnostic new streaming test timed out and was interrupted. A faulthandler diagnostic of the synchronous TestClient path showed waiting during TestClient startup.",
+      "rootCause": "not established"
+    },
+    {
+      "executionMode": "require_escalated local execution",
+      "observed": "The initial 26 new tests passed in 1.91s, then the final 260-test suite including 30 new cases passed in 3.82s.",
+      "scope": "A difference between execution modes is observed; no claim of a proven OS or socket root cause."
+    }
+  ],
+  "limitations": [
+    "Transport faults and planner scripts are explicitly synthetic protocol fixtures, not live provider qualification.",
+    "No external model provider call was performed by these checks.",
+    "Java service integration, real three-service browser/SSE behavior and process recovery are owned by the separate full-stack validation.",
+    "A failed or stalled connection cannot be guaranteed to receive a final frame; the Java reader must reject missing terminal/EOF."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-10-26T13:57:19.922989+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": false,
+  "webPort": 3300,
+  "executionRelease": "0.7.0",
+  "startupQueueBarrier": {
+    "agentAbsentObservedMs": 2253.792,
+    "queuedObservations": 8,
+    "acceptedEventOnlyBeforeAgent": true,
+    "oneStartAfterAgentReady": true,
+    "oneSuccessfulTerminal": true
+  },
+  "failureStage": "diagnostic-report-write",
+  "reason": "All real health/version/background checks passed, but deploy.py correctly refused an already-existing output path. The harness now stages diagnostics at a new private invocation path before publishing its owned report."
+}

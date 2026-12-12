@@ -1,0 +1,405 @@
+{
+  "startedAt": "2026-10-22T07:41:56.307Z",
+  "completedAt": "2026-10-22T07:41:59.852Z",
+  "realServices": true,
+  "guestOnly": true,
+  "loginPerformed": false,
+  "databaseWrites": false,
+  "browserStatePersisted": false,
+  "screenshotsOutsideRepository": true,
+  "externalModelCalls": 0,
+  "checks": [
+    {
+      "route": "/routes",
+      "name": "routes",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "routeCount": 7,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-routes-1440.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-maleneth",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/horus-opening",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    },
+    {
+      "route": "/routes/eisenhorn-core",
+      "name": "chinese-blockers",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "planStatus": "blocked",
+      "totalSteps": 3,
+      "completedCount": 0,
+      "blockers": 3,
+      "nextWorkId": null,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-chinese-blockers-1440.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-maleneth",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/horus-opening",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/xenos",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/malleus",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/hereticus",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/xenos",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/hereticus",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    },
+    {
+      "route": "/plans",
+      "name": "plans-guest",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "accountAuthenticated": false,
+      "privatePlanCards": 0,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-plans-guest-1440.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/drekki-flynt",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/eisenhorn-core",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-first-collection",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/gotrek-maleneth",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/routes/horus-opening",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/xenos",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/malleus",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/hereticus",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/xenos",
+          "failure": "net::ERR_ABORTED"
+        },
+        {
+          "path": "/works/hereticus",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    },
+    {
+      "route": "/routes",
+      "name": "routes",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "routeCount": 7,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-routes-390.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    },
+    {
+      "route": "/routes/eisenhorn-core",
+      "name": "chinese-blockers",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "planStatus": "blocked",
+      "totalSteps": 3,
+      "completedCount": 0,
+      "blockers": 3,
+      "nextWorkId": null,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-chinese-blockers-390.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    },
+    {
+      "route": "/plans",
+      "name": "plans-guest",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "accountAuthenticated": false,
+      "privatePlanCards": 0,
+      "screenshot": "/workspace/scratch/64021bdc0569/qa/m5-plans-guest-390.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "path": "/routes/dark-imperium-trilogy",
+          "failure": "net::ERR_ABORTED"
+        }
+      ],
+      "failureSnapshotIsCumulativeWithinContext": true
+    }
+  ],
+  "pageErrors": 0,
+  "failedRequests": 16,
+  "status": "passed",
+  "visualInspection": {
+    "status": "passed",
+    "method": "Actual screenshots opened with view_image and inspected",
+    "reviewedAt": "2026-10-22T07:44:34.353262+00:00",
+    "screenshots": [
+      "m5-routes-1440.png",
+      "m5-chinese-blockers-1440.png",
+      "m5-plans-guest-1440.png",
+      "m5-routes-390.png",
+      "m5-chinese-blockers-390.png",
+      "m5-plans-guest-390.png",
+      "m5-routes-390-viewport.png",
+      "m5-chinese-blockers-390-result.png"
+    ],
+    "findings": [
+      "Desktop route grid retains three columns, source-order labels and clear plan entry.",
+      "Mobile header retains all five navigation links; filters and single-column route cards fit the 390 px viewport.",
+      "The explicitly partial Gotrek selection retains its missing-Trollslayer qualifier without truncation.",
+      "Chinese-only Eisenhorn preview shows blocked status, 0/3 read, three individual unavailable-Chinese reasons, all three ordered steps and no next work.",
+      "Mobile detail stacks controls above results, retains readable notices and exposes bookshelf selectors without horizontal overflow.",
+      "Guest plans page provides a login gate and route exploration link; no private plan cards appear."
+    ],
+    "blockingFindings": [],
+    "codeChangesRequired": false
+  },
+  "requestFailures": [
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/dark-imperium-trilogy",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/drekki-flynt",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/eisenhorn-core",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/gotrek-first-collection",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/dark-imperium-trilogy",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/drekki-flynt",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/eisenhorn-core",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/gotrek-first-collection",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/gotrek-maleneth",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/routes/horus-opening",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/xenos",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/malleus",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/hereticus",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/xenos",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/hereticus",
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "viewportWidth": 390,
+      "path": "/routes/dark-imperium-trilogy",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "cancelledNonApiRequests": 16,
+  "failedApiRequests": 0,
+  "otherFailedRequests": 0,
+  "requestFailureNote": "Failure snapshots are cumulative within each viewport context; totals count only the final snapshot per context. All 16 observed events were non-API /routes or /works requests with net::ERR_ABORTED. Request headers were not captured, so prefetch origin is not asserted. The visual script does not claim zero network cancellation events."
+}

@@ -1,0 +1,541 @@
+{
+  "kind": "real-postgresql-durable-run-http-acceptance",
+  "checkedAt": "2026-10-22T12:19:11.890136+00:00",
+  "scriptSha256": "b656f4fd783abe9bdaff99d9934259db6b8137e1bf7cf7d19a829046f57215e1",
+  "passed": false,
+  "results": [
+    {
+      "name": "postgres_policy_admission_and_auth",
+      "passed": true,
+      "detail": {
+        "database": "postgresql",
+        "planner": "policy",
+        "authCsrfOriginEnforced": true
+      }
+    },
+    {
+      "name": "five_durable_strategies_trace_and_filters",
+      "passed": true,
+      "detail": {
+        "baseline": {
+          "events": 7,
+          "traceSteps": 4,
+          "modelCalls": 0,
+          "toolCalls": 2
+        },
+        "bm25": {
+          "events": 8,
+          "traceSteps": 5,
+          "modelCalls": 0,
+          "toolCalls": 1
+        },
+        "hybrid": {
+          "events": 8,
+          "traceSteps": 5,
+          "modelCalls": 0,
+          "toolCalls": 1
+        },
+        "rerank": {
+          "events": 8,
+          "traceSteps": 5,
+          "modelCalls": 0,
+          "toolCalls": 1
+        },
+        "agent": {
+          "events": 10,
+          "traceSteps": 7,
+          "modelCalls": 0,
+          "toolCalls": 1
+        }
+      }
+    },
+    {
+      "name": "idempotency_and_frozen_server_exclusions",
+      "passed": true,
+      "detail": {
+        "retryReturnsOriginal": true,
+        "freshRunReadsCurrentShelf": true,
+        "historyResultUnchanged": true,
+        "changedRequestConflict": true
+      }
+    },
+    {
+      "name": "private_history_pagination_and_owner_isolation",
+      "passed": false,
+      "errorType": "AssertionError",
+      "error": "Unexpected HTTP status for GET /api/v1/me/recommendation-runs/{id}/stream: 500, expected 404"
+    },
+    {
+      "name": "committed_sse_cursor_replay_and_next_proxy",
+      "passed": false,
+      "errorType": "AssertionError",
+      "error": "SSE returned an unexpected HTTP status"
+    },
+    {
+      "name": "cancel_terminal_race_and_delete",
+      "passed": false,
+      "errorType": "AssertionError",
+      "error": "Unexpected HTTP status for GET /api/v1/me/recommendation-runs/{id}/stream: 500, expected 404"
+    },
+    {
+      "name": "five_real_python_ndjson_strategies",
+      "passed": true,
+      "detail": {
+        "baseline": {
+          "frames": 5,
+          "modelCalls": 0,
+          "traceMatchesResult": true
+        },
+        "bm25": {
+          "frames": 6,
+          "modelCalls": 0,
+          "traceMatchesResult": true
+        },
+        "hybrid": {
+          "frames": 6,
+          "modelCalls": 0,
+          "traceMatchesResult": true
+        },
+        "rerank": {
+          "frames": 6,
+          "modelCalls": 0,
+          "traceMatchesResult": true
+        },
+        "agent": {
+          "frames": 10,
+          "modelCalls": 0,
+          "traceMatchesResult": true
+        }
+      }
+    },
+    {
+      "name": "terminal_history_and_revoked_session",
+      "passed": false,
+      "errorType": "AssertionError",
+      "error": "Unexpected HTTP status for GET /api/v1/me/recommendation-runs/{id}/stream: 500, expected 401"
+    }
+  ],
+  "requests": [
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/health",
+      "status": 200,
+      "wallMs": 7.629
+    },
+    {
+      "service": "agent",
+      "method": "GET",
+      "route": "/v1/capabilities",
+      "status": 200,
+      "wallMs": 2.426
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 401,
+      "wallMs": 7.23
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/auth/register",
+      "status": 201,
+      "wallMs": 234.543
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/auth/register",
+      "status": 201,
+      "wallMs": 233.283
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 403,
+      "wallMs": 13.198
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 403,
+      "wallMs": 6.214
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 400,
+      "wallMs": 6.256
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 400,
+      "wallMs": 4.01
+    },
+    {
+      "service": "catalogue",
+      "method": "PUT",
+      "route": "/api/v1/me/shelf/horus-rising",
+      "status": 200,
+      "wallMs": 8.359
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 40.454
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 16.27
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 12.913
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 11.148
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 23.989
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 14.506
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 4.309
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 5.502
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 7.254
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 7.293
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 19.4
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 5.178
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 5.675
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 5.266
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 34.022
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 7.113
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 26.924
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 11.32
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 7.854
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 9.121
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 12.769
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 6.942
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 6.417
+    },
+    {
+      "service": "catalogue",
+      "method": "PUT",
+      "route": "/api/v1/me/shelf/false-gods",
+      "status": 200,
+      "wallMs": 8.949
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 8.961
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 409,
+      "wallMs": 6.747
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 9.7
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 4.918
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 9.933
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 13.547
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 404,
+      "wallMs": 4.393
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 401,
+      "wallMs": 4.695
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 404,
+      "wallMs": 4.844
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 401,
+      "wallMs": 5.217
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/stream",
+      "status": 500,
+      "wallMs": 35.072
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 21.503
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs",
+      "status": 202,
+      "wallMs": 9.246
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs/{id}/cancel",
+      "status": 200,
+      "wallMs": 8.768
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 200,
+      "wallMs": 10.692
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs/{id}/cancel",
+      "status": 200,
+      "wallMs": 10.481
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 200,
+      "wallMs": 13.553
+    },
+    {
+      "service": "catalogue",
+      "method": "DELETE",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 204,
+      "wallMs": 6.376
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 404,
+      "wallMs": 4.262
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 404,
+      "wallMs": 7.751
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/stream",
+      "status": 500,
+      "wallMs": 10.196
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/me/recommendation-runs/{id}/cancel",
+      "status": 200,
+      "wallMs": 6.967
+    },
+    {
+      "service": "catalogue",
+      "method": "POST",
+      "route": "/api/v1/auth/logout",
+      "status": 204,
+      "wallMs": 4.025
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}",
+      "status": 401,
+      "wallMs": 3.346
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/events",
+      "status": 401,
+      "wallMs": 2.948
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "route": "/api/v1/me/recommendation-runs/{id}/stream",
+      "status": 500,
+      "wallMs": 4.885
+    }
+  ],
+  "limitations": "Real service connectivity, isolation, streaming and persistence contract checks; not a provider, ranking-quality, throughput or first-byte-latency benchmark. Fault injection and first-progress timing are recorded separately."
+}

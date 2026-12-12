@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "schemaVersion": 1,
+  "datasetVersion": "2026-10-22.m5",
+  "works": 38,
+  "categoryCounts": {
+    "fantasy": 8,
+    "30k": 7,
+    "aos": 11,
+    "40k": 12
+  },
+  "sources": 35,
+  "entities": 24,
+  "relationships": 63,
+  "editions": 19,
+  "verifiedChineseEditions": 4,
+  "siteReadableWorks": 0,
+  "note": "Offline structural and checksum verification. Source fact review is described in docs/data-sources.md; this is not independent human literary annotation."
+}

@@ -1,0 +1,74 @@
+{
+  "kind": "executed-maven-integration-tests",
+  "collectedAt": "2026-10-21T13:56:47.034373+00:00",
+  "results": [
+    {
+      "database": "h2",
+      "suites": [
+        {
+          "suite": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 12.855
+        },
+        {
+          "suite": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.019
+        },
+        {
+          "suite": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 4.0
+        }
+      ],
+      "tests": 59,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    },
+    {
+      "database": "postgresql16",
+      "suites": [
+        {
+          "suite": "com.loreatlas.catalog.AccountIntegrationTest",
+          "tests": 22,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 13.565
+        },
+        {
+          "suite": "com.loreatlas.catalog.CatalogueIntegrationTest",
+          "tests": 19,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 1.061
+        },
+        {
+          "suite": "com.loreatlas.catalog.ReviewIntegrationTest",
+          "tests": 18,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "seconds": 4.278
+        }
+      ],
+      "tests": 59,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": true
+    }
+  ]
+}

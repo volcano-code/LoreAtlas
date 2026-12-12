@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "schemaVersion": 1,
+  "datasetVersion": "2026-10-22.m5",
+  "catalogueVersion": "2026-10-22.m5",
+  "routes": 7,
+  "steps": 19,
+  "uniqueWorks": 19,
+  "categoryCounts": {
+    "30k": 1,
+    "40k": 3,
+    "aos": 2,
+    "fantasy": 1
+  },
+  "orderBasisCounts": {
+    "publisher_series": 1,
+    "publisher_collection": 4,
+    "editorial": 2
+  },
+  "note": "Offline reference and permission checks only; source and ordering facts are reviewed separately in data/source-audit.m5.json."
+}

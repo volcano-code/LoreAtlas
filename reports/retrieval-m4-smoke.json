@@ -1,0 +1,433 @@
+{
+  "kind": "real-postgresql-http-retrieval-acceptance",
+  "checkedAt": "2026-10-21T15:35:41.185843+00:00",
+  "scriptSha256": "e62f04660c304603b5d8f95adf4291edd4e1705adf4052116c2feddcfaffb229",
+  "results": [
+    {
+      "name": "postgresql_health_and_truthful_capabilities",
+      "passed": true,
+      "detail": {
+        "profile": "postgresql",
+        "capabilities": {
+          "version": "0.4.0",
+          "defaultStrategy": "baseline",
+          "strategies": [
+            "baseline",
+            "bm25",
+            "hybrid",
+            "rerank",
+            "agent"
+          ],
+          "planner": "policy",
+          "llmConfigured": false,
+          "denseRetrieval": false,
+          "reranker": "feature",
+          "metadataOnly": true,
+          "maxToolCalls": 8,
+          "maxModelCalls": 3
+        }
+      }
+    },
+    {
+      "name": "stable_complete_hydrated_snapshot",
+      "passed": true,
+      "detail": {
+        "revision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+        "works": 30,
+        "entities": 17,
+        "sources": 24,
+        "stableRead": true,
+        "legacyHydrationMatches": true
+      }
+    },
+    {
+      "name": "five_strategies_preserve_hard_constraints",
+      "passed": true,
+      "detail": {
+        "baseline": {
+          "workIds": [
+            "false-gods"
+          ],
+          "toolCalls": 2,
+          "execution": {
+            "planner": "fixed",
+            "modelCalls": 0,
+            "retrievals": [
+              "catalogue_search"
+            ],
+            "stopReason": "completed",
+            "corpusRevision": null,
+            "candidateCount": 2,
+            "vectorUsed": false,
+            "reranker": "none"
+          }
+        },
+        "bm25": {
+          "workIds": [
+            "false-gods"
+          ],
+          "toolCalls": 1,
+          "execution": {
+            "planner": "fixed",
+            "modelCalls": 0,
+            "retrievals": [
+              "search_bm25"
+            ],
+            "stopReason": "completed",
+            "corpusRevision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+            "candidateCount": 1,
+            "vectorUsed": false,
+            "reranker": "none"
+          }
+        },
+        "hybrid": {
+          "workIds": [
+            "false-gods"
+          ],
+          "toolCalls": 1,
+          "execution": {
+            "planner": "fixed",
+            "modelCalls": 0,
+            "retrievals": [
+              "search_hybrid"
+            ],
+            "stopReason": "completed",
+            "corpusRevision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+            "candidateCount": 1,
+            "vectorUsed": false,
+            "reranker": "none"
+          }
+        },
+        "rerank": {
+          "workIds": [
+            "false-gods"
+          ],
+          "toolCalls": 1,
+          "execution": {
+            "planner": "fixed",
+            "modelCalls": 0,
+            "retrievals": [
+              "rerank"
+            ],
+            "stopReason": "completed",
+            "corpusRevision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+            "candidateCount": 1,
+            "vectorUsed": false,
+            "reranker": "feature"
+          }
+        },
+        "agent": {
+          "workIds": [
+            "false-gods"
+          ],
+          "toolCalls": 1,
+          "execution": {
+            "planner": "policy",
+            "modelCalls": 0,
+            "retrievals": [
+              "search_bm25"
+            ],
+            "stopReason": "completed",
+            "corpusRevision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+            "candidateCount": 1,
+            "vectorUsed": false,
+            "reranker": "none"
+          }
+        }
+      }
+    },
+    {
+      "name": "multi_field_lexical_retrieval",
+      "passed": true,
+      "detail": {
+        "bm25": [
+          "plague-garden",
+          "nagash-the-undying-king",
+          "shadespire-the-mirrored-city"
+        ],
+        "hybrid": [
+          "plague-garden",
+          "nagash-the-undying-king",
+          "shadespire-the-mirrored-city"
+        ],
+        "rerank": [
+          "plague-garden",
+          "nagash-the-undying-king",
+          "shadespire-the-mirrored-city"
+        ]
+      }
+    },
+    {
+      "name": "unknown_and_unverified_chinese_stay_empty",
+      "passed": true,
+      "detail": {
+        "emptyChecks": 10,
+        "noSilentBroadening": true
+      }
+    },
+    {
+      "name": "policy_path_depends_on_candidates",
+      "passed": true,
+      "detail": {
+        "observedPaths": [
+          [
+            "search_bm25"
+          ],
+          [
+            "search_bm25",
+            "search_hybrid",
+            "rerank"
+          ]
+        ],
+        "planner": "policy",
+        "modelCalls": 0
+      }
+    },
+    {
+      "name": "clarification_invalid_strategy_and_legacy_default",
+      "passed": true,
+      "detail": {
+        "clarificationBeforeTools": true,
+        "invalidStrategyStatus": 422,
+        "legacyDefault": "baseline"
+      }
+    },
+    {
+      "name": "read_only_catalogue_preserved",
+      "passed": true,
+      "detail": {
+        "revision": "e4fa8836d9258041ca64c3330784b7560942cdb70469d28e8fd033a7af8c720f",
+        "readOnly": true
+      }
+    }
+  ],
+  "requests": [
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "status": 200,
+      "wallMs": 8.707
+    },
+    {
+      "service": "agent",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "wallMs": 2.294
+    },
+    {
+      "service": "agent",
+      "method": "GET",
+      "path": "/v1/capabilities",
+      "status": 200,
+      "wallMs": 2.088
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/catalog/snapshot",
+      "status": 200,
+      "wallMs": 23.222
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/catalog/snapshot",
+      "status": 200,
+      "wallMs": 22.489
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/catalog/stats",
+      "status": 200,
+      "wallMs": 7.287
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/works",
+      "status": 200,
+      "wallMs": 16.9
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 22.421
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 99.038
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 37.75
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 31.996
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 35.782
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 29.175
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 25.259
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 18.901
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 19.332
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 12.856
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 20.485
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 21.794
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 17.211
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 25.522
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 28.557
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 21.889
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 23.21
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 25.947
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 26.362
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 30.876
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 3.961
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 3.314
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 422,
+      "wallMs": 1.554
+    },
+    {
+      "service": "agent",
+      "method": "POST",
+      "path": "/v1/recommendations",
+      "status": 200,
+      "wallMs": 31.003
+    },
+    {
+      "service": "catalogue",
+      "method": "GET",
+      "path": "/api/v1/catalog/snapshot",
+      "status": 200,
+      "wallMs": 21.126
+    }
+  ],
+  "passed": true,
+  "limitations": "Runtime connectivity and contract acceptance only; not a retrieval-quality or production-latency benchmark.",
+  "executionRelease": "0.4.0"
+}

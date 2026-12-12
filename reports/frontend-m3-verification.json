@@ -1,0 +1,58 @@
+{
+  "milestone": "M3",
+  "collectedAt": "2026-10-21T13:56:47.036380+00:00",
+  "unitTests": {
+    "passed": 26,
+    "failed": 0,
+    "newReviewTests": 8
+  },
+  "typecheck": "passed",
+  "productionBuild": "passed",
+  "visual": {
+    "realServices": true,
+    "fixtureRejected": true,
+    "checks": [
+      {
+        "route": "form",
+        "width": 1440,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      },
+      {
+        "route": "mine",
+        "width": 1440,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      },
+      {
+        "route": "admin",
+        "width": 1440,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      },
+      {
+        "route": "form",
+        "width": 390,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      },
+      {
+        "route": "mine",
+        "width": 390,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      },
+      {
+        "route": "admin",
+        "width": 390,
+        "horizontalOverflow": false,
+        "pageErrors": []
+      }
+    ]
+  },
+  "notes": [
+    "Node.js 24.19.0 was executed locally; Node.js 22 remains the configured CI/Docker version.",
+    "Visual checks used the real PostgreSQL, Java API and production Next.js frontend.",
+    "Screenshots are private QA artifacts and are not bundled."
+  ]
+}

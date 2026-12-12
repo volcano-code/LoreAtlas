@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-10-22T12:18:49.534517+00:00",
+  "kind": "real-postgresql-three-service-stack",
+  "passed": false,
+  "executionRelease": "0.6.0",
+  "attempt": 1,
+  "httpReports": {
+    "account-m6-smoke.json": {
+      "passed": true,
+      "groups": 9,
+      "passedGroups": 9,
+      "failedGroups": [],
+      "sha256": "ee70e797eb0c7d8fc75ad36bce94240111ff45797adf86cc86194063febaacb3"
+    },
+    "reading-plan-m6-smoke.json": {
+      "passed": true,
+      "groups": 8,
+      "passedGroups": 8,
+      "failedGroups": [],
+      "sha256": "6ea20217e23ca8c3b1f146385f07f2c3d043438d9648b79266ede49942147afa"
+    },
+    "retrieval-m6-smoke.json": {
+      "passed": true,
+      "groups": 8,
+      "passedGroups": 8,
+      "failedGroups": [],
+      "sha256": "c545339a76592139cac39441c24bf904ac4a4e4b0b63685f3840d01ce628eaab"
+    },
+    "review-m6-smoke.json": {
+      "passed": true,
+      "groups": 8,
+      "passedGroups": 8,
+      "failedGroups": [],
+      "sha256": "1beee27217b6a6f8738f9b6fe735a80e4c008446c448a4379ff5648306c79da4"
+    },
+    "run-m6-smoke.json": {
+      "passed": false,
+      "groups": 8,
+      "passedGroups": 4,
+      "failedGroups": [
+        "private_history_pagination_and_owner_isolation",
+        "committed_sse_cursor_replay_and_next_proxy",
+        "cancel_terminal_race_and_delete",
+        "terminal_history_and_revoked_session"
+      ],
+      "sha256": "dbdc87d75979b767ea99c8284bc4456358b52e317b0a0ade2808798c022b6a37"
+    },
+    "system-m6-smoke.json": {
+      "passed": true,
+      "groups": 7,
+      "passedGroups": 7,
+      "failedGroups": [],
+      "sha256": "fc6cd6190c92370fb60cae61377ca78e6ac71233fb2a5943a3c38a753cc79e30"
+    }
+  },
+  "browserExecuted": false,
+  "canaryExecuted": false,
+  "hardCrashProbeExecuted": false,
+  "javaJarSha256": "c674b370845d3f1151629016434056948545993cf2d4d5aff1e60f9c36b2ace5",
+  "frontendBuildId": "njySW5n940Y9rH8o_dPNV",
+  "failureEvidence": "run-m6-first-attempt.json",
+  "failure": "SSE admission and cursor errors returned HTTP 500 because the shared JSON exception envelope lacked an explicit application/json content type for Accept: text/event-stream. Normal committed replay completed before the cursor-error assertion failed.",
+  "privateLogsDistributed": false,
+  "passedHttpGroups": 44,
+  "totalHttpGroups": 48
+}

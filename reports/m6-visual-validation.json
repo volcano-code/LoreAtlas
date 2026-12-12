@@ -1,0 +1,320 @@
+{
+  "startedAt": "2026-10-22T12:33:23.045Z",
+  "completedAt": "2026-10-22T12:33:31.091Z",
+  "status": "passed",
+  "failure": null,
+  "expectedBuildId": "0FiCwLAOgyWp-xM0TxIuI",
+  "buildId": "0FiCwLAOgyWp-xM0TxIuI",
+  "browserVersion": "156.0.8078.47",
+  "realServices": true,
+  "syntheticAccountsOnly": true,
+  "databaseWrites": true,
+  "setupActions": [
+    {
+      "viewportWidth": 1440,
+      "syntheticAccountCreated": true,
+      "shelfEntriesCreated": 1,
+      "runsCreated": 1,
+      "runStatus": "succeeded",
+      "modelCalls": 0
+    },
+    {
+      "viewportWidth": 390,
+      "syntheticAccountCreated": true,
+      "shelfEntriesCreated": 1,
+      "runsCreated": 1,
+      "runStatus": "succeeded",
+      "modelCalls": 0
+    }
+  ],
+  "credentialsPersisted": false,
+  "browserStatePersisted": false,
+  "screenshotsOutsideRepository": true,
+  "externalModelCalls": 0,
+  "checks": [
+    {
+      "route": "/runs",
+      "name": "runs-guest",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 1021,
+      "accountAuthenticated": false,
+      "privateRunCards": 0,
+      "screenshot": "m6-runs-guest-1440.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture"
+    },
+    {
+      "route": "/runs",
+      "name": "runs-empty",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 1026,
+      "accountAuthenticated": true,
+      "privateRunCards": 0,
+      "screenshot": "m6-runs-empty-1440.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture"
+    },
+    {
+      "route": "/runs/<test-run>",
+      "name": "run-complete",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 3529,
+      "accountAuthenticated": true,
+      "progressEvents": 12,
+      "resultCards": 1,
+      "runStatus": "succeeded",
+      "formConditionVsParsedConditionExplicit": true,
+      "historySourcesAreCurrentLinks": true,
+      "screenshot": "m6-run-complete-1440.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture",
+      "detailScreenshot": "m6-run-complete-1440-result.png",
+      "privateBrowserStorageLeak": false
+    },
+    {
+      "route": "/runs",
+      "name": "runs-history",
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 1021,
+      "accountAuthenticated": true,
+      "privateRunCards": 1,
+      "runStatus": "succeeded",
+      "screenshot": "m6-runs-history-1440.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "viewportWidth": 1440,
+          "path": "/works/false-gods",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        },
+        {
+          "viewportWidth": 1440,
+          "path": "/works/false-gods",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        },
+        {
+          "viewportWidth": 1440,
+          "path": "/runs/<test-run>",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        }
+      ],
+      "requestFailureScope": "delta since previous capture"
+    },
+    {
+      "route": "/runs",
+      "name": "runs-guest",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 971,
+      "accountAuthenticated": false,
+      "privateRunCards": 0,
+      "screenshot": "m6-runs-guest-390.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture"
+    },
+    {
+      "route": "/runs",
+      "name": "runs-empty",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 1093,
+      "accountAuthenticated": true,
+      "privateRunCards": 0,
+      "screenshot": "m6-runs-empty-390.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture"
+    },
+    {
+      "route": "/runs/<test-run>",
+      "name": "run-complete",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 3616,
+      "accountAuthenticated": true,
+      "progressEvents": 12,
+      "resultCards": 1,
+      "runStatus": "succeeded",
+      "formConditionVsParsedConditionExplicit": true,
+      "historySourcesAreCurrentLinks": true,
+      "screenshot": "m6-run-complete-390.png",
+      "pageErrors": [],
+      "failedRequests": [],
+      "requestFailureScope": "delta since previous capture",
+      "detailScreenshot": "m6-run-complete-390-result.png",
+      "privateBrowserStorageLeak": false
+    },
+    {
+      "route": "/runs",
+      "name": "runs-history",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "fontStatus": "loaded",
+      "pageHeight": 1051,
+      "accountAuthenticated": true,
+      "privateRunCards": 1,
+      "runStatus": "succeeded",
+      "screenshot": "m6-runs-history-390.png",
+      "pageErrors": [],
+      "failedRequests": [
+        {
+          "viewportWidth": 390,
+          "path": "/works/false-gods",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        },
+        {
+          "viewportWidth": 390,
+          "path": "/runs/<test-run>",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        },
+        {
+          "viewportWidth": 390,
+          "path": "/runs/<test-run>",
+          "failure": "net::ERR_ABORTED",
+          "api": false
+        }
+      ],
+      "requestFailureScope": "delta since previous capture"
+    }
+  ],
+  "pageErrors": 0,
+  "failedApiRequests": 0,
+  "cancelledNonApiRequests": 6,
+  "otherFailedRequests": 0,
+  "requestFailures": [
+    {
+      "viewportWidth": 1440,
+      "path": "/works/false-gods",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/works/false-gods",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    },
+    {
+      "viewportWidth": 1440,
+      "path": "/runs/<test-run>",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    },
+    {
+      "viewportWidth": 390,
+      "path": "/works/false-gods",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    },
+    {
+      "viewportWidth": 390,
+      "path": "/runs/<test-run>",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    },
+    {
+      "viewportWidth": 390,
+      "path": "/runs/<test-run>",
+      "failure": "net::ERR_ABORTED",
+      "api": false
+    }
+  ],
+  "requestFailureNote": "The global list counts each observed request failure once; per-page entries contain deltas. No assertion is made about the cause of non-API cancellations.",
+  "visualInspection": {
+    "status": "passed",
+    "method": "All 10 actual screenshots opened with view_image; the long mobile detail was also inspected at original resolution.",
+    "reviewedAt": "2026-10-22T12:34:53.846290+00:00",
+    "screenshots": [
+      "m6-runs-guest-1440.png",
+      "m6-runs-empty-1440.png",
+      "m6-run-complete-1440.png",
+      "m6-run-complete-1440-result.png",
+      "m6-runs-history-1440.png",
+      "m6-runs-guest-390.png",
+      "m6-runs-empty-390.png",
+      "m6-run-complete-390.png",
+      "m6-run-complete-390-result.png",
+      "m6-runs-history-390.png"
+    ],
+    "findings": [
+      "Desktop and mobile guest pages show the account gate without private history cards; the login and new-recommendation actions remain visible.",
+      "Empty account history retains its 0 / 100 quota, refresh action and clear path to creating a background run.",
+      "Completed history cards show the request, actual terminal state, 12 committed events and readable pagination; the mobile list stays within 390 px.",
+      "Completed detail separates the explicit form language condition and quantity cap from natural-language parsing; the longer Chinese clarification wraps cleanly on mobile.",
+      "Both completed detail pages render 12 actual recorded events, including acceptance, worker start, graph actions and a terminal event, without a simulated percentage.",
+      "Saved results display one matching False Gods work, one catalogue call and zero model calls; source links are explicitly described as opening current catalogue data.",
+      "The mobile execution facts use two columns, event text and result reasons wrap, and record identifiers and the delete action remain inside the viewport.",
+      "Chinese glyphs are visible without missing-character boxes; headings, notices, status tags, result cards and footer do not overlap."
+    ],
+    "blockingFindings": [],
+    "codeChangesRequired": false
+  },
+  "sourceVerification": {
+    "buildIdUnchanged": true,
+    "sourceFilesCompared": 80,
+    "sourceHashMismatches": [],
+    "manifestSha256": "3764edd857ed07f6ab8c5b06bc2d5f8c0680b9f74be14b71051f1642fc9d76d8"
+  },
+  "screenshotsDistributed": false,
+  "screenshotPaths": "Filenames identify private QA evidence only; images are not distributed."
+}
