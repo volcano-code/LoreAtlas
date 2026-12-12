@@ -1,0 +1,41 @@
+.opening { display: flex; gap: 28px; justify-content: center; align-items: center; min-height: 42vh; }
+.tools { gap: 13px; }
+.tools input, .tools select { min-width: 0; font: 13px var(--sans); padding: 10px 8px; margin: 0; }
+.tools select { padding-right: 18px; }
+.jump, .search > div { display: flex; align-items: center; gap: 10px; }
+.jump span, .jump button, .search button { flex-shrink: 0; }
+.jump span, .search p { font-size: 12px; color: var(--muted); }
+.search p, .search select { margin-top: 8px; }
+.sheet { min-width: 0; justify-content: flex-start; }
+.bar, .bar > div { display: flex; align-items: center; }
+.bar { justify-content: space-between; font-size: 13px; color: var(--ink); border-bottom: 1px solid var(--divider); padding: 8px 3%; }
+.bar button { background: transparent; padding: 8px 10px; }
+.bar button[aria-pressed=true] { box-shadow: inset 0 -2px var(--gold); color: var(--gold-light); }
+.bar button:hover:not(:disabled) { background: #c4a66c18; color: var(--accent); }
+.bar > div:last-child { font-variant-numeric: tabular-nums; }
+.bar > div:last-child button { padding-inline: 7px; }
+.bar > div:last-child button:not(:nth-child(2)) { font: 22px/1 var(--serif); }
+.note, .message { font: 13px/1.7 var(--sans); color: var(--accent); padding: 9px 4%; }
+.message { padding-block: 42px; text-align: center; }
+.sheet .content { padding: 0; flex: 1; min-width: 0; }
+.viewport, .text { max-height: 71vh; overflow: auto; }
+.page { position: relative; margin-inline: auto; }
+.page canvas { display: block; width: 100%; height: auto; }
+.selecting { touch-action: none; cursor: crosshair; }
+.highlight, .area { position: absolute; pointer-events: none; background: #d9a43863; outline: 1px solid #a3772f; }
+.area { background: #7b9d9138; outline: 1px dashed #214638; }
+.text { padding: 2em 7%; }
+.sheet .text p { margin-bottom: .35em; }
+.text mark { background: #9c7b3a6b; color: #fff1c9; }
+@media (max-width: 850px) {
+  .tools { align-items: start; }
+  .tools input, .tools select { height: 36px; }
+  .jump, .search > div { gap: 6px; }
+  .viewport, .text { max-height: 64vh; }
+}
+@media (max-width: 640px) {
+  .tools { gap: 8px; }
+  .bar { font-size: 12px; padding: 5px 2%; flex-wrap: wrap; }
+  .bar button, .bar > div:last-child button { padding-inline: 6px; }
+  .text { padding: 1.2em 5%; }
+}

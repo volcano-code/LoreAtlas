@@ -7,6 +7,7 @@ import { compareAnchors, locate, pageAnchor, type Anchor } from "@/lib/reader-an
 import { legacyKey, migrateV1, parseV2, positionKey, storePosition, toggleAnchor, type Position } from "@/lib/reader-position";
 import { parseEpub, type EpubDocument, type EpubPosition } from "@/lib/epub-reader";
 import { useAuth } from "./auth-provider";
+import { PdfReader } from "./pdf-page";
 import { Icon } from "./icon";
 import { Sigil } from "./art";
 import styles from "./local-reader.module.css";
@@ -56,7 +57,8 @@ function restore(book: TextBook, digest: string | null, legacySafe: boolean): Pi
   }
 }
 
-export function LocalReader() {
+export function LocalReader({ sourceFile, onReturn }: { sourceFile?: File; onReturn?: () => void }) {
+  const [pdf, setPdf] = useState<{ file: File; remember: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const [reading, setReading] = useState<Reading | null>(null);
   const [remember, setRemember] = useState(false);
@@ -92,7 +94,11 @@ export function LocalReader() {
 
   useEffect(() => () => { sequence.current++; active.current?.abort(); }, []);
 
-  async function open(file: File) {
+  useEffect(() => {
+    if (sourceFile) void open(sourceFile, false);
+  }, [sourceFile]);
+
+  async function open(file: File, save = remember) {
     const request = ++sequence.current;
     const controller = new AbortController();
     active.current?.abort();
@@ -100,12 +106,17 @@ export function LocalReader() {
     setBusy(true);
     setError("");
     try {
+      if (/\.pdf$/i.test(file.name)) {
+        setBusy(false);
+        setPdf({ file, remember: save });
+        return;
+      }
       const epub = /\.epub$/i.test(file.name) ? await parseEpub(file, controller.signal) : undefined;
       const book = epub
-        ? { ...fromChapters(epub.chapters), fingerprint: remember ? await fingerprint(await file.arrayBuffer()) : null, legacySafe: false }
-        : await readLocalText(file, remember);
+        ? { ...fromChapters(epub.chapters), fingerprint: save ? await fingerprint(await file.arrayBuffer()) : null, legacySafe: false }
+        : await readLocalText(file, save);
       if (request !== sequence.current) return;
-      setPending({ book, epub, remember, title: file.name.replace(/\.(txt|epub)$/i, "") || "本机文稿" });
+      setPending({ book, epub, remember: save, title: file.name.replace(/\.(txt|epub)$/i, "") || "本机文稿" });
     } catch (cause) {
       if (request === sequence.current) {
         setBusy(false);
@@ -117,15 +128,26 @@ export function LocalReader() {
     }
   }
 
+  if (pdf) return <PdfReader file={pdf.file} remember={pdf.remember} onClose={message => {
+    setPdf(null);
+    setRemember(false);
+    setError(message ?? "");
+    if (!message) onReturn?.();
+  }} />;
   if (reading) {
     return <ReaderPages reading={reading} warning={error} onClose={() => {
       setReading(null);
+      onReturn?.();
       setError("");
       window.scrollTo({ top: 0, behavior: "instant" });
     }} />;
   }
+  if (sourceFile) return <div className="container page-container">
+    {error ? <p role="alert">{error}</p> : <p role="status">正在准备阅读…</p>}
+    <button type="button" className="button button-secondary" onClick={onReturn}>返回书库</button>
+  </div>;
   return <div className={`container page-container ${styles.container}`}>
-    <Link className="text-link" href="/shelf">返回我的书架</Link>
+    <Link className="text-link" href="/shelf">返回我的书架</Link>　<Link href="/library" className="text-link">我的私有书库</Link>
     <section className={`${styles.welcome} ${dragging ? styles.target : ""}`} aria-busy={busy}
       onDragOver={event => { event.preventDefault(); setDragging(true); }}
       onDragLeave={event => {
@@ -135,7 +157,7 @@ export function LocalReader() {
         event.preventDefault();
         setDragging(false);
         if (busy) return;
-        if (event.dataTransfer.files.length !== 1) setError("请每次选择一个 TXT 或 EPUB 文件。");
+        if (event.dataTransfer.files.length !== 1) setError("请每次选择一个 TXT、EPUB 或 PDF 文件。");
         else void open(event.dataTransfer.files[0]);
       }}>
       <div className={styles.cover} aria-hidden="true">
@@ -152,14 +174,14 @@ export function LocalReader() {
           ? "勾选后只保存文件指纹、阅读位置和书签。下次勾选并打开同一份文件即可续读。共用设备建议不勾选。"
           : auth.status === "loading" ? "正在确认访客身份。你可以直接打开文件临时阅读。"
           : "本机续读仅限访客。当前可临时阅读，关闭文件后不保留阅读记录。"}</p>
-        <input type="file" hidden ref={input} accept=".txt,.epub,text/plain,application/epub+zip" aria-label="选择 TXT 或 EPUB 文件"
+        <input type="file" hidden ref={input} accept=".txt,.epub,.pdf,application/pdf,text/plain,application/epub+zip" aria-label="选择 TXT、EPUB 或 PDF 文件"
           onChange={event => {
             const file = event.target.files?.[0];
             event.target.value = "";
             if (file) void open(file);
           }} />
         <button type="button" className="button button-primary" onClick={() => input.current?.click()} disabled={busy}>
-          <Icon name="book" size={18} />{busy ? (pending ? "正在确认访客身份…" : "正在分章…") : "打开 TXT 或 EPUB 文件"}
+          <Icon name="book" size={18} />{busy ? (pending ? "正在确认访客身份…" : "正在分章…") : "打开 TXT、EPUB 或 PDF 文件"}
         </button>
         {busy && <button type="button" className="inline-button" onClick={() => {
           sequence.current++;
@@ -167,7 +189,7 @@ export function LocalReader() {
           setPending(null);
           setBusy(false);
         }}>取消打开</button>}
-        <p className={styles.hint}>{dragging ? "松开即可打开文件" : "也可拖入 UTF-8 TXT（5 MiB 以内）或未加密的可重排 EPUB（30 MiB 以内）。"}</p>
+        <p className={styles.hint}>{dragging ? "松开即可打开文件" : "也可拖入 UTF-8 TXT（5 MiB）、可重排 EPUB（30 MiB）或 PDF（100 MiB，1000 页以内）。仅支持未加密文件。"}</p>
         {error && <p role="alert" className={styles.warning}>{error}</p>}
       </div>
     </section>

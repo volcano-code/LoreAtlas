@@ -3,6 +3,7 @@
   "version": "0.7.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/prepare-standalone.mjs --pdf-assets",
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build && node scripts/prepare-standalone.mjs",
     "start": "node scripts/start.mjs",
@@ -11,6 +12,7 @@
   },
   "dependencies": {
     "next": "16.4.6",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "saxes": "6.0.0"

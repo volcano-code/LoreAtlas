@@ -140,6 +140,13 @@ jobs:
         run: docker compose up --build --detach --wait --wait-timeout 180
       - name: Verify same-release services and both frontend proxy routes
         run: python3 scripts/deploy.py status --json --output "$COMPOSE_REPORTS/status.json"
+      - name: Verify bundled PDF worker and Chinese character map through the production server
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("apps/web/package.json"))["dependencies"]["pdfjs-dist"])')
+          for asset in pdf.worker.min.mjs cmaps/Adobe-GB1-UCS2.bcmap; do
+            curl --fail --silent --show-error --max-time 10 "http://127.0.0.1:3000/pdfjs/$version/$asset" -o "$RUNNER_TEMP/pdf-asset"
+            test -s "$RUNNER_TEMP/pdf-asset"
+          done
       - name: Exercise backup and new-database restoration through Compose
         run: python3 scripts/backup_restore_smoke.py --transport compose --output "$COMPOSE_REPORTS/drill"
       - name: Stop this isolated Compose stack without deleting its volume
