@@ -1,12 +1,11 @@
-> **2026-12-12 Work 交接：完整源码已恢复，图谱功能待集成验收。** 已补齐原始 v0.7.0 的 187 个缺失文件并保留图谱改动；本日 114 项局部测试通过。Graph OpenAPI、后端、构建与浏览器验收仍待完成。请先阅读 [交接状态与首轮任务](docs/phase0/IMPORT_RESTORED_20261212.md)。下方原 M7 README 描述历史版本能力，不代表本次交接已完整验收。
-
 # LoreAtlas · 战锤中文阅读档案
 
 一个把小说书目、人物／派系检索、可解释推荐和阅读进度连接起来的全栈项目。
-本版本为 **Milestone 7 / v0.7.0**：在已有条件 Agent、阅读计划和持久推荐任务基础上，补齐依赖就绪、启动时队列保护、本机部署诊断和数据库备份恢复。下一步是在你的电脑上完成 Docker Compose 的实际部署验收。
+本版本为 **Milestone 7 / v0.7.0**：在已有条件 Agent、阅读计划和持久推荐任务基础上，补齐依赖就绪、启动时队列保护、本机部署诊断和数据库备份恢复。书目图谱沿用现有目录数据和来源，详见[图谱接口与边界](docs/graph-contract.md)。
 
 ## 当前可用
 
+- 从导航或作品详情进入 `/graph`，选择人物或派系、世界背景与展开深度，查看关联作品和逐条来源。可直接打开[荷鲁斯的 30K 图谱](http://localhost:3000/graph?entity=horus-lupercal&category=30k&depth=2)。第二层展示同一本书中的其他人物和派系，不推断剧情关系。结果达到上限时页面会提示截断。
 - 修复 API 镜像引用旧版 JAR 的构建阻断；三个应用镜像具备健康检查，Compose 按依赖就绪启动。
 - Java 区分进程存活与数据库／表结构就绪；Agent 检查同版本目录依赖；探测有大小、并发和时间限制。
 - 后台 worker 在每次 Java 启动后先等 Agent 就绪，再认领 queued，避免全栈启动竞态误耗任务。
@@ -41,7 +40,7 @@
 - 推荐页面展示策略、实际规划器、调用次数、执行轨迹、来源依据与排序分数，分数明确不等于置信度。
 - M4 的 30 部语料与 34 个 provisional 查询 / qrels 独立冻结，逐项比较五策略并记录 nDCG／Recall／MRR 与约束违规。首次失败和 held-out 曝光记录保留，M5、M6 复跑作为回归检查。
 - 新增人工标注准备、双人复核、分歧裁决、冻结与评分工具；模板不预填相关性答案，当前尚无真实完成的独立标注或新盲测。
-- Java 43 项、Python 5 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
+- Java 44 项、Python 5 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
 - 本地／真实 PostgreSQL 后端测试、Python 工作流测试、前端检查和浏览器回归脚本。
 
 ## 当前数据与能力范围
@@ -85,9 +84,9 @@ python3 scripts/deploy.py status
 管理员凭据为生成的 `.env` 中 `LOREATLAS_ADMIN_TOKEN`；页面只保留在内存中，不保存到 localStorage。
 不要把 `.env` 提交到版本控制。关闭使用 `docker compose down`；除非明确需要清空数据，不要加 `-v`。
 
-完整步骤、健康接口含义与故障定位见 [本机部署指南](docs/local-deployment.md)，备份和维护恢复见 [备份恢复指南](docs/backup-restore.md)。本轮环境没有 Docker daemon，镜像构建与 Compose 实际启动仍需在你的电脑上验收；裸服务验证和 CI 配置分别记录。
+完整步骤、健康接口含义与故障定位见 [本机部署指南](docs/local-deployment.md)，备份和维护恢复见 [备份恢复指南](docs/backup-restore.md)。CI 的隔离测试不代表已在指定设备上长期部署。
 
-本轮实际通过项、失败项、跳过项及测试数量统一记录在 [M7 验收报告](reports/verification-m7.md)。[M6 验收报告](reports/verification-m6.md)及更早报告保留为历史基线。
+当前提交的检查结果见 [GitHub Actions](https://github.com/volcano-code/LoreAtlas/actions/workflows/ci.yml)。[源码恢复记录](docs/phase0/IMPORT_RESTORED_20261212.md)和 [M7 验收报告](reports/verification-m7.md)保留为历史基线。
 
 ## 不使用 Docker 的开发方式
 
@@ -197,16 +196,16 @@ Java 通过 `LOREATLAS_AGENT_URL` 调用推荐服务，默认 `http://127.0.0.1:
 python3 data/validate_seed.py
 python3 data/validate_routes.py
 python3 -m unittest discover -s data -p 'test_*.py' -v
-python3 scripts/smoke.py --output reports/system-m7-smoke.json
-python3 scripts/account-smoke.py --output reports/account-m7-smoke.json
+python3 scripts/smoke.py --output .runtime/system-smoke.json
+python3 scripts/account-smoke.py --output .runtime/account-smoke.json
 # 需要当前开发实例的 LOREATLAS_ADMIN_TOKEN
-python3 scripts/review-smoke.py --output reports/review-m7-smoke.json
-python3 scripts/reading-plan-smoke.py --output reports/reading-plan-m7-smoke.json
-python3 scripts/retrieval-smoke.py --output reports/retrieval-m7-smoke.json
-python3 scripts/run-smoke.py --output reports/run-m7-smoke.json
+python3 scripts/review-smoke.py --output .runtime/review-smoke.json
+python3 scripts/reading-plan-smoke.py --output .runtime/reading-plan-smoke.json
+python3 scripts/retrieval-smoke.py --output .runtime/retrieval-smoke.json
+python3 scripts/run-smoke.py --output .runtime/run-smoke.json
 ```
 
-根目录还提供 `npm run test:reading-plans` 与 `npm run evaluate:retrieval`；后者默认写入 `reports/retrieval-m7-regression.json`，使用冻结的 M4 语料，不覆盖历史评估报告。
+根目录还提供 `npm run test:reading-plans` 与 `npm run evaluate:retrieval`；后者默认写入 `.runtime/retrieval-regression.json`，使用冻结的 M4 语料，不覆盖历史评估报告。
 
 各服务测试：
 
@@ -219,7 +218,7 @@ uv run --frozen pytest -q
 uv run --frozen python ../../scripts/check-contracts.py
 uv run --frozen pytest -q ../../evaluation/test_metrics.py ../../evaluation/test_review.py
 uv run --frozen pytest -q ../../scripts/test-planner-canary.py
-uv run --frozen python ../../scripts/evaluate-retrieval.py --output ../../reports/retrieval-m7-regression.json
+uv run --frozen python ../../scripts/evaluate-retrieval.py --output ../../.runtime/retrieval-regression.json
 
 # apps/web
 npm run typecheck
@@ -253,18 +252,18 @@ export DATABASE_USER=loreatlas
 npm run test:stack
 ```
 
-脚本要求 18080、18081、18082、3000 端口空闲，并安装 PostgreSQL 16 原生客户端（可设置 `LOREATLAS_PG_BIN`）；若 3000 被其他服务占用，可设置 `LOREATLAS_STACK_WEB_PORT=3300`。脚本拒绝其他数据库名称和继承的 Spring/JVM 配置覆盖。
+脚本要求 18080、18081、18082、3000 端口空闲，并安装 PostgreSQL 16 原生客户端（可设置 `LOREATLAS_PG_BIN`）；若 3000 被其他服务占用，可设置 `LOREATLAS_STACK_WEB_PORT=3300`。脚本拒绝其他数据库名称和继承的 Spring/JVM 配置覆盖。若 18080 已被使用，先用 `CATALOGUE_API_URL=http://127.0.0.1:28080 npm --prefix apps/web run build` 重新构建，再运行 `LOREATLAS_STACK_API_PORT=28080 npm run test:stack`。启动前会核对打包进 Web 的两条代理目标。
 它启动真实三服务，运行 OpenAPI 契约检查、目录／账户／纠错／检索／阅读计划／执行记录六组 HTTP 脚本及浏览器用例，再对自己启动的 Java 进程进行强制终止与重启。它检查原 Cookie 对应的会话、书架、提案、公开历史、保存计划、完成的推荐结果及事件，并验证排队任务恢复、已认领任务过期中断。为形成可复现的在途请求，脚本短暂暂停并恢复自己启动的 Python 服务。该验收显式关闭模型规划，并要求 canary 明确返回 `not_configured` 与零模型调用；这是未配置状态的检查，不是供应商接线成功。
 HTTP 检查使用 Python 开发环境中的 JSON Schema 校验器验证真实响应。独立运行冒烟脚本默认不要求该依赖；设置 `LOREATLAS_VALIDATE_CONTRACTS=1` 并使用 Agent 的虚拟环境即可开启。
 随机管理员凭据只存在于进程内；测试结束关闭自己启动的进程。脚本不清空源库，测试账户会留在专用库；M7 额外创建显式新库，在 worker 关闭的维护实例中验证备份、旧会话撤销、重新登录及书架／计划／结果读回。私有备份位于被 Git 忽略的 `.runtime/backup-verification/`；新恢复库保留供检查。
-阅读计划 HTTP 用例会临时修改一条来源说明以验证过期行为，并在 `finally` 中恢复运行前观察到的目录；导入作业记录会保留。各阶段输出使用 `*-m7-*` 文件名，完整实栈报告写入 `reports/stack-m7-verification.json`，不覆盖既有里程碑报告。运行结果与测试数量以本轮报告为准。
+阅读计划 HTTP 用例会临时修改一条来源说明以验证过期行为，并在 `finally` 中恢复运行前观察到的目录；导入作业记录会保留。每次运行都会在 `.runtime/stack-reports/` 下创建独立目录，并打印其位置。汇总文件为 `stack-verification.json`。可用 `LOREATLAS_STACK_REPORT_DIR` 指定一个尚不存在的新目录，避免覆盖历史报告。
 不要对正式数据库运行测试，也不要将私有运行日志加入源码或 CI 产物。
 
-`.github/workflows/ci.yml` 已配置数据、H2/PostgreSQL、Python、OpenAPI、前端、运维工具、完整实栈，以及单独的真实 Docker 构建／Compose 就绪／备份恢复任务。在连接远程仓库前，它还没有在 GitHub Actions 上运行。
+`.github/workflows/ci.yml` 已配置数据、H2/PostgreSQL、Python、OpenAPI、前端、运维工具、完整实栈，以及单独的真实 Docker 构建／Compose 就绪／备份恢复任务。Compose 只上传本次的诊断、状态与脱敏演练报告，私有归档和数据库名称清单保留在隔离环境。
 
 ## OpenAPI
 
-`docs/openapi/catalogue.json` 描述 Java 的 43 项业务操作，包含存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 5 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
+`docs/openapi/catalogue.json` 描述 Java 的 44 项业务操作，包含书目图谱、存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 5 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
 可直接导入支持 OpenAPI 的客户端工具。生成与核对方法见 [docs/api-contracts.md](docs/api-contracts.md)。
 Java 文件当前随源码分发，未新增在线 Swagger UI；Python 仍提供自身的 `/openapi.json`。
 
@@ -281,4 +280,4 @@ Java 文件当前随源码分发，未新增在线 Swagger UI；Python 仍提供
 
 优先完成指定供应商的真实模型 canary、由实际独立读者完成的双人标注与新的未见评估集，再扩充有来源的书目、人物别名和跨系列阅读依赖。人工复核工具已具备准备、比较和冻结能力，真实审阅工作仍待完成。
 来源的 `embedding` 与 `llmContext` 仍全部为 false；后续向量检索、来源上下文生成或神经重排必须先具备相应可用数据，不能直接使用已有来源整页。
-后续可推进有权限的数据索引与个人审核员角色；M7 已补齐本机部署诊断和恢复流程，当前尚无异步索引／outbox、远程 CI 运行或公网部署的验收证据。M6 已实现持久运行记录与 SSE；实际容量和吞吐量仍需专门压测。
+后续可推进有权限的数据索引与个人审核员角色；M7 已补齐本机部署诊断和恢复流程，当前尚无异步索引／outbox 或公网部署的验收证据。M6 已实现持久运行记录与 SSE；实际容量和吞吐量仍需专门压测。

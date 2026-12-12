@@ -131,8 +131,8 @@ class RunningService:
 
 class RestartProbe:
     """Keep the same opaque cookie only in memory across a real Java process restart."""
-    def __init__(self, base=API):
-        self.base = base
+    def __init__(self, base=None):
+        self.base = base or API
         self.cookies = http.cookiejar.CookieJar()
         self.client = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.cookies))
         self.csrf = None
@@ -360,8 +360,7 @@ class ApplicationRestoreProbe:
                 "proposalAndPublicHistoryUnchanged": True, "completedResultAndEventsUnchanged": True,
                 "sessionsRevoked": result["sessionsRevoked"], "privateBackupExcludedFromRelease": True,
                 "restoredBackgroundExecutionEnabled": False, "targetRetainedForInspection": True,
-                "activeTaskRestoreTransitionCheckedHere": False,
-                "activeTaskTransitionEvidence": "backup-restore-m7-native.json (database-level exercise)"}
+                "activeTaskRestoreTransitionCheckedHere": False}
 
 
 class CrashRunProbe:
@@ -520,15 +519,36 @@ def ensure_port_free(port: int):
             raise RuntimeError(f"Port {port} is occupied; stop your own development service before verification")
 
 
-def verify(report: dict) -> int:
-    global WEB
-    selected_port = os.environ.get("LOREATLAS_STACK_WEB_PORT", "3000")
-    if (not selected_port.isascii() or not selected_port.isdecimal()
-            or not 1024 <= int(selected_port) <= 65535 or int(selected_port) in {18080, 18081, 18082}):
-        raise RuntimeError("LOREATLAS_STACK_WEB_PORT must be an available unprivileged web port")
-    web_port = int(selected_port)
-    WEB = "http://127.0.0.1:" + str(web_port)
-    report["webPort"] = web_port
+def stack_port(name: str, default: int) -> int:
+    value = os.environ.get(name, str(default))
+    if not (value.isascii() and value.isdecimal() and len(value) <= 5 and 1024 <= int(value) <= 65535):
+        raise RuntimeError(f"{name} must be an available unprivileged port")
+    return int(value)
+
+
+def check_web_proxies(standalone: Path):
+    # Next embeds these destinations at build time. A stale build could send
+    # account and administrator test traffic outside the isolated stack.
+    try:
+        manifest = json.loads((standalone / ".next/routes-manifest.json").read_text())
+        rewrites = manifest["rewrites"]
+        targets = [(rule["source"], rule["destination"]) for group in rewrites.values() for rule in group]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        raise RuntimeError("Rebuild the production frontend to verify its proxy destinations") from None
+    if targets != [("/api/v1/:path*", API + "/api/v1/:path*"), ("/agent/v1/:path*", AGENT + "/v1/:path*")]:
+        raise RuntimeError(f"Rebuild apps/web with CATALOGUE_API_URL={API} and AGENT_API_URL={AGENT}")
+
+
+def verify(report: dict, reports: Path) -> int:
+    global API, WEB
+    api_port = stack_port("LOREATLAS_STACK_API_PORT", 18080)
+    web_port = stack_port("LOREATLAS_STACK_WEB_PORT", 3000)
+    ports = (api_port, 18081, 18082, web_port)
+    if len(set(ports)) != len(ports):
+        raise RuntimeError("Stack verification requires distinct API, Agent, restore and web ports")
+    API = f"http://127.0.0.1:{api_port}"
+    WEB = f"http://127.0.0.1:{web_port}"
+    report.update(apiPort=api_port, webPort=web_port)
     unsafe = {key for key in os.environ if key.startswith(("SPRING_", "CATALOGUE_", "ACCOUNT_"))}
     unsafe.update(key for key in ("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS") if key in os.environ)
     if unsafe:
@@ -538,14 +558,16 @@ def verify(report: dict) -> int:
     if (not database.startswith("jdbc:postgresql://") or parsed.path != "/loreatlas_e2e"
             or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment):
         raise RuntimeError("Set DATABASE_URL to a PostgreSQL JDBC URL with database loreatlas_e2e and no query options")
-    for port in (18080, 18081, 18082, web_port):
+    for port in ports:
         ensure_port_free(port)
     version = json.loads((ROOT / "package.json").read_text())["version"]
     report["executionRelease"] = version
     jar = ROOT / f"apps/api/target/catalogue-api-{version}.jar"
     python = ROOT / "apps/agent/.venv/bin/python"
-    if not jar.is_file() or not python.is_file() or not (ROOT / "apps/web/.next/standalone/server.js").is_file():
+    standalone = ROOT / "apps/web/.next/standalone"
+    if not jar.is_file() or not python.is_file() or not (standalone / "server.js").is_file():
         raise RuntimeError("Build apps/api and apps/web, and run uv sync --frozen in apps/agent before verification")
+    check_web_proxies(standalone)
     java, node, npm = shutil.which("java"), shutil.which("node"), shutil.which("npm")
     if not all((java, node, npm)):
         raise RuntimeError("Java 21, Node.js and npm must be available on PATH")
@@ -572,11 +594,11 @@ def verify(report: dict) -> int:
         "LOREATLAS_WEB_HOST": "127.0.0.1",
         "SERVER_ADDRESS": "127.0.0.1",
         "NEXT_TELEMETRY_DISABLED": "1",
-        "LOREATLAS_E2E_REPORT": "reports/browser-m7-tests.json",
+        "LOREATLAS_E2E_REPORT": str(reports / "browser-tests.json"),
         "LOREATLAS_VALIDATE_CONTRACTS": "1",
     })
     services = [
-        RunningService("api", [java, "-jar", str(jar)], ROOT / "apps/api", {**env, "PORT": "18080"}),
+        RunningService("api", [java, "-jar", str(jar)], ROOT / "apps/api", {**env, "PORT": str(api_port)}),
         RunningService("agent", [str(python), "-m", "uvicorn", "loreatlas_agent.api:app", "--host", "127.0.0.1", "--port", "18081"], ROOT / "apps/agent", env),
         RunningService("web", [node, "scripts/start.mjs"], ROOT / "apps/web", {**env, "PORT": str(web_port)}),
     ]
@@ -592,29 +614,24 @@ def verify(report: dict) -> int:
         services[2].start()
         services[2].ready(WEB)
         report["startupQueueBarrier"] = startup_probe.verify_after_agent()
-        status_path = ROOT / ".runtime/stack-verification" / ("status-" + secrets.token_hex(12) + ".json")
-        run_check([str(python), "scripts/deploy.py", "status", "--web-port", str(web_port), "--json", "--output",
-                   str(status_path)], env, 30)
-        # The diagnostic CLI intentionally refuses overwrite. The harness owns
-        # this published report and stages each invocation at a new private path.
-        (ROOT / "reports/deployment-m7-status.json").write_bytes(status_path.read_bytes())
-        for command, timeout in (
-            ([str(python), "scripts/check-contracts.py"], 90),
-            ([str(python), "scripts/smoke.py", "--output", "reports/system-m7-smoke.json"], 180),
-            ([str(python), "scripts/account-smoke.py", "--origin", WEB, "--output", "reports/account-m7-smoke.json"], 180),
-            ([str(python), "scripts/review-smoke.py", "--origin", WEB, "--output", "reports/review-m7-smoke.json"], 180),
-            ([str(python), "scripts/retrieval-smoke.py", "--output", "reports/retrieval-m7-smoke.json"], 180),
-            ([str(python), "scripts/reading-plan-smoke.py", "--output", "reports/reading-plan-m7-smoke.json"], 180),
-            ([str(python), "scripts/run-smoke.py", "--web", WEB, "--output", "reports/run-m7-smoke.json"], 180),
-            ([npm, "run", "test:e2e"], 600),
+        run_check([str(python), "scripts/deploy.py", "status", "--api-port", str(api_port),
+                   "--web-port", str(web_port), "--json", "--output", str(reports / "deployment-status.json")], env, 30)
+        run_check([str(python), "scripts/check-contracts.py"], env, 90)
+        for name, script, options in (
+            ("system", "smoke.py", ["--agent", AGENT]),
+            ("account", "account-smoke.py", ["--origin", WEB]),
+            ("review", "review-smoke.py", ["--origin", WEB]),
+            ("retrieval", "retrieval-smoke.py", ["--agent", AGENT]),
+            ("reading-plan", "reading-plan-smoke.py", ["--web", WEB]),
+            ("run", "run-smoke.py", ["--web", WEB, "--agent", AGENT]),
         ):
-            run_check(command, env, timeout)
-            if "--output" in command:
-                output = ROOT / command[command.index("--output") + 1]
-                result = json.loads(output.read_text())
-                result["executionRelease"] = version
-                output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-        canary_path = ROOT / "reports/planner-canary-m7.json"
+            output = reports / f"{name}-smoke.json"
+            run_check([str(python), f"scripts/{script}", "--api", API, *options, "--output", str(output)], env, 180)
+            result = json.loads(output.read_text())
+            result["executionRelease"] = version
+            output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+        run_check([npm, "run", "test:e2e"], env, 600)
+        canary_path = reports / "planner-canary.json"
         run_check([str(python), "scripts/planner-canary.py", "--output", str(canary_path)],
                   env, 45, expected_exit=2)
         canary = json.loads(canary_path.read_text())
@@ -668,16 +685,19 @@ def verify(report: dict) -> int:
 
 
 def main() -> int:
-    reports = ROOT / "reports"
-    reports.mkdir(exist_ok=True)
-    # These files describe this invocation only, even if a preflight check fails.
-    for name in ("system-m7-smoke.json", "account-m7-smoke.json", "review-m7-smoke.json", "browser-m7-tests.json", "retrieval-m7-smoke.json", "stack-m7-verification.json", "reading-plan-m7-smoke.json", "planner-canary-m7.json", "run-m7-smoke.json", "deployment-m7-status.json"):
-        (reports / name).unlink(missing_ok=True)
+    # A failed preflight must never remove or publish a previous invocation's evidence.
+    default = ROOT / ".runtime/stack-reports" / secrets.token_hex(10)
+    reports = Path(os.environ.get("LOREATLAS_STACK_REPORT_DIR", default)).absolute()
+    try:
+        reports.mkdir(parents=True, exist_ok=False, mode=0o700)
+    except OSError:
+        raise RuntimeError("Provide a new, writable directory for LOREATLAS_STACK_REPORT_DIR") from None
+    print(f"Stack reports: {reports}", flush=True)
     report = {"checkedAt": dt.datetime.now(dt.UTC).isoformat(), "kind": "real-postgresql-three-service-stack", "passed": False}
     try:
-        return verify(report)
+        return verify(report, reports)
     finally:
-        (reports / "stack-m7-verification.json").write_text(json.dumps(report, indent=2) + "\n")
+        (reports / "stack-verification.json").write_text(json.dumps(report, indent=2) + "\n")
 
 
 if __name__ == "__main__":

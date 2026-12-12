@@ -130,18 +130,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Set a fresh output directory for this attempt
+        run: echo "COMPOSE_REPORTS=$RUNNER_TEMP/compose-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - name: Generate this runner's private local configuration
         run: python3 scripts/configure.py
       - name: Diagnose the actual Docker daemon and local prerequisites
-        run: python3 scripts/deploy.py doctor --json --output reports/deployment-m7-compose-doctor.json
+        run: python3 scripts/deploy.py doctor --json --output "$COMPOSE_REPORTS/doctor.json"
       - name: Build the real Dockerfiles and wait for the full dependency chain
         run: docker compose up --build --detach --wait --wait-timeout 180
       - name: Verify same-release services and both frontend proxy routes
-        run: python3 scripts/deploy.py status --json --output reports/deployment-m7-compose-status.json
+        run: python3 scripts/deploy.py status --json --output "$COMPOSE_REPORTS/status.json"
       - name: Exercise backup and new-database restoration through Compose
-        run: |
-          python3 scripts/backup_restore_smoke.py --transport compose --output "$RUNNER_TEMP/loreatlas-backup-drill"
-          cp "$RUNNER_TEMP/loreatlas-backup-drill/report.json" reports/backup-restore-m7-compose.json
+        run: python3 scripts/backup_restore_smoke.py --transport compose --output "$COMPOSE_REPORTS/drill"
       - name: Stop this isolated Compose stack without deleting its volume
         if: always()
         run: docker compose down
@@ -151,9 +151,9 @@ jobs:
           name: compose-sanitized-verification
           if-no-files-found: ignore
           path: |
-            reports/deployment-m7-compose-doctor.json
-            reports/deployment-m7-compose-status.json
-            reports/backup-restore-m7-compose.json
+            ${{ env.COMPOSE_REPORTS }}/doctor.json
+            ${{ env.COMPOSE_REPORTS }}/status.json
+            ${{ env.COMPOSE_REPORTS }}/drill/report.json
 
   full-stack:
     runs-on: ubuntu-24.04
@@ -217,18 +217,9 @@ jobs:
           DATABASE_USER: loreatlas
           DATABASE_PASSWORD: ci-only-ephemeral-password
           LOREATLAS_PG_BIN: /usr/lib/postgresql/16/bin
+          LOREATLAS_STACK_REPORT_DIR: ${{ runner.temp }}/stack-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v4
         if: ${{ always() && steps.verify_stack.outcome != 'skipped' && steps.verify_stack.outcome != '' }}
         with:
           name: full-stack-verification
-          path: |
-            reports/system-m7-smoke.json
-            reports/account-m7-smoke.json
-            reports/review-m7-smoke.json
-            reports/retrieval-m7-smoke.json
-            reports/reading-plan-m7-smoke.json
-            reports/run-m7-smoke.json
-            reports/planner-canary-m7.json
-            reports/browser-m7-tests.json
-            reports/stack-m7-verification.json
-            reports/deployment-m7-status.json
+          path: ${{ runner.temp }}/stack-${{ github.run_id }}-${{ github.run_attempt }}/*.json

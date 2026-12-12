@@ -1,6 +1,6 @@
 # M7 本机部署与运行诊断
 
-本指南面向 v0.7.0 的本机开发部署。需要在你的电脑上执行一次真实的 Docker 构建、启动和浏览器验收，才能把“本机部署通过”记入项目经历。源码中的配置检查、裸服务测试和 CI 定义各自记录结果，不能代替这一步。当前执行证据见 [M7 验收报告](../reports/verification-m7.md)。
+本指南面向 v0.7.0 的本机开发部署。需要在你的电脑上执行一次真实的 Docker 构建、启动和浏览器验收，才能把“本机部署通过”记入项目经历。源码中的配置检查、裸服务测试和 CI 定义各自记录结果，不能代替这一步。历史执行证据见 [M7 验收报告](../reports/verification-m7.md)。
 
 ## 1. 准备环境
 
@@ -119,6 +119,15 @@ python3 scripts/deploy.py status
 ## 7. 开发回归的边界
 
 `scripts/verify-stack.py` 面向专用 `loreatlas_e2e` 测试库，会创建合成账号和任务、执行纠错验收、暂停 Agent、强制结束并重启它自己启动的 Java，还会创建新的恢复验证数据库。它要求原生 PostgreSQL 16 客户端，可通过 `LOREATLAS_PG_BIN` 指定目录。若 3000 被其他服务占用，可设置验收专用 `LOREATLAS_STACK_WEB_PORT=3300`；它会同步调整浏览器、Origin 与代理检查的目标，不修改 Docker 部署默认端口。不要把这组测试指向你的日常数据卷。
+
+在独立检出目录运行 `(cd apps/agent && uv sync --frozen --python 3.12)`。完成构建和专用数据库配置后，`npm run test:stack` 会使用该虚拟环境校验真实响应。若 18080 已占用，需在构建阶段同时指定代理目标：
+
+```bash
+CATALOGUE_API_URL=http://127.0.0.1:28080 npm --prefix apps/web run build
+LOREATLAS_STACK_API_PORT=28080 npm run test:stack
+```
+
+验收程序会核对生产构建内的代理地址，避免测试请求误发给其他服务。默认在 `.runtime/stack-reports/` 下逐次新建目录，预检失败也会记录 `passed=false`。可用 `LOREATLAS_STACK_REPORT_DIR` 指定一个尚不存在的报告目录。
 
 完整栈检查包括真实 HTTP、浏览器、启动队列、SIGKILL 恢复、备份后的会话撤销与维护实例读回。`scripts/backup_restore_smoke.py` 还会在随机命名的专用新库中验证损坏归档、非法任务历史、现有目标保护和恢复事务回滚；输出目录包含私有归档，仅其中的脱敏 `report.json` 可用于分享。
 
