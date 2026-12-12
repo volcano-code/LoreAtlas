@@ -12,18 +12,39 @@
       "GET /api/v1/works/{id}": {"operationId": "workDetail", "inputs": {"path:id": true}, "responses": ["200", "400", "404", "500"]},
       "GET /api/v1/entities": {"operationId": "findEntities", "inputs": {"query:q": false, "query:category": false}, "responses": ["200", "400", "500"]},
       "GET /api/v1/sources": {"operationId": "sources", "inputs": {}, "responses": ["200", "400", "500"]},
-      "POST /api/v1/admin/imports": {"operationId": "importDataset", "inputs": {"header:Idempotency-Key": false, "body": true}, "responses": ["200", "400", "401", "409", "413", "415", "500", "503"]},
+      "POST /api/v1/admin/imports": {"operationId": "importDataset", "inputs": {"header:Idempotency-Key": false, "body": true}, "responses": ["200", "400", "401", "409", "413", "415", "500", "503"], "bodyFields": {
+        "$": {"schemaVersion": true, "datasetVersion": true, "sources": true, "entities": true, "works": true},
+        "$.sources[]": {"id": true, "title": true, "url": true, "sourceType": true, "checkedAt": true, "permissions": true, "notes": true},
+        "$.sources[].permissions": {"metadata": true, "embedding": true, "llmContext": true, "fullText": true},
+        "$.entities[]": {"id": true, "name": true, "englishName": true, "type": true, "aliases": true, "categories": true},
+        "$.works[]": {"id": true, "title": true, "chineseTitle": true, "chineseTitleStatus": true, "category": true, "author": true, "series": true, "sequence": true, "kind": true, "year": true, "intro": true, "introStatus": true, "aliases": true, "verifiedChinese": true, "siteReadable": true, "sourceIds": true, "entities": true, "editions": true},
+        "$.works[].entities[]": {"entityId": true, "role": true, "evidenceIds": true, "reviewStatus": true},
+        "$.works[].editions[]": {"id": true, "language": true, "title": true, "publisher": true, "translator": true, "isbn": true, "verification": true, "sourceIds": true, "access": true, "url": true}
+      }},
       "GET /api/v1/admin/imports": {"operationId": "importHistory", "inputs": {}, "responses": ["200", "400", "401", "500", "503"]},
       "GET /api/v1/auth/session": {"operationId": "currentSession", "inputs": {}, "responses": ["200", "400", "500"]},
-      "POST /api/v1/auth/register": {"operationId": "register", "inputs": {"header:Origin": true, "body": true}, "responses": ["201", "400", "401", "403", "409", "413", "415", "429", "500"]},
-      "POST /api/v1/auth/login": {"operationId": "login", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "409", "413", "415", "429", "500"]},
+      "POST /api/v1/auth/register": {"operationId": "register", "inputs": {"header:Origin": true, "body": true}, "responses": ["201", "400", "401", "403", "409", "413", "415", "429", "500"], "bodyFields": {
+        "$": {"username": true, "password": true, "displayName": false}
+      }},
+      "POST /api/v1/auth/login": {"operationId": "login", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "409", "413", "415", "429", "500"], "bodyFields": {
+        "$": {"username": true, "password": true}
+      }},
       "POST /api/v1/auth/logout": {"operationId": "logout", "inputs": {"header:Origin": true}, "responses": ["204", "400", "403", "413", "500"]},
       "GET /api/v1/me/shelf": {"operationId": "myShelf", "inputs": {}, "responses": ["200", "400", "401", "500"]},
-      "PUT /api/v1/me/shelf/{workId}": {"operationId": "putShelfItem", "inputs": {"path:workId": true, "header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"]},
+      "PUT /api/v1/me/shelf/{workId}": {"operationId": "putShelfItem", "inputs": {"path:workId": true, "header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"], "bodyFields": {
+        "$": {"status": true, "expectedVersion": true}
+      }},
       "DELETE /api/v1/me/shelf/{workId}": {"operationId": "deleteShelfItem", "inputs": {"path:workId": true, "header:Origin": true, "query:expectedVersion": true}, "responses": ["204", "400", "401", "403", "404", "409", "500"]},
-      "POST /api/v1/me/shelf/import": {"operationId": "importShelf", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"]},
-      "POST /api/v1/me/recommendations": {"operationId": "accountRecommendations", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "413", "415", "422", "500", "502", "503", "504"]},
-      "POST /api/v1/me/recommendation-runs": {"operationId": "createRecommendationRun", "inputs": {"header:Origin": true, "header:Idempotency-Key": true, "body": true}, "responses": ["202", "400", "401", "403", "409", "413", "415", "422", "429", "500", "503"]},
+      "POST /api/v1/me/shelf/import": {"operationId": "importShelf", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"], "bodyFields": {
+        "$": {"items": true},
+        "$.items[]": {"workId": true, "status": true}
+      }},
+      "POST /api/v1/me/recommendations": {"operationId": "accountRecommendations", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "413", "415", "422", "500", "502", "503", "504"], "bodyFields": {
+        "$": {"query": true, "category": false, "entityId": false, "chineseOnly": false, "excludeWorkIds": false, "limit": false, "excludeRead": false, "strategy": false}
+      }},
+      "POST /api/v1/me/recommendation-runs": {"operationId": "createRecommendationRun", "inputs": {"header:Origin": true, "header:Idempotency-Key": true, "body": true}, "responses": ["202", "400", "401", "403", "409", "413", "415", "422", "429", "500", "503"], "bodyFields": {
+        "$": {"query": true, "category": false, "entityId": false, "chineseOnly": false, "excludeWorkIds": false, "limit": false, "excludeRead": false, "strategy": false}
+      }},
       "GET /api/v1/me/recommendation-runs": {"operationId": "myRecommendationRuns", "inputs": {"query:limit": false, "query:offset": false}, "responses": ["200", "400", "401", "500"]},
       "GET /api/v1/me/recommendation-runs/{id}": {"operationId": "myRecommendationRun", "inputs": {"path:id": true}, "responses": ["200", "400", "401", "404", "500"]},
       "DELETE /api/v1/me/recommendation-runs/{id}": {"operationId": "deleteRecommendationRun", "inputs": {"path:id": true, "header:Origin": true}, "responses": ["204", "400", "401", "403", "404", "409", "500"]},
@@ -32,27 +53,43 @@
       "GET /api/v1/me/recommendation-runs/{id}/stream": {"operationId": "streamRecommendationRunEvents", "inputs": {"path:id": true, "query:after": false, "header:Last-Event-ID": false}, "responses": ["200", "400", "401", "404", "500", "503"]},
       "GET /api/v1/reading-routes": {"operationId": "readingRoutes", "inputs": {"query:category": false, "query:entity": false}, "responses": ["200", "400", "413", "500"]},
       "GET /api/v1/reading-routes/{id}": {"operationId": "readingRoute", "inputs": {"path:id": true}, "responses": ["200", "400", "404", "409", "413", "500"]},
-      "POST /api/v1/reading-plans/preview": {"operationId": "guestReadingPlan", "inputs": {"body": true}, "responses": ["200", "400", "404", "409", "413", "415", "500"]},
-      "POST /api/v1/me/reading-plans/preview": {"operationId": "accountReadingPlanPreview", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"]},
-      "POST /api/v1/me/reading-plans": {"operationId": "saveReadingPlan", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "422", "500"]},
+      "POST /api/v1/reading-plans/preview": {"operationId": "guestReadingPlan", "inputs": {"body": true}, "responses": ["200", "400", "404", "409", "413", "415", "500"], "bodyFields": {
+        "$": {"routeId": true, "targetWorkId": false, "chineseOnly": false, "completedWorkIds": false}
+      }},
+      "POST /api/v1/me/reading-plans/preview": {"operationId": "accountReadingPlanPreview", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "500"], "bodyFields": {
+        "$": {"routeId": true, "targetWorkId": false, "chineseOnly": false}
+      }},
+      "POST /api/v1/me/reading-plans": {"operationId": "saveReadingPlan", "inputs": {"header:Origin": true, "body": true}, "responses": ["200", "400", "401", "403", "404", "409", "413", "415", "422", "500"], "bodyFields": {
+        "$": {"routeId": true, "targetWorkId": false, "chineseOnly": false, "expectedRevision": true}
+      }},
       "GET /api/v1/me/reading-plans": {"operationId": "myReadingPlans", "inputs": {}, "responses": ["200", "400", "401", "413", "500"]},
       "GET /api/v1/me/reading-plans/{id}": {"operationId": "myReadingPlan", "inputs": {"path:id": true}, "responses": ["200", "400", "401", "404", "413", "500"]},
       "DELETE /api/v1/me/reading-plans/{id}": {"operationId": "deleteReadingPlan", "inputs": {"path:id": true, "header:Origin": true}, "responses": ["204", "400", "401", "403", "404", "500"]},
       "GET /api/v1/works/{id}/review-context": {"operationId": "reviewContext", "inputs": {"path:id": true}, "responses": ["200", "400", "404", "422", "500"]},
       "GET /api/v1/works/{id}/history": {"operationId": "workHistory", "inputs": {"path:id": true, "query:limit": false, "query:offset": false}, "responses": ["200", "400", "404", "422", "500"]},
-      "POST /api/v1/me/corrections": {"operationId": "submitCorrection", "inputs": {"header:Origin": true, "header:Idempotency-Key": true, "body": true}, "responses": ["201", "400", "401", "403", "404", "409", "413", "415", "422", "500"]},
+      "POST /api/v1/me/corrections": {"operationId": "submitCorrection", "inputs": {"header:Origin": true, "header:Idempotency-Key": true, "body": true}, "responses": ["201", "400", "401", "403", "404", "409", "413", "415", "422", "500"], "bodyFields": {
+        "$": {"workId": true, "baseRevision": true, "changes": true, "reason": true, "evidence": true},
+        "$.changes": {"title": false, "author": false, "series": false, "year": false, "intro": false, "aliases": false},
+        "$.evidence[]": {"sourceId": true, "locator": true, "note": true}
+      }},
       "GET /api/v1/me/corrections": {"operationId": "meCorrections", "inputs": {"query:status": false, "query:limit": false, "query:offset": false}, "responses": ["200", "400", "401", "422", "500"]},
       "GET /api/v1/me/corrections/{id}": {"operationId": "meCorrection", "inputs": {"path:id": true}, "responses": ["200", "400", "401", "404", "422", "500"]},
       "GET /api/v1/admin/corrections": {"operationId": "adminCorrections", "inputs": {"query:status": false, "query:limit": false, "query:offset": false}, "responses": ["200", "400", "401", "422", "500", "503"]},
       "GET /api/v1/admin/corrections/{id}": {"operationId": "adminCorrection", "inputs": {"path:id": true}, "responses": ["200", "400", "401", "404", "422", "500", "503"]},
-      "POST /api/v1/admin/corrections/{id}/review": {"operationId": "reviewCorrection", "inputs": {"path:id": true, "body": true}, "responses": ["200", "400", "401", "404", "409", "413", "415", "422", "500", "503"]}
+      "POST /api/v1/admin/corrections/{id}/review": {"operationId": "reviewCorrection", "inputs": {"path:id": true, "body": true}, "responses": ["200", "400", "401", "404", "409", "413", "415", "422", "500", "503"], "bodyFields": {
+        "$": {"decision": true, "note": true}
+      }}
     },
     "agent": {
       "GET /health": {"operationId": "health_health_get", "inputs": {}, "responses": ["200"]},
       "GET /ready": {"operationId": "ready_ready_get", "inputs": {}, "responses": ["200", "503"]},
       "GET /v1/capabilities": {"operationId": "capabilities_v1_capabilities_get", "inputs": {}, "responses": ["200"]},
-      "POST /v1/recommendations": {"operationId": "recommend_v1_recommendations_post", "inputs": {"body": true}, "responses": ["200", "400", "413", "422", "429", "503", "504"]},
-      "POST /v1/recommendations/stream": {"operationId": "recommend_stream_v1_recommendations_stream_post", "inputs": {"body": true}, "responses": ["200", "400", "413", "422", "429"]}
+      "POST /v1/recommendations": {"operationId": "recommend_v1_recommendations_post", "inputs": {"body": true}, "responses": ["200", "400", "413", "422", "429", "503", "504"], "bodyFields": {
+        "$": {"query": true, "category": false, "entityId": false, "chineseOnly": false, "excludeWorkIds": false, "limit": false, "strategy": false}
+      }},
+      "POST /v1/recommendations/stream": {"operationId": "recommend_stream_v1_recommendations_stream_post", "inputs": {"body": true}, "responses": ["200", "400", "413", "422", "429"], "bodyFields": {
+        "$": {"query": true, "category": false, "entityId": false, "chineseOnly": false, "excludeWorkIds": false, "limit": false, "strategy": false}
+      }}
     }
   },
   "migrations": {

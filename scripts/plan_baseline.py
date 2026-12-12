@@ -20,6 +20,35 @@ def baseline(sha):
     return fixed
 
 
+def check_body_fields(document, route, operation, expected):
+    # The handoff has only JSON objects and arrays with local schema references.
+    # Follow the frozen paths, so a new optional subobject can have its own rules.
+    def resolve(schema):
+        seen = set()
+        while "$ref" in schema:
+            ref = schema["$ref"]
+            if ref in seen or not ref.startswith("#/components/schemas/"):
+                raise RuntimeError(f"Unsupported request schema reference: {route}")
+            seen.add(ref)
+            target = document["components"]["schemas"].get(ref.removeprefix("#/components/schemas/"), {})
+            schema = {**target, "required": [*target.get("required", []), *schema.get("required", [])]}
+        return schema
+
+    content = operation["requestBody"].get("content", {})
+    root = resolve(content.get("application/json", {}).get("schema", {}))
+    for path, fields in expected.items():
+        schema = root
+        for step in path.split(".")[1:]:
+            schema = resolve(schema.get("properties", {}).get(step.removesuffix("[]"), {}))
+            if step.endswith("[]"):
+                schema = resolve(schema.get("items", {}))
+        removed = fields.keys() - schema.get("properties", {}).keys()
+        added = {key for key in schema.get("required", []) if not fields.get(key)}
+        if removed or added:
+            raise RuntimeError(f"Request body incompatible: {route} {path}, "
+                               f"removed={sorted(removed)}, newly required={sorted(added)}")
+
+
 def check_operations(document, expected):
     for route, old in expected.items():
         verb, path = route.split()
@@ -38,6 +67,8 @@ def check_operations(document, expected):
         if not old["inputs"].keys() <= inputs.keys() or any(
                 required and not old["inputs"].get(name) for name, required in inputs.items()):
             raise RuntimeError(f"Removed input or added requirement: {route}")
+        if "body" in old["inputs"]:
+            check_body_fields(document, route, operation, old["bodyFields"])
 
 
 def check_migrations(directory, expected):

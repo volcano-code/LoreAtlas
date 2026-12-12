@@ -69,6 +69,34 @@ class PlanBaselineTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "GET /api/v1/graph"):
             check_baseline(self.root)
 
+    def test_request_body_references_and_array_items_cannot_require_new_fields(self):
+        for path, component, route in (
+            (CATALOGUE, "ShelfChange", "PUT /api/v1/me/shelf/"),
+            (CATALOGUE, "ShelfImport", "POST /api/v1/me/shelf/import"),
+            (CATALOGUE, "Edition", "POST /api/v1/admin/imports"),
+            (AGENT, "RecommendationRequest", "POST /v1/recommendations"),
+        ):
+            with self.subTest(component=component):
+                doc = self.read(path)
+                schema = doc["components"]["schemas"][component]
+                if component == "ShelfImport":
+                    schema = schema["properties"]["items"]["items"]
+                schema["properties"]["revision"] = {"type": "string"}
+                self.write(path, doc)
+                check_baseline(self.root)  # Optional additions remain compatible.
+                schema["required"].append("revision")
+                self.write(path, doc)
+                with self.assertRaisesRegex(RuntimeError, route):
+                    check_baseline(self.root)
+                shutil.copyfile(ROOT / path, self.root / path)
+
+    def test_optional_agent_input_cannot_be_promoted_to_required(self):
+        doc = self.read(AGENT)
+        doc["components"]["schemas"]["RecommendationRequest"]["required"].append("strategy")
+        self.write(AGENT, doc)
+        with self.assertRaisesRegex(RuntimeError, "POST /v1/recommendations"):
+            check_baseline(self.root)
+
     def test_metadata_only_even_if_the_exported_schema_is_relaxed(self):
         for field, value in (("siteReadable", True), ("embedding", True), ("llmContext", True),
                              ("fullText", True), ("metadata", False), ("fullText", 0)):
