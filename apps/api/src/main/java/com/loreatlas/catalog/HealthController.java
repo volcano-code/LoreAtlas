@@ -48,6 +48,8 @@ public class HealthController {
               (SELECT use_name FROM document_grant_uses WHERE 1=0),
               (SELECT encrypted_manifest FROM document_uploads WHERE 1=0),
               (SELECT encrypted_bytes FROM document_upload_parts WHERE 1=0),
+              (SELECT encrypted_state FROM reading_states WHERE 1=0),
+              (SELECT request_hash FROM reading_mutations WHERE 1=0),
               (SELECT success FROM flyway_schema_history WHERE 1=0)
             FROM catalogue_lock c
             CROSS JOIN auth_rate_lock a

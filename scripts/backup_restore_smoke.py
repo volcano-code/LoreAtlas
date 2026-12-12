@@ -73,6 +73,10 @@ def document_fixture(statements, account_id, evidence, now):
             "destination": None, "granted_at": now, "expires_at": "2100-01-01T00:00:00Z", "revoked_at": revoked_at}))
         statements.append(insert("document_grant_uses", {"grant_id": grant_id, "use_name": "read"}))
     # Opaque synthetic bytes test preservation and removal, without real keys or book data.
+    statements.append(insert("reading_states", {"account_id": account_id, "revision_id": private_revision_id,
+        "version": 1, "encrypted_state": secrets.token_hex(32)}))
+    statements.append(insert("reading_mutations", {"account_id": account_id, "revision_id": private_revision_id,
+        "mutation_id": str(uuid.uuid4()), "request_hash": secrets.token_hex(32), "applied_version": 1}))
     for committed in (True, False):
         upload_id = str(uuid.uuid4())
         part_hash = hashlib.sha256((digest + ("OWNER" if committed else "draft")).encode()).hexdigest()

@@ -31,7 +31,7 @@ MANIFEST_NAME = "manifest.json"
 REQUIRED_TABLES = ("accounts", "account_sessions", "bookshelf_items", "reading_plans",
                    "recommendation_runs", "recommendation_run_events", "recommendation_dispatch_lock",
                    "document_revisions", "document_grants", "document_grant_uses",
-                   "document_uploads", "document_upload_parts")
+                   "document_uploads", "document_upload_parts", "reading_states", "reading_mutations")
 
 
 class BackupError(Exception):

@@ -296,6 +296,15 @@ public class DocumentImportService {
         return load(row, n);
     }
 
+    byte[] readingManifest(String actor, String revision) {
+        var rows = jdbc.query(COLUMNS + " WHERE revision_id=? AND owner_account_id=?", this::row,revision,actor);
+        if (rows.isEmpty()) throw missing();
+        Row row=rows.getFirst();
+        requireAccess(row);
+        var manifest=jdbc.queryForObject("SELECT encrypted_manifest FROM document_uploads WHERE id=?",byte[].class,row.id);
+        return cipher.decrypt(manifest,row.context("manifest:" + revision));
+    }
+
     private Part load(Row row, int n) {
         int size = row.size(n);
         var parts = jdbc.query("SELECT part_sha256, encrypted_bytes FROM document_upload_parts WHERE upload_id=? AND part_number=?",

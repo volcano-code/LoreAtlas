@@ -262,6 +262,17 @@ def document():
         "received": array(integer(0, 99), 100, unique=True), "revisionId": nullable(uuid),
         "expiresAt": nullable(timestamp), "available": boolean, "workId": nullable(identifier),
         "editionId": nullable(identifier), "grantExpiresAt": nullable(timestamp), "evidenceRef": nullable(evidence)})
+    schemas["ReaderAnchor"] = obj({"spineIndex": integer(0, 1999), "blockId": integer(0, 199999),
+        "graphemeOffset": integer(0, 5242880)})
+    anchor = ref("ReaderAnchor")
+    mark = {"id": uuid, "anchor": anchor}
+    schemas["ReadingState"] = obj({"version": integer(), "anchor": nullable(anchor),
+        "annotations": array(obj({**mark, "kind": enum("bookmark", "note"), "text": nullable(string(2000))}), 500),
+        "deleted": array(uuid, 4096, unique=True)})
+    schemas["ReadingMutation"] = obj({"expectedVersion": integer(), "mutationId": uuid, "anchor": anchor,
+        "changes": array({"oneOf": [obj({**mark, "kind": enum("bookmark")}),
+            obj({**mark, "kind": enum("note"), "text": string(2000, 1)}),
+            obj({"id": uuid, "kind": enum("delete")})]}, 128)})
     schemas["EvidenceInput"] = obj({"sourceId": identifier, "locator": string(300, 1), "note": string(1000, 1)})
     schemas["Evidence"] = obj({"source": ref("Source"), "locator": string(300, 1), "note": string(1000, 1)})
     fingerprint = string(64, 64, pattern="^[a-f0-9]{64}$")
@@ -418,6 +429,21 @@ def document():
     part_response["headers"] = {**part_response["headers"], "X-Part-SHA256": {"schema": digest, "required": True}}
     operation(imports + "/{id}", "delete", "deleteDocumentImport", "Remove an owned import and its parts",
         code=204, security=file_mutation, parameters=[upload_id, file_origin], errors=(401, 403, 404, 409, 503))
+    opt_in = {"consent": {"const": True}}
+    operation(base + "/me/documents/links", "post", "linkReadingState", "Enable synchronization for one revision",
+        obj({"revisionId": uuid}), security=mutation_security, parameters=[origin],
+        body={"oneOf": [obj({**opt_in, "matchKey": digest}), obj({**opt_in, "revisionId": uuid})]},
+        errors=(401, 403, 404, 413, 415, 503), body_limit=65536,
+        description="An account-scoped local file match key only enables position sync. Hosted owner revisions also allow annotations.")
+    reading = base + "/me/documents/{id}/state"
+    operation(reading, "get", "getReadingState", "Read the current position and annotations", ref("ReadingState"),
+        security=session_security, parameters=[upload_id, pinned_read], errors=(401, 403, 404, 503))
+    operation(reading, "put", "saveReadingState", "Save a position and annotation changes at an expected version",
+        ref("ReadingState"), body=ref("ReadingMutation"), security=mutation_security, parameters=[upload_id, origin],
+        errors=(401, 403, 404, 409, 413, 415, 503), body_limit=65536)
+    conflict = doc["paths"][reading]["put"]["responses"]["409"]
+    conflict["description"] = "Current state after a concurrent change, deleted ID or mutation ID conflict."
+    conflict["content"]["application/json"]["schema"] = ref("ReadingState")
     operation(base + "/admin/imports", "post", "importDataset", "Atomically import validated metadata", ref("ImportResult"),
         body=ref("Dataset"), security=admin_security, parameters=[key], errors=(401, 409, 413, 415, 503), body_limit=2097152,
         description="Omitted key defaults to a dataset content hash. Equal key and body replay the previous result. Referenced sources and entities must be included. Omitted works are retained.")
