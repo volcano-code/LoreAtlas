@@ -72,3 +72,14 @@ test("search finds one-based pages and blocks across a document, hashing origina
     assert.equal(result.truncated, false);
   } finally { await session.destroy(); }
 });
+
+test("separated running heads and folios stay outside both columns without losing text or coordinates", async () => {
+  const pages = [[line(35, 570, "Heading"), line(265, 570, "Issue 4"),
+    line(40, 495, "Left A"), line(245, 495, "Right A"),
+    line(40, 470, "Left B"), line(245, 470, "Right B"),
+    line(35, 25, "Series"), line(340, 25, "9")].join("\n")];
+  const page = await readPdfPage(file({ pages }), 1);
+  assert.deepEqual(page.blocks, ["Heading", "Issue 4", "Left A", "Left B", "Right A", "Right B", "Series", "9"]);
+  assert.equal(page.confidence, "low");
+  assert.deepEqual(selectPdfBlocks(page.boxes, { x: .60, y: .14, width: .39, height: .10 }), [4, 5]);
+});

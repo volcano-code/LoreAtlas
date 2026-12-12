@@ -64,13 +64,24 @@ function order(runs: Run[], view: PageViewport, uncertain: boolean): PdfPage {
       }
     }
   }
-  // A clear central gutter suggests columns, even when baselines do not align.
-  // Flag the heuristic instead of presenting inferred order as authoritative.
-  const left = lines.filter(run => run.x + run.width <= view.width * .5);
-  const right = lines.filter(run => run.x >= view.width * .5);
+  // Keep isolated running heads and folios in their original bands. They
+  // often have a gutter of their own and must not interrupt either column.
+  let start = 0, end = lines.length;
+  for (let i = 1; i < lines.length; i++) {
+    const prev = lines[i - 1], next = lines[i];
+    const gap = next.y - prev.y - prev.height;
+    if (gap <= 2 * Math.min(prev.height, next.height)) continue;
+    if (prev.y + prev.height <= .10 * view.height) start = i;
+    if (next.y >= .90 * view.height) { end = i; break; }
+  }
+  // A central gutter suggests columns, even when baselines do not align.
+  // Flag inferred order and keep every block paired with its original box.
+  const body = lines.slice(start, end);
+  const left = body.filter(run => run.x + run.width <= view.width * .5);
+  const right = body.filter(run => run.x >= view.width * .5);
   if (left.length && right.length) {
     uncertain = true;
-    if (left.length + right.length === lines.length) lines.splice(0, lines.length, ...left, ...right);
+    if (left.length + right.length === body.length) lines.splice(start, body.length, ...left, ...right);
   }
   return {
     blocks: lines.map(run => run.text),
