@@ -21,8 +21,30 @@ public class RequestFilter extends OncePerRequestFilter {
         response.setHeader("X-Request-Id",requestId);
         response.setHeader("X-Content-Type-Options","nosniff");
         response.setHeader("Cache-Control","no-store");
+        String path = request.getRequestURI();
+        boolean imports = path.equals("/api/v1/imports") || path.startsWith("/api/v1/imports/");
+        boolean part = imports && "PUT".equals(request.getMethod()) && path.matches("/api/v1/imports/[^/]+/parts/[^/]+");
+        if (imports) {
+            // Reject multipart bodies before the servlet can spool files to disk.
+            String type = String.valueOf(request.getContentType()).split(";", 2)[0].strip().toLowerCase(Locale.ROOT);
+            if (type.startsWith("multipart/") || (part && !type.equals("application/octet-stream"))) {
+                response.setStatus(415);
+                response.setContentType("application/json");
+                mapper.writeValue(response.getOutputStream(), Map.of("error", Map.of("code", "UNSUPPORTED_MEDIA_TYPE",
+                        "message", "Use application/octet-stream for parts and JSON for metadata"), "requestId", requestId));
+                return;
+            }
+        }
         if (Set.of("POST","PUT","PATCH").contains(request.getMethod())) {
-            int maxBody = request.getRequestURI().startsWith("/api/v1/auth/") ? 8*1024
+            // Binary parts are bounded by the upload controller, after authentication.
+            // Never copy their contents into the general JSON request wrapper.
+            if (part) {
+                if (request.getContentLengthLong() > DocumentImportService.PART_SIZE) tooLarge(response, requestId);
+                else chain.doFilter(request, response);
+                return;
+            }
+            int maxBody = imports ? 8*1024
+                    : request.getRequestURI().startsWith("/api/v1/auth/") ? 8*1024
                     : request.getRequestURI().equals("/api/v1/me/corrections") ? 32*1024
                     : request.getRequestURI().startsWith("/api/v1/admin/corrections/") ? 16*1024
                     : request.getRequestURI().equals("/api/v1/me/shelf/import") ? 128*1024

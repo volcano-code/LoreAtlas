@@ -61,6 +61,8 @@ def document_fixture(statements, account_id, evidence, now):
     for scope, revoked_at in (("PUBLIC", None), ("ACCOUNT", None), ("OWNER", "2026-02-01T00:00:00Z")):
         revision_id, grant_id = str(uuid.uuid4()), str(uuid.uuid4())
         grant_ids[scope] = grant_id
+        if scope == "OWNER":
+            private_revision_id = revision_id
         statements.append(insert("document_revisions", {"id": revision_id, "work_id": work_id,
             "edition_id": edition_id, "edition_language": "en", "edition_isbn": None,
             "edition_title": "Synthetic recovery edition", "edition_publisher": None, "edition_translator": None,
@@ -70,6 +72,18 @@ def document_fixture(statements, account_id, evidence, now):
             "account_id": account_id if scope == "ACCOUNT" else None, "evidence_ref": evidence,
             "destination": None, "granted_at": now, "expires_at": "2100-01-01T00:00:00Z", "revoked_at": revoked_at}))
         statements.append(insert("document_grant_uses", {"grant_id": grant_id, "use_name": "read"}))
+    # Opaque synthetic bytes test preservation and removal, without real keys or book data.
+    for committed in (True, False):
+        upload_id = str(uuid.uuid4())
+        part_hash = hashlib.sha256((digest + ("OWNER" if committed else "draft")).encode()).hexdigest()
+        statements.append(insert("document_uploads", {"id": upload_id, "owner_account_id": account_id,
+            "encrypted_title": secrets.token_hex(20), "format": "txt", "byte_length": 12,
+            "content_sha256": part_hash, "evidence_ref": evidence, "grant_expires_at": "2100-01-01T00:00:00Z",
+            "created_at": now, "expires_at": None if committed else "2100-01-01T00:00:00Z",
+            "revision_id": private_revision_id if committed else None,
+            "encrypted_manifest": secrets.token_hex(20) if committed else None}))
+        statements.append(insert("document_upload_parts", {"upload_id": upload_id, "part_number": 0,
+            "part_sha256": part_hash, "encrypted_bytes": secrets.token_hex(20)}))
     return grant_ids["PUBLIC"]
 
 
@@ -222,8 +236,13 @@ def clone_bundle(source, target, replacement=None, update_digest=False):
 def assert_recovered(before, after):
     require(set(before) == set(after), "RECOVERY_TABLE_SET_CHANGED")
     for table in before:
-        if table not in {"account_sessions", "recommendation_runs", "recommendation_run_events", "document_grants"}:
+        if table not in {"account_sessions", "recommendation_runs", "recommendation_run_events", "document_grants",
+                          "document_uploads", "document_upload_parts"}:
             require(before[table] == after[table], "PRESERVED_DATA_CHANGED")
+    retained = [row for row in before["document_uploads"] if row["revision_id"] is not None]
+    ids = {row["id"] for row in retained}
+    parts = [row for row in before["document_upload_parts"] if row["upload_id"] in ids]
+    require(after["document_uploads"] == retained and after["document_upload_parts"] == parts, "RESTORED_UPLOADS_INCORRECT")
     grants = {row["id"]: row for row in after["document_grants"]}
     require(set(grants) == {row["id"] for row in before["document_grants"]}, "GRANT_HISTORY_CHANGED")
     for original in before["document_grants"]:
@@ -299,9 +318,11 @@ def drill(args):
         require({key: restored[key] for key in ("sessionsRevoked", "activeRunsInterrupted", "claimsCleared")} == {
             "sessionsRevoked": 2, "activeRunsInterrupted": 2, "claimsCleared": 2}, "RESTORE_COUNTERS_MISMATCH")
         require(restored.get("documentGrantsRevoked") == 2, "RESTORE_GRANT_COUNTER_MISMATCH")
+        require(restored.get("pendingUploadsRemoved") == 1, "RESTORE_UPLOAD_COUNTER_MISMATCH")
         after = snapshot(pg, names["dst"])
         assert_recovered(before, after)
-        checks += ["all_restored_document_grants_revoked_without_rewriting_history",
+        checks += ["pending_uploads_purged_and_published_bytes_preserved",
+            "all_restored_document_grants_revoked_without_rewriting_history",
             "all_restored_sessions_revoked", "active_runs_interrupted_once_without_replayable_queue",
             "all_claims_cleared_including_cancelled_run", "terminal_results_and_event_prefixes_preserved",
             "accounts_shelves_plans_catalogue_permissions_and_reviews_preserved"]
@@ -338,6 +359,7 @@ def drill(args):
         checks.append("invalid_event_history_rolls_back_entire_quarantine")
     report = {"schemaVersion": 1, "status": "passed", "checksPassed": len(checks), "checks": checks,
         "transport": args.transport, "postgresMajor": 16, "archiveSha256": backed_up["archiveSha256"],
+        "pendingUploadsRemoved": restored["pendingUploadsRemoved"],
         "documentGrantsRevoked": restored["documentGrantsRevoked"],
         "syntheticDataOnly": True, "applicationStarted": False, "modelCallsMadeByTool": 0,
         "replayVerification": "The recovered database contains no queued/running runs; no application worker was started by this DB-layer drill.",

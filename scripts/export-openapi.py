@@ -250,6 +250,18 @@ def document():
     editable = {key: work[key] for key in ("title", "author", "series", "year", "intro", "aliases")}
     schemas["EditableValues"] = obj(editable)
     schemas["Changes"] = obj(editable, [], minProperties=1)
+    digest = string(64, 64, pattern="^[0-9a-f]{64}$")
+    upload = {"title": string(200, 1), "format": enum("txt", "epub", "pdf"),
+              "byteLength": integer(1, 104857600), "sha256": digest}
+    binding = {"workId": identifier, "editionId": identifier}
+    evidence = string(128, 1, pattern="^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
+    start = {**upload, "consent": {"const": True}}
+    schemas["DocumentImport"] = {"oneOf": [obj(start), obj({**start, **binding}),
+        obj({**start, **binding, "evidenceRef": evidence, "expiresAt": timestamp, "allowExport": {"const": True}})]}
+    schemas["DocumentUpload"] = obj({**upload, "uploadId": uuid, "partSize": {"const": 1048576},
+        "received": array(integer(0, 99), 100, unique=True), "revisionId": nullable(uuid),
+        "expiresAt": nullable(timestamp), "available": boolean, "workId": nullable(identifier),
+        "editionId": nullable(identifier), "grantExpiresAt": nullable(timestamp), "evidenceRef": nullable(evidence)})
     schemas["EvidenceInput"] = obj({"sourceId": identifier, "locator": string(300, 1), "note": string(1000, 1)})
     schemas["Evidence"] = obj({"source": ref("Source"), "locator": string(300, 1), "note": string(1000, 1)})
     fingerprint = string(64, 64, pattern="^[a-f0-9]{64}$")
@@ -274,7 +286,7 @@ def document():
 
     doc = {"openapi": "3.1.0", "info": {"title": "LoreAtlas Catalogue and Accounts API",
         "version": json.loads((ROOT / "package.json").read_text())["version"],
-        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness a bibliographic graph and scoped access summaries. No document content. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
+        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness, M8 bibliographic graph and scoped access summaries, M9 private and licensed file imports (docs/document-import.md). Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
         "servers": [{"url": "http://localhost:18080", "description": "Local Java API"},
                     {"url": "http://localhost:3000", "description": "Same-origin frontend proxy"}],
         "security": [], "paths": {}, "components": {"schemas": schemas, "securitySchemes": {
@@ -322,6 +334,12 @@ def document():
         if body is not None:
             op["requestBody"] = {"required": True, "content": {"application/json": {"schema": body}}}
         if body_limit: op["x-max-body-bytes"] = body_limit
+        if path.startswith("/api/v1/imports"):
+            for status_code, message in {"413": "Body, file, processing or storage quota exceeded.",
+                "415": "Expected binary part or JSON import metadata depending on the operation.",
+                "422": "Digest or document validation failed."}.items():
+                if status_code in responses:
+                    responses[status_code]["description"] = message
         doc["paths"].setdefault(path, {})[method] = op
 
     base = "/api/v1"
@@ -367,6 +385,39 @@ def document():
               parameters=[param("q", string(200)), param("category", category)])
     operation(base + "/sources", "get", "sources", "Read registered metadata source records", obj({"items": array(ref("Source"))}))
     key = param("Idempotency-Key", string(128, 1, pattern="^[A-Za-z0-9._:-]+$"), "header")
+    imports = base + "/imports"
+    part_path = imports + "/{id}/parts/{n}"
+    upload_id = param("id", uuid, "path", True)
+    part_params = [upload_id, param("n", integer(0, 99), "path", True)]
+    file_mutation = [*mutation_security, *admin_security]
+    pinned_read = param("X-CSRF-Token", string(), "header",
+        description="Optional session binding for private reads. A changed or missing session is rejected.")
+    file_origin = {**origin, "required": False, "description": "Required with a session cookie."}
+    file_errors = (401, 403, 404, 409, 413, 422, 503)
+    operation(imports, "post", "startDocumentImport", "Start or resume an encrypted import",
+        ref("DocumentUpload"), body=ref("DocumentImport"), security=file_mutation, body_limit=8192,
+        parameters=[file_origin], errors=(*file_errors, 415),
+        description="TXT up to 5 MiB, EPUB 30 MiB, PDF 100 MiB. Personal uploads require consent. "
+            "Administrator uploads additionally require an edition, traceable evidence, future expiry and public export rights.")
+    operation(imports, "get", "listDocumentImports", "List owned imports or available public editions",
+        obj({"items": array(ref("DocumentUpload"), 50)}), parameters=[param("workId", identifier), pinned_read],
+        security=[{}, *session_security, *admin_security], errors=(401, 403, 404, 503),
+        description="Anonymous only with workId. Public lists omit private, pending and unavailable items. "
+            "Only authenticated administrators see evidence references.")
+    binary = {"application/octet-stream": {"schema": string(format="binary")}}
+    operation(part_path, "put", "putDocumentPart", "Store one independently verified zero-based part",
+        ref("DocumentUpload"), security=file_mutation, body_limit=1048576, errors=(*file_errors, 415),
+        parameters=[*part_params, file_origin, param("X-Part-SHA256", digest, "header", True)])
+    doc["paths"][part_path]["put"]["requestBody"] = {"required": True, "content": binary}
+    operation(imports + "/{id}/complete", "post", "completeDocumentImport", "Verify and atomically publish a revision",
+        ref("DocumentUpload"), security=file_mutation, parameters=[upload_id, file_origin], errors=file_errors, body_limit=8192)
+    operation(part_path, "get", "getDocumentPart", "Read one authorized part after publication",
+        security=[{}, *session_security], parameters=[*part_params, pinned_read], errors=(401, 403, 404, 503))
+    part_response = doc["paths"][part_path]["get"]["responses"]["200"]
+    part_response["content"] = binary
+    part_response["headers"] = {**part_response["headers"], "X-Part-SHA256": {"schema": digest, "required": True}}
+    operation(imports + "/{id}", "delete", "deleteDocumentImport", "Remove an owned import and its parts",
+        code=204, security=file_mutation, parameters=[upload_id, file_origin], errors=(401, 403, 404, 409, 503))
     operation(base + "/admin/imports", "post", "importDataset", "Atomically import validated metadata", ref("ImportResult"),
         body=ref("Dataset"), security=admin_security, parameters=[key], errors=(401, 409, 413, 415, 503), body_limit=2097152,
         description="Omitted key defaults to a dataset content hash. Equal key and body replay the previous result. Referenced sources and entities must be included. Omitted works are retained.")

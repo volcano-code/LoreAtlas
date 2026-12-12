@@ -1,14 +1,18 @@
 # OpenAPI 契约与验证
 
-当前分支在 M7 / v0.7.0 的基础上增加书目图谱和文档授权摘要接口，业务端点使用 [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) 描述。
+当前分支在 M7 / v0.7.0 的基础上增加书目图谱、文档授权摘要和分片导入接口，业务端点使用 [OpenAPI 3.1.0](https://spec.openapis.org/oas/v3.1.0.html) 描述。
 
 | 文件 | 内容 | 生成方式 |
 |---|---|---|
-| `openapi/catalogue.json` | Java 共 45 项操作，涵盖目录、完整快照、书目图谱、文档授权摘要、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
+| `openapi/catalogue.json` | Java 共 51 项操作，涵盖目录、完整快照、书目图谱、文档授权摘要、分片导入和取回、账号、书架、管理导入、纠错、审核、公开历史、阅读路线、保存计划与持久运行 | `scripts/export-openapi.py` 显式构建，配套控制器路由与实栈响应检查 |
 | `openapi/agent.json` | Python 5 项业务操作：存活／依赖就绪、能力配置、同步推荐与 NDJSON 执行流 | 从实际 `create_app().openapi()` 导出 |
 
 文件可导入支持 OpenAPI 的 API 客户端。Java 文件当前随源码分发，没有单独托管 Swagger UI；Python 自带 `/openapi.json`，与导出文件来自同一个应用。
 两份导出文件的 `info.version` 均为 `0.7.0`。操作数由提交文件中的 HTTP 方法统计，测试通过数量另由本轮验收报告记录。
+
+## 原件导入和取回
+
+`/api/v1/imports` 下的六项操作与书目管理的 `/api/v1/admin/imports` 隔离。分片 PUT 和 GET 的成功文件内容为 `application/octet-stream`，用 `X-Part-SHA256` 校验。PUT 成功返回 JSON 上传进度。私有列表和原件 GET 可附当前会话的 `X-CSRF-Token` 绑定读取账户。参见[文件合同](document-import.md)。
 
 ## 文档授权摘要
 

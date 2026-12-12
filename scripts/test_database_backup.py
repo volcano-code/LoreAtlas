@@ -23,7 +23,7 @@ class FakePostgres:
     def __init__(self, *, exists=False, restore_error=False):
         self.exists, self.restore_error, self.operations = exists, restore_error, []
         self.quarantine = {"sessionsRevoked": 1, "activeRunsInterrupted": 2, "claimsCleared": 2,
-                           "documentGrantsRevoked": 3}
+                           "documentGrantsRevoked": 3, "pendingUploadsRemoved": 1}
 
     def check_tools(self):
         self.operations.append(("tools",))
@@ -185,12 +185,14 @@ class DatabaseBackupTest(unittest.TestCase):
         self.assertEqual(result["status"], "restored")
         self.assertEqual(result["activeRunsInterrupted"], 2)
         self.assertEqual(result["documentGrantsRevoked"], 3)
+        self.assertEqual(result["pendingUploadsRemoved"], 1)
         self.assertEqual([x[1] for x in pg.operations if x[0] == "query" and x[2] == db.QUARANTINE_SQL],
                          ["new_recovery"])
         self.assertFalse(result["applicationStarted"] or result["automaticReplayEnabled"])
 
     def test_document_tables_are_required_before_backup_or_quarantine(self):
-        for table in ("document_revisions", "document_grants", "document_grant_uses"):
+        for table in ("document_revisions", "document_grants", "document_grant_uses",
+                      "document_uploads", "document_upload_parts"):
             with self.subTest(table=table):
                 self.assertIn(table, db.REQUIRED_TABLES)
                 missing = schema()
@@ -212,10 +214,20 @@ class DatabaseBackupTest(unittest.TestCase):
                 self.assertTrue(error.facts["targetRetained"])
                 self.assertFalse(error.facts["applicationStarted"])
 
+    def test_restore_deletes_only_pending_documents_and_their_parts(self):
+        published, pending = {"id": "published", "revision_id": "rev"}, {"id": "pending", "revision_id": None}
+        part, staging = {"upload_id": "published"}, {"upload_id": "pending"}
+        before = {"document_uploads": [published, pending], "document_upload_parts": [part, staging],
+                  "document_grants": [], "account_sessions": [], "recommendation_runs": [], "recommendation_run_events": []}
+        after = {**before, "document_uploads": [published], "document_upload_parts": [part]}
+        smoke.assert_recovered(before, after)
+        for bad in (before, {**after, "document_upload_parts": []}, {**after, "document_upload_parts": [part, staging]}):
+            self.expect_code("RESTORED_UPLOADS_INCORRECT", smoke.assert_recovered, before, bad)
+
     def test_drill_detects_revived_grants_or_changed_revocation_history(self):
         live = {"id": "live", "revoked_at": None, "scope": "PUBLIC"}
         revoked = {"id": "past", "revoked_at": "2025-04-12", "scope": "ACCOUNT"}
-        before = {"document_grants": [live, revoked], "account_sessions": [],
+        before = {"document_uploads": [], "document_upload_parts": [], "document_grants": [live, revoked], "account_sessions": [],
                   "recommendation_runs": [], "recommendation_run_events": []}
         quarantined = {**live, "revoked_at": "2026-01-20"}
         def restored(*rows):

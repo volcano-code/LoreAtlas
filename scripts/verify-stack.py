@@ -8,8 +8,10 @@ Credentials remain in process memory; service logs are private and ignored by Gi
 """
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import copy
+import hashlib
 import http.cookiejar
 import json
 import os
@@ -25,7 +27,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from contract_support import response_validator
+from contract_support import response_validator, validate_component
 
 ROOT = Path(__file__).resolve().parents[1]
 API = "http://127.0.0.1:18080"
@@ -142,10 +144,16 @@ class RestartProbe:
         headers.update(extra_headers or {})
         if self.csrf:
             headers["X-CSRF-Token"] = self.csrf
-        if body is not None:
-            headers["Content-Type"] = "application/json"
+        if isinstance(body, bytes):
+            headers["Content-Type"] = "application/octet-stream"
+            headers["X-Part-SHA256"] = hashlib.sha256(body).hexdigest()
+            data = body
+        else:
+            if body is not None:
+                headers["Content-Type"] = "application/json"
+            data = json.dumps(body).encode() if body is not None else None
         request = urllib.request.Request(self.base + path,
-                    data=json.dumps(body).encode() if body is not None else None,
+                    data=data,
                     headers=headers, method=method)
         try:
             response = self.client.open(request, timeout=20)
@@ -157,7 +165,21 @@ class RestartProbe:
             payload = response.read(2_000_001)
             if len(payload) > 2_000_000:
                 raise RuntimeError("Persistence probe response exceeds its bound")
+            if response.headers.get_content_type() == "application/octet-stream":
+                if response.headers.get("X-Part-SHA256") != hashlib.sha256(payload).hexdigest():
+                    raise RuntimeError("Restored part failed its integrity check")
+                return payload
             return json.loads(payload) if payload else None
+
+    def stage_document(self, data):
+        row = self.call("/api/v1/imports", "POST", {"title": "合成重启样本", "consent": True, "format": "txt",
+            "sha256": hashlib.sha256(data).hexdigest(), "byteLength": len(data)})
+        validate_component("catalogue", "DocumentUpload", row)
+        path = "/api/v1/imports/" + row["uploadId"]
+        part = self.call(path + "/parts/0", "PUT", data)
+        validate_component("catalogue", "DocumentUpload", part)
+        self.call(path + "/parts/0", expected=404)
+        return path
 
     def create(self):
         self.credentials = {
@@ -167,6 +189,11 @@ class RestartProbe:
         session = self.call("/api/v1/auth/register", "POST", self.credentials, expected=201)
         self.csrf = session["csrfToken"]
         self.user_id = session["user"]["id"]
+        self.synthetic = b"synthetic document " + secrets.token_hex(12).encode()
+        self.document_path = self.stage_document(self.synthetic)
+        self.upload = self.call(self.document_path + "/complete", "POST")
+        validate_component("catalogue", "DocumentUpload", self.upload)
+        self.pending = self.stage_document(self.synthetic + b" pending")
         self.item = self.call("/api/v1/me/shelf/horus-rising", "PUT",
                               {"status": "read", "expectedVersion": 0})
         context = self.call("/api/v1/works/horus-rising/review-context")
@@ -205,6 +232,11 @@ class RestartProbe:
         session = self.call("/api/v1/auth/session")
         if not session["user"] or session["user"]["id"] != self.user_id or session["csrfToken"] != self.csrf:
             raise RuntimeError("The database session did not survive the API restart")
+        if self.call(self.document_path + "/parts/0") != self.synthetic:
+            raise RuntimeError("Published document did not survive restart")
+        resumed = self.call(self.pending + "/complete", "POST")
+        if not resumed["available"] or self.call(self.pending + "/parts/0") != self.synthetic + b" pending":
+            raise RuntimeError("Pending upload did not resume after restart")
         shelf = self.call("/api/v1/me/shelf")
         if (shelf["total"] != 1 or shelf["items"][0]["work"]["id"] != "horus-rising"
                 or shelf["items"][0]["status"] != "read"
@@ -281,7 +313,8 @@ class StartupQueueProbe:
 
 class ApplicationRestoreProbe:
     """Restore an actual application backup into an isolated maintenance instance."""
-    def __init__(self, fixture, env, java_command, python):
+    def __init__(self, fixture, env, java_command, python, document_key):
+        self.document_key = document_key
         self.fixture, self.env, self.java_command, self.python = fixture, env, java_command, python
         self.restored = RestartProbe("http://127.0.0.1:18082")
         for cookie in fixture.cookies:
@@ -319,7 +352,7 @@ class ApplicationRestoreProbe:
                 or result["oldSessionsRetained"] or result["automaticReplayEnabled"]):
             raise RuntimeError("Application restore did not revoke backed-up sessions")
         database = self.env["DATABASE_URL"].rsplit("/", 1)[0] + "/" + self.database
-        restored_env = {**self.env, "PORT": "18082", "DATABASE_URL": database,
+        restored_env = {**self.env, "LOREATLAS_DOCUMENT_KEY": self.document_key, "PORT": "18082", "DATABASE_URL": database,
                         "SPRING_DATASOURCE_URL": database, "SPRING_FLYWAY_URL": database,
                         "LOREATLAS_RUN_WORKER_ENABLED": "false"}
         instance = RunningService("restored-api", self.java_command, ROOT / "apps/api", restored_env)
@@ -337,6 +370,13 @@ class ApplicationRestoreProbe:
             if login["user"]["id"] != self.fixture.user_id:
                 raise RuntimeError("Restoration changed the original account identity")
             self.restored.csrf = login["csrfToken"]
+            # The same key can still decrypt the title. The pre-restore
+            # authorization cannot serve bytes or publish a stale draft.
+            items = self.restored.call("/api/v1/imports")["items"]
+            if (items != [{**self.fixture.upload, "available": False}] or result["pendingUploadsRemoved"] != 1):
+                raise RuntimeError("Restored document quarantine differs from the frozen snapshot")
+            self.restored.call(self.fixture.document_path + "/parts/0", expected=404)
+            self.restored.call(self.fixture.pending + "/complete", "POST", expected=404)
             shelf = self.restored.call("/api/v1/me/shelf")
             if (shelf["total"] != 1 or shelf["items"][0]["status"] != "read"
                     or shelf["items"][0]["work"]["id"] != "horus-rising"
@@ -356,6 +396,7 @@ class ApplicationRestoreProbe:
             instance.stop()
         return {"archiveVerified": True, "newDatabaseOnly": True, "maintenanceWorkerDisabled": True,
                 "sourceLogoutAfterBackup": True, "oldCookieRejectedByRestoredApi": True,
+                "restoredDocumentReadBlocked": True, "restoredDraftRemoved": True,
                 "sameAccountCanLoginAgain": True, "shelfAndPlanUnchanged": True,
                 "proposalAndPublicHistoryUnchanged": True, "completedResultAndEventsUnchanged": True,
                 "sessionsRevoked": result["sessionsRevoked"], "privateBackupExcludedFromRelease": True,
@@ -572,6 +613,8 @@ def verify(report: dict, reports: Path) -> int:
     if not all((java, node, npm)):
         raise RuntimeError("Java 21, Node.js and npm must be available on PATH")
     env = os.environ.copy()
+    env.pop("LOREATLAS_DOCUMENT_KEY", None)
+    document_key = base64.b64encode(secrets.token_bytes(32)).decode("ascii")
     env.update({
         "DATABASE_URL": database,
         "SPRING_DATASOURCE_URL": database,
@@ -598,7 +641,8 @@ def verify(report: dict, reports: Path) -> int:
         "LOREATLAS_VALIDATE_CONTRACTS": "1",
     })
     services = [
-        RunningService("api", [java, "-jar", str(jar)], ROOT / "apps/api", {**env, "PORT": str(api_port)}),
+        RunningService("api", [java, "-jar", str(jar)], ROOT / "apps/api", {**env, "PORT": str(api_port),
+            "LOREATLAS_DOCUMENT_KEY": document_key}),
         RunningService("agent", [str(python), "-m", "uvicorn", "loreatlas_agent.api:app", "--host", "127.0.0.1", "--port", "18081"], ROOT / "apps/agent", env),
         RunningService("web", [node, "scripts/start.mjs"], ROOT / "apps/web", {**env, "PORT": str(web_port)}),
     ]
@@ -630,7 +674,7 @@ def verify(report: dict, reports: Path) -> int:
             result = json.loads(output.read_text())
             result["executionRelease"] = version
             output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
-        run_check([npm, "run", "test:e2e"], env, 600)
+        run_check([npm, "run", "test:e2e"], {**env, "LOREATLAS_LICENSED_IMPORT_E2E": "1"}, 600)
         canary_path = reports / "planner-canary.json"
         run_check([str(python), "scripts/planner-canary.py", "--output", str(canary_path)],
                   env, 45, expected_exit=2)
@@ -639,7 +683,7 @@ def verify(report: dict, reports: Path) -> int:
             raise RuntimeError("The disabled-model stack canary unexpectedly reported model execution")
         probe = RestartProbe()
         probe.create()
-        restore_probe = ApplicationRestoreProbe(probe, env, services[0].command, python)
+        restore_probe = ApplicationRestoreProbe(probe, env, services[0].command, python, document_key)
         restore_probe.snapshot()
         crash_probe = CrashRunProbe()
         crash_probe.crash(services[0], services[1])
@@ -663,7 +707,8 @@ def verify(report: dict, reports: Path) -> int:
             "agentLivenessStayed200": True, "agentReadinessBecame503": True,
             "unavailableObservedMs": elapsed_ms, "agentReadinessRecoveredTo200": True,
             "healthPayloadsValidatedAgainstOpenApi": True}
-        report.update({"passed": True, "sessionSurvivedApiRestart": True, "shelfSurvivedApiRestart": True,
+        report.update({"publishedDocumentSurvivedApiRestart": True, "pendingDocumentResumedAfterRestart": True,
+                       "passed": True, "sessionSurvivedApiRestart": True, "shelfSurvivedApiRestart": True,
                        "proposalAndEvidenceSurvivedApiRestart": True, "publicHistorySurvivedApiRestart": True,
                        "readingPlanAndEvidenceSurvivedApiRestart": True,
                        "completedRunAndEventsSurvivedApiRestart": True,

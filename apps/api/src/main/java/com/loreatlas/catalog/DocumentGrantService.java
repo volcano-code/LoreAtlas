@@ -39,7 +39,7 @@ public class DocumentGrantService {
     // to attach a broader grant. Null actors can match only PUBLIC.
     private static final String EFFECTIVE = """
             FROM document_revisions d
-            JOIN editions e ON e.id=d.edition_id AND e.work_id=d.work_id
+            LEFT JOIN editions e ON e.id=d.edition_id AND e.work_id=d.work_id
                 AND e.language=d.edition_language AND e.isbn IS NOT DISTINCT FROM d.edition_isbn
                 AND e.title=d.edition_title
                 AND e.publisher IS NOT DISTINCT FROM d.edition_publisher
@@ -47,6 +47,7 @@ public class DocumentGrantService {
             JOIN document_grants g ON g.revision_id=d.id
             JOIN document_grant_uses u ON u.grant_id=g.id
             WHERE g.granted_at<=:now AND g.expires_at>:now AND g.revoked_at IS NULL
+                AND (e.id IS NOT NULL OR (d.work_id IS NULL AND d.owner_account_id IS NOT NULL))
                 AND REGEXP_LIKE(g.evidence_ref, '^[A-Za-z0-9]')
                 AND NOT REGEXP_LIKE(g.evidence_ref, '[^A-Za-z0-9._:-]')
                 AND (u.use_name<>'sendExternal' OR CHAR_LENGTH(TRIM(g.destination))>0)
@@ -94,6 +95,21 @@ public class DocumentGrantService {
                 List.copyOf(uses.get(entry.getKey())))).toList();
     }
 
+    /** Original bytes require all three rights. Public files are always evaluated
+     * anonymously, even if an authenticated account has additional personal grants. */
+    Set<String> downloadable(String actor, List<String> revisions, OffsetDateTime now) {
+        if (revisions.isEmpty()) return Set.of();
+        String sql = "SELECT d.id " + EFFECTIVE + """
+                AND d.id IN (:revisions) AND u.use_name IN ('host','read','export')
+                AND EXISTS (SELECT 1 FROM document_uploads a WHERE a.revision_id=d.id
+                    AND a.owner_account_id IS NOT DISTINCT FROM d.owner_account_id
+                    AND a.work_id IS NOT DISTINCT FROM d.work_id AND a.edition_id IS NOT DISTINCT FROM d.edition_id
+                    AND a.content_sha256=d.content_sha256)
+                GROUP BY d.id HAVING COUNT(DISTINCT u.use_name)=3
+                """;
+        return Set.copyOf(named.queryForList(sql, parameters(actor, now).addValue("revisions", revisions), String.class));
+    }
+
     public Decision allow(String actor, String revisionId, Use use, OffsetDateTime now) {
         return allow(actor, revisionId, use, null, now);
     }
@@ -117,14 +133,17 @@ public class DocumentGrantService {
      * reviewed permission record. No path, content or credential is accepted. */
     @Transactional(isolation = Isolation.READ_COMMITTED)
     Registration register(String workId, String editionId, String ownerId, String sha256, List<Grant> grants) {
-        if (!slug(workId) || !slug(editionId) || sha256 == null || !sha256.matches("[a-f0-9]{64}")
+        boolean unbound = ownerId != null && workId == null && editionId == null;
+        if ((!unbound && (!slug(workId) || !slug(editionId))) || sha256 == null || !sha256.matches("[a-f0-9]{64}")
                 || grants == null || grants.isEmpty() || grants.size() > 100)
             throw ApiException.invalid("Invalid document revision");
-        jdbc.queryForObject("SELECT id FROM catalogue_lock WHERE id=1 FOR UPDATE", Integer.class);
+        if (!unbound) jdbc.queryForObject("SELECT id FROM catalogue_lock WHERE id=1 FOR UPDATE", Integer.class);
         if (ownerId != null) requireAccount(ownerId);
         String revision = UUID.randomUUID().toString();
         var now = OffsetDateTime.now();
-        int inserted = jdbc.update("""
+        int inserted = unbound ? jdbc.update("""
+                INSERT INTO document_revisions(id, owner_account_id, content_sha256, created_at) VALUES(?,?,?,?)
+                """, revision, ownerId, sha256, now) : jdbc.update("""
                 INSERT INTO document_revisions(id, work_id, edition_id, edition_language, edition_isbn,
                     edition_title, edition_publisher, edition_translator, owner_account_id, content_sha256, created_at)
                 SELECT ?, work_id, id, language, isbn, title, publisher, translator, ?, ?, ?

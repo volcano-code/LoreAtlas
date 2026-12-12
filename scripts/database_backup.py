@@ -30,7 +30,8 @@ DUMP_NAME = "database.dump"
 MANIFEST_NAME = "manifest.json"
 REQUIRED_TABLES = ("accounts", "account_sessions", "bookshelf_items", "reading_plans",
                    "recommendation_runs", "recommendation_run_events", "recommendation_dispatch_lock",
-                   "document_revisions", "document_grants", "document_grant_uses")
+                   "document_revisions", "document_grants", "document_grant_uses",
+                   "document_uploads", "document_upload_parts")
 
 
 class BackupError(Exception):
@@ -321,17 +322,25 @@ SET LOCAL search_path=pg_catalog,pg_temp;
 SET LOCAL lock_timeout='5s';
 SET LOCAL statement_timeout='30s';
 LOCK TABLE public.account_sessions,public.recommendation_runs,public.recommendation_run_events,
- public.document_grants IN ACCESS EXCLUSIVE MODE;
+ public.document_grants,public.document_uploads,public.document_upload_parts IN ACCESS EXCLUSIVE MODE;
 CREATE TEMP TABLE loreatlas_restore_active ON COMMIT DROP AS
  SELECT id FROM public.recommendation_runs WHERE status IN ('queued','running');
 CREATE TEMP TABLE loreatlas_restore_counts ON COMMIT DROP AS SELECT
  (SELECT COUNT(*) FROM public.account_sessions) AS sessions,
  (SELECT COUNT(*) FROM public.document_grants WHERE revoked_at IS NULL) AS unrevoked,
+ (SELECT COUNT(*) FROM public.document_uploads WHERE revision_id IS NULL) AS pending,
  (SELECT COUNT(*) FROM loreatlas_restore_active) AS active,
  (SELECT COUNT(*) FROM public.recommendation_runs WHERE worker_id IS NOT NULL OR claim_deadline IS NOT NULL) AS claims;
 -- A backed-up grant may have been revoked on the source after the snapshot.
 UPDATE public.document_grants SET revoked_at=CURRENT_TIMESTAMP WHERE revoked_at IS NULL;
+-- Uncommitted uploads have no grant to revoke. Never restore a publishable draft.
+DELETE FROM public.document_uploads WHERE revision_id IS NULL;
 DO $$ BEGIN
+ IF EXISTS (SELECT 1 FROM public.document_uploads WHERE revision_id IS NULL)
+    OR EXISTS (SELECT 1 FROM public.document_upload_parts p
+               LEFT JOIN public.document_uploads u ON u.id=p.upload_id WHERE u.id IS NULL) THEN
+   RAISE EXCEPTION 'Pending upload survived restore';
+ END IF;
  IF EXISTS (SELECT 1 FROM public.document_grants WHERE revoked_at IS NULL) THEN
    RAISE EXCEPTION 'Restored document grant was not revoked';
  END IF;
@@ -356,7 +365,7 @@ INSERT INTO public.recommendation_run_events(run_id,sequence,event_type,data_jso
 UPDATE public.recommendation_runs SET worker_id=NULL,claim_deadline=NULL
  WHERE worker_id IS NOT NULL OR claim_deadline IS NOT NULL;
 SELECT json_build_object('sessionsRevoked',sessions,'activeRunsInterrupted',active,'claimsCleared',claims,
- 'documentGrantsRevoked',unrevoked)
+ 'documentGrantsRevoked',unrevoked,'pendingUploadsRemoved',pending)
  FROM loreatlas_restore_counts;
 COMMIT;
 """
@@ -393,7 +402,7 @@ def restore_to_new(pg: Postgres, backup_dir: Path, database: str):
         if not isinstance(before, dict) or restored["migrations"] != before.get("migrations"):
             fail("RESTORED_SCHEMA_MISMATCH", "Archived migrations differ from the separately observed pre-dump state; do not start the application.")
         counts = strict_json(pg.query(database, QUARANTINE_SQL, stage="quarantine"))
-        required = {"sessionsRevoked", "activeRunsInterrupted", "claimsCleared", "documentGrantsRevoked"}
+        required = {"sessionsRevoked", "activeRunsInterrupted", "claimsCleared", "documentGrantsRevoked", "pendingUploadsRemoved"}
         if (not isinstance(counts, dict) or set(counts) != required
                 or any(type(value) is not int or value < 0 for value in counts.values())):
             fail("INVALID_RECOVERY_REPORT", "Recovery could not verify its state-transition counters.")

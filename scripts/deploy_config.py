@@ -16,7 +16,7 @@ ALLOWED_KEYS = frozenset({
     "LOREATLAS_COOKIE_SECURE", "LOREATLAS_PLANNER_ENABLED",
     "LOREATLAS_PLANNER_BASE_URL", "LOREATLAS_PLANNER_MODEL",
     "LOREATLAS_PLANNER_API_KEY", "LOREATLAS_PLANNER_ALLOW_LOCAL_HTTP",
-    "LOREATLAS_RUN_WORKER_ENABLED", "LOREATLAS_DATABASE_NAME",
+    "LOREATLAS_RUN_WORKER_ENABLED", "LOREATLAS_DATABASE_NAME", "LOREATLAS_DOCUMENT_KEY",
 })
 BOOLEAN_KEYS = frozenset({
     "LOREATLAS_COOKIE_SECURE", "LOREATLAS_PLANNER_ENABLED",
@@ -66,6 +66,11 @@ def validate_values(values: dict[str, str]) -> None:
             raise ConfigurationError("CONFIG_SECRET_FORMAT")
     if values["DATABASE_PASSWORD"] == values["LOREATLAS_ADMIN_TOKEN"]:
         raise ConfigurationError("CONFIG_SECRETS_MUST_DIFFER")
+    # Exactly 32 bytes use 43 standard Base64 digits. Java's Base64.getDecoder()
+    # accepts the final padding character or its omission. Empty disables uploads.
+    document_key = values.get("LOREATLAS_DOCUMENT_KEY", "")
+    if document_key and not re.fullmatch(r"[A-Za-z0-9+/]{43}=?", document_key):
+        raise ConfigurationError("CONFIG_DOCUMENT_KEY")
     for key in BOOLEAN_KEYS:
         if key in values and values[key] not in {"true", "false"}:
             raise ConfigurationError("CONFIG_BOOLEAN")
@@ -149,6 +154,7 @@ ERROR_GUIDANCE = {
     "CONFIG_DATABASE_NAME": ("目标数据库名称不符合安全标识符要求。", "LOREATLAS_DATABASE_NAME 使用小写字母开头、仅小写字母/数字/下划线且不超过 63 字符；省略时使用 loreatlas。"),
     "CONFIG_SECRET_FORMAT": ("数据库密码和管理凭据需分别为 32–256 位安全字符。", "核对 .env；支持英文字母、数字、下划线、点、冒号和短横线。不要直接重置已有数据库密码。"),
     "CONFIG_SECRETS_MUST_DIFFER": ("数据库密码与管理员凭据必须使用不同值。", "为管理员凭据设置独立值，并保留数据库当前密码。"),
+    "CONFIG_DOCUMENT_KEY": ("文档密钥必须是 32 字节的标准 Base64 编码。", "核对 LOREATLAS_DOCUMENT_KEY。已有加密文件时请恢复原密钥，未启用上传时可留空。"),
     "CONFIG_SECURE_COOKIE_HTTP_ORIGIN": ("Secure Cookie 与 HTTP 来源不一致。", "本机 HTTP 使用 false；HTTPS 部署使用精确 HTTPS 来源和 true。"),
     "CONFIG_MODEL_INCOMPLETE": ("启用模型后缺少模型名或服务器端密钥。", "配置全部模型变量，或将 LOREATLAS_PLANNER_ENABLED 设为 false。"),
     "CONFIG_MODEL_ENDPOINT": ("模型端点不符合固定 HTTPS 端点要求。", "使用无用户名、密码、查询参数或片段的 HTTPS 地址。"),

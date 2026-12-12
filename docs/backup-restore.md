@@ -2,7 +2,7 @@
 
 M7 提供 `scripts/database_backup.py`，把单个 LoreAtlas 数据库备份为 PostgreSQL custom archive，并只向**明确命名的新数据库**恢复。脚本不会启动应用、覆盖已有数据库、自动删库或删除 Docker 卷。
 
-恢复成功后，备份中的登录会话和文档授权全部失效。`queued` / `running` 推荐任务变成 `interrupted`，追加一条带 `RUN_INTERRUPTED` 的终态事件，全部 worker claim 释放。已结束的任务结果、账户、书架、保存的阅读计划、书目来源权限及文档修订记录保留。恢复验收后用户需要重新登录。重新登录不会恢复文档授权。
+恢复成功后，备份中的登录会话和文档授权全部失效，待传文件及其分片会被清除。原件、标题和结构清单的密文仍在已完成记录中。解密依赖另行保管的 `LOREATLAS_DOCUMENT_KEY`，请勿将其与数据库归档放在一起。`queued` / `running` 推荐任务变成 `interrupted`，追加一条带 `RUN_INTERRUPTED` 的终态事件，全部 worker claim 释放。已结束的任务结果、账户、书架、保存的阅读计划、书目来源权限及文档修订记录保留。恢复验收后用户需要重新登录。重新登录不会恢复文档授权。
 
 ## 1. 支持范围与前提
 
@@ -95,8 +95,8 @@ python3 scripts/database_backup.py restore-to-new \
 
 1. 离线校验备份和当前迁移文件，确认目标不存在，再用 `template0` 创建新库。
 2. 撤销该数据库授予 `PUBLIC` 的 `CONNECT`，然后用 `pg_restore --single-transaction --exit-on-error --no-owner --no-privileges` 恢复；不使用 `--clean` / `--create`。
-3. 核对归档中的迁移记录和必需表。源库备份和新库恢复都要求 V6 的 `document_revisions`、`document_grants` 和 `document_grant_uses` 三张表齐全。
-4. 在同一清理事务内锁定授权、会话、运行和事件表，撤销全部未撤销的文档授权，并检查没有漏项。校验活动任务事件序列，删除全部旧会话，中断活动任务并追加唯一终态事件，释放所有 worker claim。
+3. 核对归档中的迁移记录和必需表。源库备份和新库恢复都要求 V6 的 `document_revisions`、`document_grants` 和 `document_grant_uses` 三张表齐全，另要求 V7 的 `document_uploads`、`document_upload_parts`。
+4. 在同一清理事务内锁定上传、分片、授权、会话、运行和事件表，删除未完成的上传并级联清理分片，撤销全部未撤销的文档授权，并检查没有漏项。校验活动任务事件序列，删除全部旧会话，中断活动任务并追加唯一终态事件，释放所有 worker claim。
 5. 返回聚合结果。脚本不启动 API / Agent / Web，不调用模型，不改部署配置。
 
 `PUBLIC CONNECT` 撤销不等于隔离所有角色：创建库的 owner 和超级用户仍可能连接。应用必须保持停止，且不要提前把应用或其他 worker 指向新库。归档恢复事务与业务清理事务是两个事务；清理失败时新库会保留归档状态，此时不能启动应用。
@@ -179,7 +179,7 @@ python3 scripts/backup_restore_smoke.py \
 
 演练创建并验证新的私有目录后，成功、失败和用户中断均会尝试写入本次 `report.json`，不会写入已有目录。成功报告记录检查名称、数量、归档哈希和测试范围。失败报告保留错误码及可用的阶段、工具和退出码，不含测试库名。若文件写入失败，查看 stdout 的脱敏 JSON。**演练目录只允许上传 `report.json`，不能上传整个目录。** `inspection.json` 中的随机库名仅供本机检查。`modelCallsMadeByTool=0` 表示这些脚本没有模型调用路径；是否存在应用级重复执行，需要另外的 worker / HTTP 验收。
 
-此前 PostgreSQL 16.15 原生客户端的 13 项演练记录不含 V6 授权隔离。新增检查后，分别核对本轮 native 与 Compose 的 `report.json`，确认 `all_restored_document_grants_revoked_without_rewriting_history` 通过。应用层验收由 `scripts/verify-stack.py` 的恢复检查单独记录。
+此前 PostgreSQL 16.15 原生客户端的 13 项演练记录不含 V6 授权隔离。新增检查后，分别核对本轮 native 与 Compose 的 `report.json`，确认 `all_restored_document_grants_revoked_without_rewriting_history` 和 `pending_uploads_purged_and_published_bytes_preserved` 通过。报告中的 `pendingUploadsRemoved` 统计恢复时清除的待传文件数。应用层验收由 `scripts/verify-stack.py` 的恢复检查单独记录。
 
 ## 8. 明确未覆盖的运维能力
 

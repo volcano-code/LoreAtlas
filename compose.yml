@@ -24,6 +24,7 @@ services:
       DATABASE_URL: jdbc:postgresql://db:5432/${LOREATLAS_DATABASE_NAME:-loreatlas}
       DATABASE_USER: loreatlas
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Run python3 scripts/configure.py first}
+      LOREATLAS_DOCUMENT_KEY: ${LOREATLAS_DOCUMENT_KEY:-}
       LOREATLAS_ADMIN_TOKEN: ${LOREATLAS_ADMIN_TOKEN:?Run python3 scripts/configure.py first}
       LOREATLAS_AGENT_URL: http://agent:18081
       LOREATLAS_ALLOWED_ORIGINS: ${LOREATLAS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}

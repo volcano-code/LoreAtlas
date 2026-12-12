@@ -1,6 +1,7 @@
 """Deployment guard tests. Fake daemon output is not a Docker deployment claim."""
 from __future__ import annotations
 
+import base64
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -21,6 +22,7 @@ from deploy_config import ConfigurationError, parse_env, read_env
 
 SECRET_ONE = "test_only_database_value_1234567890abcdefgh"
 SECRET_TWO = "test_only_administrator_value_0987654321xyz"
+DOCUMENT_KEY = base64.b64encode(bytes(range(224, 256))).decode("ascii")
 ENV = f"DATABASE_PASSWORD={SECRET_ONE}\nLOREATLAS_ADMIN_TOKEN={SECRET_TWO}\n"
 
 
@@ -114,6 +116,24 @@ class ConfigurationTests(unittest.TestCase):
             "LOREATLAS_PLANNER_MODEL=test-model\nLOREATLAS_PLANNER_API_KEY=test-only-key\n")
         self.assertEqual(config["LOREATLAS_PLANNER_ENABLED"], "true")
 
+    def test_optional_document_key_matches_java_standard_base64(self):
+        self.assertNotIn("LOREATLAS_DOCUMENT_KEY", parse_env(ENV))
+        for key in ("", DOCUMENT_KEY, DOCUMENT_KEY.rstrip("=")):
+            with self.subTest(length=len(key)):
+                values = parse_env(ENV + f"LOREATLAS_DOCUMENT_KEY={key}\n")
+                self.assertEqual(values["LOREATLAS_DOCUMENT_KEY"], key)
+
+    def test_invalid_document_keys_block_doctor_without_disclosing_values(self):
+        for key in (DOCUMENT_KEY[:-2] + "==", DOCUMENT_KEY[:-1] + "A", DOCUMENT_KEY + "=",
+                    DOCUMENT_KEY.replace("/", "_"), "私" + DOCUMENT_KEY[1:]):
+            with self.subTest(length=len(key)):
+                (self.root/".env").write_text(ENV + f"LOREATLAS_DOCUMENT_KEY={key}\n")
+                report = deploy.doctor(self.root, docker_probe=lambda: [],
+                    port_probe=lambda p: deploy.check(str(p), True, "synthetic port fixture"), environment={})
+                self.assertEqual(report["status"], "blocked")
+                self.assertIn("CONFIG_DOCUMENT_KEY", [x["code"] for x in report["checks"]])
+                self.assertNotIn(key[8:32], json.dumps(report, ensure_ascii=False))
+
     def test_database_name_defaults_for_existing_files_and_rejects_unsafe_targets(self):
         self.assertNotIn("LOREATLAS_DATABASE_NAME", parse_env(ENV))
         valid = parse_env(ENV+"LOREATLAS_DATABASE_NAME=loreatlas_restore_20261026\n")
@@ -137,6 +157,14 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(second.returncode, 2)
         self.assertEqual(path.read_text(), "invalid="+SECRET_ONE)
         self.assertNotIn(SECRET_ONE, second.stdout+second.stderr)
+        for key, status in ((DOCUMENT_KEY, 0), (DOCUMENT_KEY[:-2], 2)):
+            with self.subTest(status=status):
+                content = ENV + f"LOREATLAS_DOCUMENT_KEY={key}\n"
+                path.write_text(content)
+                result = subprocess.run([sys.executable, str(scripts/"configure.py")], capture_output=True, text=True)
+                self.assertEqual(result.returncode, status)
+                self.assertEqual(path.read_text(), content)
+                self.assertNotIn(key, result.stdout + result.stderr)
 
     def test_configure_creates_private_distinct_credentials_once(self):
         scripts = self.root/"scripts"
@@ -147,12 +175,14 @@ class ConfigurationTests(unittest.TestCase):
         generated = subprocess.run([sys.executable, str(scripts/"configure.py")], capture_output=True, text=True)
         self.assertEqual(generated.returncode, 0)
         values = read_env(self.root/".env")
+        self.assertNotIn("LOREATLAS_DOCUMENT_KEY", values)
         self.assertNotEqual(values["DATABASE_PASSWORD"], values["LOREATLAS_ADMIN_TOKEN"])
         self.assertEqual((self.root/".env").stat().st_mode & 0o777, 0o600)
         for value in values.values():
             self.assertNotIn(value, generated.stdout+generated.stderr)
 
     def test_doctor_reports_real_configuration_but_no_secrets_or_side_effects(self):
+        (self.root/".env").write_text(ENV + f"LOREATLAS_DOCUMENT_KEY={DOCUMENT_KEY}\n")
         before = (self.root/".env").read_bytes()
         report = deploy.doctor(self.root, docker_probe=lambda: [deploy.check("docker", True, "synthetic daemon fixture")],
             port_probe=lambda p: deploy.check(str(p), True, "synthetic port fixture"), environment={})
@@ -160,11 +190,13 @@ class ConfigurationTests(unittest.TestCase):
         encoded = json.dumps(report)
         self.assertNotIn(SECRET_ONE, encoded)
         self.assertNotIn(SECRET_TWO, encoded)
+        self.assertNotIn(DOCUMENT_KEY, encoded)
         self.assertEqual((self.root/".env").read_bytes(), before)
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), [".env", "package.json"])
 
     def test_shell_overrides_cannot_silently_change_checked_compose_configuration(self):
         for environment in ({"DATABASE_PASSWORD": "different-secret"},
+                            {"LOREATLAS_DOCUMENT_KEY": DOCUMENT_KEY},
                             {"LOREATLAS_RUN_WORKER_ENABLED": "false"},
                             {"LOREATLAS_DATABASE_NAME": "unreviewed_target"},
                             {"COMPOSE_FILE": "other-project.yml"}):
@@ -173,6 +205,7 @@ class ConfigurationTests(unittest.TestCase):
             self.assertEqual(report["status"], "blocked")
             self.assertIn("CONFIG_ENVIRONMENT_OVERRIDE", [x["code"] for x in report["checks"]])
             self.assertNotIn("different-secret", json.dumps(report))
+            self.assertNotIn(DOCUMENT_KEY, json.dumps(report))
 
     def test_report_write_is_private_and_never_overwrites_configuration(self):
         path = self.root/"new-report.json"

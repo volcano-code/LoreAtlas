@@ -45,13 +45,24 @@ public class AccountSecurity {
         if (suppliedOrigins.size() != 1 || !origins.contains(suppliedOrigins.getFirst()))
             throw new ApiException(403, "ORIGIN_FORBIDDEN", "Request origin is not allowed");
         Authenticated session = requireAuthentication ? requireSession(request) : session(request);
-        if (session != null) {
-            var csrf = Collections.list(request.getHeaders("X-CSRF-Token"));
-            if (csrf.size() != 1 || !AccountService.validToken(csrf.getFirst())
-                    || !MessageDigest.isEqual(session.csrfToken().getBytes(StandardCharsets.US_ASCII), csrf.getFirst().getBytes(StandardCharsets.US_ASCII)))
-                throw new ApiException(403, "CSRF_INVALID", "Refresh your session and retry this action");
-        }
+        if (session != null) checkSessionToken(request, session);
         return session;
+    }
+
+    // Private read clients can bind their view to a particular session even
+    // when a second tab silently replaces the browser's cookie.
+    Authenticated documentRead(HttpServletRequest request, boolean required) {
+        boolean pinned = request.getHeader("X-CSRF-Token") != null;
+        Authenticated current = required || pinned ? requireSession(request) : session(request);
+        if (pinned) checkSessionToken(request, current);
+        return current;
+    }
+
+    private void checkSessionToken(HttpServletRequest request, Authenticated session) {
+        var csrf = Collections.list(request.getHeaders("X-CSRF-Token"));
+        if (csrf.size() != 1 || !AccountService.validToken(csrf.getFirst())
+                || !MessageDigest.isEqual(session.csrfToken().getBytes(StandardCharsets.US_ASCII), csrf.getFirst().getBytes(StandardCharsets.US_ASCII)))
+            throw new ApiException(403, "CSRF_INVALID", "Refresh your session and retry this action");
     }
 
     static String token(HttpServletRequest request) {
