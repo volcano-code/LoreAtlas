@@ -131,7 +131,7 @@ test('keyboard paging, display controls and forgetting a file do not change the 
 
 test('a browser refusing progress storage keeps the book usable without claiming it is saved', async ({ page }) => {
   await page.goto('/works/horus-rising');
-  await page.getByRole('link', { name: '打开本机 TXT 文件' }).click();
+  await page.getByRole('link', { name: '打开本机 TXT 或 EPUB 文件' }).click();
   await remember(page).check();
   await page.evaluate(() => {
     Storage.prototype.setItem = () => { throw new DOMException('storage restricted', 'QuotaExceededError'); };
@@ -266,4 +266,31 @@ test('failed migration writes preserve the old record and use it in memory', asy
   await button(page,'下一页').click();
   expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBe(raw);
   expect(await page.evaluate(key=>localStorage.getItem(key),next)).toBeNull();
+  await button(page,'清除本书记录').click({timeout:2500});
+  await button(page,'确认清除').click();
+  expect(await page.evaluate(key=>localStorage.getItem(key),old)).toBeNull();
+});
+
+test('a chooser returning during session refresh waits for guest confirmation, then stays readable offline', async ({page}) => {
+  await page.goto('/reader');
+  await remember(page).check();
+  const {next} = await seedOldPosition(page,text,'{"page":1,"bookmarks":[1]}');
+  let resume!: () => void;
+  const wait = new Promise<void>(resolve=>{resume = resolve;});
+  const refresh = page.waitForRequest(r=>r.url().endsWith('/api/v1/auth/session'));
+  await page.route('**/api/v1/auth/session',async route=>{await wait; await route.continue();},{times:1});
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await refresh;
+  await openText(page);
+  await expect(remember(page)).toBeDisabled();
+  resume();
+  await expect(page.getByRole('article')).toContainText('ReaderText-8237-B');
+  await expect(button(page,'移除书签')).toBeVisible();
+  const before = await page.evaluate(key=>localStorage.getItem(key),next);
+  await page.route('**/api/v1/auth/session',route=>route.abort());
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await expect(page.getByRole('status')).toContainText('临时阅读');
+  await button(page,'下一页').click();
+  await expect(page.getByRole('article')).toContainText('ReaderText-8237-C');
+  expect(await page.evaluate(key=>localStorage.getItem(key),next)).toBe(before);
 });

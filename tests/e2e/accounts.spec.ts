@@ -426,3 +426,23 @@ test('a session request that never responds reaches a retryable timeout and reco
     if (interceptionStarted) await interceptionFinished;
   }
 });
+
+test('a sign-in on a second tab closes opted-in guest content and prevents reuse of shared positions', async ({page,context}) => {
+  await page.goto('/reader');
+  const remember = (tab: Page) => tab.getByRole('checkbox', {name:'在本机记住进度和书签'});
+  const button = (tab: Page, name: string) => tab.getByRole('button', {name, exact:true});
+  const openText = (tab: Page) => tab.locator('input[type=file]').setInputFiles({name:'guest.txt',mimeType:'text/plain',buffer:Buffer.from('第一章\nReaderText-8237-A\n第二章\n另一段')});
+  await remember(page).check();
+  await openText(page);
+  await button(page, '下一页').click();
+  const guestRecord = await page.evaluate(() => Object.entries(localStorage).filter(([key])=>key.startsWith('loreatlas.reader.')));
+  expect(guestRecord).toHaveLength(1);
+  const other = await context.newPage();
+  await register(other,credentials());
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await expect(remember(page)).toBeDisabled();
+  await openText(page);
+  await expect(page.getByRole('article')).toContainText('ReaderText-8237-A');
+  await button(page,'添加书签').click();
+  expect(await page.evaluate(() => Object.entries(localStorage).filter(([key])=>key.startsWith('loreatlas.reader.')))).toEqual(guestRecord);
+});

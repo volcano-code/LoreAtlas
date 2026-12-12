@@ -5,13 +5,14 @@
 
 ## 当前可用
 
-- 从「我的书架」或作品详情进入[本机阅读](http://localhost:3000/reader)，打开自己有权阅读的 UTF-8 TXT 文件。支持中英文章节识别、翻页、书签、字号、纸色和夜读。正文留在浏览器内存，默认不保存进度。[阅读器使用与隐私](docs/local-reader.md)
+- 从「我的书架」或作品详情进入[本机阅读](http://localhost:3000/reader)，打开自己有权阅读的 UTF-8 TXT 或未加密的可重排 EPUB 2/3。支持原书目录、书内脚注、受限插图、原文定位和书签。正文留在浏览器内存，访客可选择保存本机进度。[阅读器使用与隐私](docs/local-reader.md)
+- 新增 [版本与用途授权](docs/reader-contract.md)的只读摘要。V6 数据库迁移默认不授予任何正文权限。恢复到新库会隔离旧授权。升级前用原检出版本备份，详见[备份与恢复](docs/backup-restore.md)。
 - 从导航或作品详情进入 `/graph`，选择人物或派系、世界背景与展开深度，查看关联作品和逐条来源。可直接打开[荷鲁斯的 30K 图谱](http://localhost:3000/graph?entity=horus-lupercal&category=30k&depth=2)。第二层展示同一本书中的其他人物和派系，不推断剧情关系。结果达到上限时页面会提示截断。
 - 修复 API 镜像引用旧版 JAR 的构建阻断；三个应用镜像具备健康检查，Compose 按依赖就绪启动。
 - Java 区分进程存活与数据库／表结构就绪；Agent 检查同版本目录依赖；探测有大小、并发和时间限制。
 - 后台 worker 在每次 Java 启动后先等 Agent 就绪，再认领 queued，避免全栈启动竞态误耗任务。
 - `deploy.py doctor/status` 提供脱敏的本机前提检查和真实 HTTP／代理诊断；配置重复生成保留既有合法凭据。
-- PostgreSQL 16 私有备份、离线完整性校验、仅向新库恢复；恢复撤销全部旧会话，中断活动任务并清理认领，保留历史结果和账户资料。
+- PostgreSQL 16 私有备份、离线完整性校验、仅向新库恢复；恢复撤销全部旧会话和文档授权，中断活动任务并清理认领，保留历史结果和账户资料。
 
 - 登录账户可从推荐页明确选择后台执行，在 `/runs` 查看历史、在 `/runs/[id]` 查看真实进度和冻结结果。
 - 请求以账户与幂等键去重，首次创建固定服务端已读排除列表；后续书架变化不会改写历史请求。
@@ -41,7 +42,7 @@
 - 推荐页面展示策略、实际规划器、调用次数、执行轨迹、来源依据与排序分数，分数明确不等于置信度。
 - M4 的 30 部语料与 34 个 provisional 查询 / qrels 独立冻结，逐项比较五策略并记录 nDCG／Recall／MRR 与约束违规。首次失败和 held-out 曝光记录保留，M5、M6 复跑作为回归检查。
 - 新增人工标注准备、双人复核、分歧裁决、冻结与评分工具；模板不预填相关性答案，当前尚无真实完成的独立标注或新盲测。
-- Java 44 项、Python 5 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
+- Java 45 项、Python 5 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
 - 本地／真实 PostgreSQL 后端测试、Python 工作流测试、前端检查和浏览器回归脚本。
 
 ## 当前数据与能力范围
@@ -264,7 +265,7 @@ HTTP 检查使用 Python 开发环境中的 JSON Schema 校验器验证真实响
 
 ## OpenAPI
 
-`docs/openapi/catalogue.json` 描述 Java 的 44 项业务操作，包含书目图谱、存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 5 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
+`docs/openapi/catalogue.json` 描述 Java 的 45 项业务操作，包含书目图谱、文档授权摘要、存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 5 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
 可直接导入支持 OpenAPI 的客户端工具。生成与核对方法见 [docs/api-contracts.md](docs/api-contracts.md)。
 Java 文件当前随源码分发，未新增在线 Swagger UI；Python 仍提供自身的 `/openapi.json`。
 

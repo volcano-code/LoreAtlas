@@ -31,9 +31,9 @@ const segmenter = typeof Intl.Segmenter === "function"
   ? new Intl.Segmenter("zh", { granularity: "grapheme" })
   : null;
 
-function* characters(line: string) {
+export function* characters(line: string) {
   // String iteration on older browsers still preserves surrogate pairs.
-  if (!segmenter || /^[\x20-\x7e\u3000-\u303f\u3400-\u9fff]+$/u.test(line)) {
+  if (!segmenter || /^[\x20-\x7e\u3000-\u3029\u3030-\u303f\u3400-\u9fff]+$/u.test(line)) {
     yield* line;
   } else {
     for (const { segment } of segmenter.segment(line)) yield segment;
@@ -162,7 +162,7 @@ export async function fingerprint(bytes: ArrayBuffer): Promise<string | null> {
   }
 }
 
-export async function readLocalText(file: File, identify = true): Promise<TextBook & { fingerprint: string | null }> {
+export async function readLocalText(file: File, identify = true): Promise<TextBook & { fingerprint: string | null; legacySafe: boolean }> {
   if (!/\.txt$/i.test(file.name)) throw new Error("请选择扩展名为 .txt 的纯文本文件。");
   if (file.size > MAX_BYTES) throw new Error("文件超过 5 MiB，请分卷后再打开。");
   let bytes: ArrayBuffer;
@@ -181,5 +181,8 @@ export async function readLocalText(file: File, identify = true): Promise<TextBo
     throw new Error("文件含有非文本数据，请选择 UTF-8 纯文本文件。");
   }
   const book = buildBook(parseText(text));
-  return { ...book, fingerprint: identify ? await fingerprint(bytes) : null };
+  // v1 incorrectly counted CJK combining tone marks as separate characters.
+  // Avoid guessing their original page boundary during migration.
+  return { ...book, fingerprint: identify ? await fingerprint(bytes) : null,
+    legacySafe: !/[\u302a-\u302f]/u.test(text) };
 }

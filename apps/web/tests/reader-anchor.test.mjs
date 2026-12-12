@@ -93,3 +93,10 @@ test("page starts sort in reading order, including offsets beyond a single digit
     [anchor(0), anchor(0, 0, 5), anchor(0, 0, 10), anchor(0, 1), anchor(1)]);
   assert.equal(compareAnchors(starts[1], anchor(0, 0, 5)), 0);
 });
+
+test("CJK combining tone marks share a grapheme with their base even on a hard page break", async () => {
+  const book = await read("甲\u302a乙丙");
+  const pages = repaginate(book,1,1);
+  assert.deepEqual(pages.map(p=>p.paragraphs), [["甲\u302a"],["乙"],["丙"]]);
+  assert.equal(locate(pages,anchor(0,0,1)),1);
+});
