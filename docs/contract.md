@@ -26,6 +26,8 @@ entity relations from a single M4 catalogue snapshot.
 Local ports: business API 18080; recommendation service 18081; web 3000.
 Category IDs: `fantasy`, `aos`, `30k`, `40k`. Source and work IDs are stable lowercase slugs.
 
+[Glossary publication and matching](glossary.md) uses immutable releases and scoped personal choices. The [model capability probes](model-planner.md) run only from an explicit server command. Browser readiness never invokes a provider.
+
 ## Catalogue HTTP API
 
 - `GET /api/v1/health`: `{status:"ok", profile:string}`.

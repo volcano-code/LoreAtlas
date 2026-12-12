@@ -22,7 +22,8 @@ from .models import (
     RecommendationStreamFrame,
 )
 from .planner import ModelPlanner, PlannerConfig
-from .readiness import catalogue_ready
+from .providers import ProviderPolicy
+from .readiness import ProviderCapabilities, catalogue_ready
 from .streaming import RecommendationStreamingResponse
 from .workflow import RecommendationWorkflow
 
@@ -124,6 +125,7 @@ def create_app(
         ):
             raise ValueError("Invalid catalogue URL")
         planner_config = PlannerConfig.from_env()
+        app.state.providers = ProviderPolicy()
         async with AsyncExitStack() as resources:
             client = await resources.enter_async_context(
                 httpx.AsyncClient(
@@ -146,7 +148,13 @@ def create_app(
                         limits=httpx.Limits(max_connections=8, max_keepalive_connections=4),
                     )
                 )
-                planner = ModelPlanner(provider_client, planner_config)
+                binding = app.state.providers.bindings.get("planner")
+                if binding is None:
+                    raise ValueError("Invalid planner settings")
+                # Never expand the live workflow's three-second model budget.
+                planner = ModelPlanner(
+                    provider_client, planner_config, timeout=min(3.0, binding.timeout)
+                )
             app.state.llm_configured = planner is not None
             app.state.workflow = RecommendationWorkflow(
                 client, timeout_seconds=deadline, planner=planner
@@ -222,10 +230,12 @@ def create_app(
     @app.get(
         "/ready",
         response_model=ReadinessResponse,
-        responses={503: {
-            "model": ReadinessResponse,
-            "description": "Dependency is unavailable or probe slots are busy",
-        }},
+        responses={
+            503: {
+                "model": ReadinessResponse,
+                "description": "Dependency is unavailable or probe slots are busy",
+            }
+        },
         description=(
             "Bounded catalogue readiness check; does not execute a recommendation or call a model."
         ),
@@ -251,6 +261,11 @@ def create_app(
             return response("up" if await catalogue_ready(app.state.readiness_client) else "down")
         finally:
             app.state.readiness_slots.release()
+
+    @app.get("/v1/providers", response_model=ProviderCapabilities)
+    async def provider_capabilities():
+        """Configuration only. Health checks and browser calls never initiate probes."""
+        return app.state.providers.capabilities()
 
     @app.get("/v1/capabilities", response_model=CapabilitiesResponse)
     async def capabilities():

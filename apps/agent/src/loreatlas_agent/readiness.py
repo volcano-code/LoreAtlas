@@ -2,8 +2,10 @@
 
 import asyncio
 import json
+from typing import Literal
 
 import httpx
+from pydantic import BaseModel, ConfigDict
 
 from . import __version__
 
@@ -74,3 +76,27 @@ async def catalogue_ready(client: httpx.AsyncClient) -> bool:
     except (TimeoutError, httpx.HTTPError, ValueError, UnicodeError, RecursionError):
         # Never expose URLs, credentials, database errors or upstream response text.
         return False
+
+
+class ProviderState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    configured: bool
+    model: str | None
+    testedAt: str | None
+    protocol: Literal["chat", "tools", "embeddings", "rerank"] | None
+    scope: Literal["local", "external"] | None
+    outcome: Literal[
+        "untested", "not_configured", "invalid_config", "timeout", "failed", "passed", "simulated"
+    ]
+    fallback: Literal["policy", "original", "lexical", "feature", "unavailable"]
+    attempts: int
+    realSuccesses: int
+
+
+class ProviderCapabilities(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    planner: ProviderState
+    translate: ProviderState
+    embed: ProviderState
+    rerank: ProviderState
+    answer: ProviderState

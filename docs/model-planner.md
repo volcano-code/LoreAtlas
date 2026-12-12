@@ -1,10 +1,36 @@
-# M5 可选模型规划器与真实调用验收
+# 模型规划器与按用途连通验收
 
-模型规划器默认关闭。未配置时，`agent` 策略使用明确标识的条件规则规划器；`baseline`、`bm25`、`hybrid`、`rerank` 都不依赖模型。设置了凭据、健康检查成功或模拟测试通过，均不代表真实模型链路已经验收。**本轮实现尚未验收真实外部模型调用。**
+模型规划器默认关闭。未配置时，`agent` 策略使用明确标识的条件规则规划器；`baseline`、`bm25`、`hybrid`、`rerank` 都不依赖模型。设置了凭据、健康检查成功或模拟测试通过，均不代表真实模型链路已经验收。外部付费端点与本机模型须分开验收。
+
+## S06 五种模型能力
+
+`GET /v1/providers` 只读服务启动时的配置。返回 planner、translate、embed、rerank、answer 各自的 configured、model、scope、protocol、testedAt、outcome、fallback、attempts 和 realSuccesses。服务不读取其他进程的测试记录。配置正确但尚未在此进程探测时，testedAt 为空且状态为 untested。健康检查、浏览器访问和 CI 默认测试不触发真实探测。保持原有 `GET /v1/capabilities` 语义。
+
+服务端环境变量前缀为 `LOREATLAS_<用途大写>_`，每项独立提供 ENABLED、BASE_URL、MODEL、API_KEY、ALLOW_LOCAL_HTTP 和 TIMEOUT_SECONDS。没有跨用途继承。未启用或探测缺少必要字段时为 not_configured，非法配置为 invalid_config。推荐服务仍对显式开启但缺失必要配置的规划器拒绝启动。超时可设 0.1–30 秒，规划默认 3 秒，其他默认 12 秒。在线推荐规划始终不超过 3 秒。仅明确启用回环 HTTP 时可使用本机 HTTP 服务。无认证的本机服务可使用非敏感占位值，禁止向本机转发云端密钥。
+
+在配置好所选用途的服务器独立进程中运行以下命令。每个列出的用途串行发送一次固定样本，不重试。探测无需运行图书馆，不接受账户输入、原文、书目段落或自定义问题。仅对授权的目标运行，远程调用可能收费。
+
+```bash
+apps/agent/.venv/bin/python scripts/planner-canary.py \
+  --probe planner translate embed rerank answer \
+  --output .runtime/model-check.json
+```
+
+| 用途 | 校验方式 | 不可用时的路径 |
+| --- | --- | --- |
+| planner | 固定词「荷鲁斯」和空检索记录，必须返回单个合法 search_bm25 动作 | 默认规则规划。已启用模型的推荐失败会明确停止，可改用固定策略 |
+| translate | 自写图书馆短句，要求完整输出含图书馆及三本书含义的中文 | 保留原文 |
+| embed | embeddings 端点返回单个非零有限向量，最多 8192 维 | 词法检索 |
+| rerank | 默认 rerank 端点校验第一名和有限分数。显式设置 `LOREATLAS_RERANK_PROTOCOL=chat` 可改测对话模型给两个文档排序，须返回正确的索引数组 | 现有特征排序 |
+| answer | 固定算术问题，只接受正确的一位数字 | 标记不可用 |
+
+报告区分 local 回环和 external 非回环目标。回环地址本身无法证明网关没有上游，运行者应使用已知的自托管模型。回环 Qwen3 模型标识以 `qwen3:` 开头时使用 `reasoning_effort=none`，避免耗完 128 个输出令牌。每次探测进程只报告本次结果，不保存提示、原始输出、密钥或网关地址。模拟传输成功只标 simulated，realSuccesses 为 0。超时为 timeout，格式或内容失败为 failed。全选通过退出 0，所选均未配置退出 2，其他失败退出 1。
+
+五个小样本只验证协议与极短输入。正式推荐仍使用当前检索和特征排序。文档翻译、问答、索引和外发权限需要单独实现及验收。下文原有两条推荐链路测试仍须独立运行。
 
 配置与执行以 [planner.py](../apps/agent/src/loreatlas_agent/planner.py)、[workflow.py](../apps/agent/src/loreatlas_agent/workflow.py) 和 [M4 合同](retrieval-contract.md) 为准。
 
-## 五个服务端环境变量
+## 推荐规划器的基础环境变量
 
 这些变量只用于 Python agent 进程。它们不是浏览器配置，也不会由 canary 脚本自动设置。
 

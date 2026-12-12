@@ -53,6 +53,25 @@
         }
       }
     },
+    "/v1/providers": {
+      "get": {
+        "summary": "Provider Capabilities",
+        "description": "Configuration only. Health checks and browser calls never initiate probes.",
+        "operationId": "provider_capabilities_v1_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProviderCapabilities"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/capabilities": {
       "get": {
         "summary": "Capabilities",
@@ -474,6 +493,143 @@
           "generationEnabled"
         ],
         "title": "HealthResponse"
+      },
+      "ProviderCapabilities": {
+        "properties": {
+          "planner": {
+            "$ref": "#/components/schemas/ProviderState"
+          },
+          "translate": {
+            "$ref": "#/components/schemas/ProviderState"
+          },
+          "embed": {
+            "$ref": "#/components/schemas/ProviderState"
+          },
+          "rerank": {
+            "$ref": "#/components/schemas/ProviderState"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/ProviderState"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "planner",
+          "translate",
+          "embed",
+          "rerank",
+          "answer"
+        ],
+        "title": "ProviderCapabilities"
+      },
+      "ProviderState": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "testedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Testedat"
+          },
+          "protocol": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "chat",
+                  "tools",
+                  "embeddings",
+                  "rerank"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protocol"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "local",
+                  "external"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "untested",
+              "not_configured",
+              "invalid_config",
+              "timeout",
+              "failed",
+              "passed",
+              "simulated"
+            ],
+            "title": "Outcome"
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "policy",
+              "original",
+              "lexical",
+              "feature",
+              "unavailable"
+            ],
+            "title": "Fallback"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "realSuccesses": {
+            "type": "integer",
+            "title": "Realsuccesses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "configured",
+          "model",
+          "testedAt",
+          "protocol",
+          "scope",
+          "outcome",
+          "fallback",
+          "attempts",
+          "realSuccesses"
+        ],
+        "title": "ProviderState"
       },
       "ReadinessChecks": {
         "properties": {

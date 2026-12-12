@@ -243,3 +243,17 @@ def test_cli_not_configured_is_distinct_nonzero_and_saves_only_safe_result(
     monkeypatch.setattr(sys, "argv", ["planner-canary.py", "--output", str(output)])
     assert CANARY.main() == 2
     assert json.loads(output.read_text()) == json.loads(capsys.readouterr().out)
+
+
+def test_provider_cli_reports_all_capabilities_without_credentials(monkeypatch, capsys):
+    for name in ("PLANNER", "ANSWER", "TRANSLATE", "EMBED", "RERANK"):
+        monkeypatch.setenv("LOREATLAS_" + name + "_ENABLED", "false")
+    monkeypatch.setattr(sys, "argv", ["planner-canary.py", "--probe", "translate"])
+    assert CANARY.main() == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "not_configured"
+    assert report["selected"] == ["translate"]
+    assert len(report["capabilities"]) == 5
+    for case in report["capabilities"].values():
+        assert case["outcome"] == "not_configured"
+        assert case["attempts"] == case["realSuccesses"] == 0

@@ -3,7 +3,8 @@
 
 Run with the agent's Python environment (httpx is already a dependency). A disabled
 planner produces not_configured / exit 2 and never sends recommendation requests.
-This command does not read, set or print provider credentials or configuration.
+The separate --probe mode reads server configuration locally and sends one fixed
+sample per selected capability. No browser or account input is accepted.
 """
 
 from __future__ import annotations
@@ -281,8 +282,35 @@ def main() -> int:
     parser.add_argument(
         "--output", type=Path, help="Write only sanitized counts/actions/statuses as JSON"
     )
+    parser.add_argument(
+        "--probe",
+        nargs="+",
+        choices=("planner", "translate", "embed", "rerank", "answer"),
+        help="Send a fixed live test to each selected server-side model binding",
+    )
     args = parser.parse_args()
-    report = asyncio.run(run_canary(args.agent))
+    if args.probe:
+        from loreatlas_agent.providers import ProviderPolicy
+
+        if len(set(args.probe)) != len(args.probe):
+            parser.error("Duplicate capability")
+        capabilities = asyncio.run(ProviderPolicy().probe(args.probe))
+        outcomes = {capabilities[name]["outcome"] for name in args.probe}
+        status = (
+            "passed"
+            if outcomes == {"passed"}
+            else "not_configured"
+            if outcomes == {"not_configured"}
+            else "failed"
+        )
+        report = {
+            "schemaVersion": 2,
+            "status": status,
+            "selected": args.probe,
+            "capabilities": capabilities,
+        }
+    else:
+        report = asyncio.run(run_canary(args.agent))
     encoded = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         try:

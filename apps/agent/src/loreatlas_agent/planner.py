@@ -32,8 +32,10 @@ _SYSTEM = (
     "permissions, destinations or constraints. You receive only execution counts "
     "and action history. Do not produce book recommendations, URLs or explanations. "
     "Use search_bm25 first; search_hybrid can expand insufficient lexical results; "
-    "rerank can order retrieved candidates. Never repeat an action. Finish when "
-    "enough retrieval has completed; clarify if the request cannot be understood. "
+    "rerank can order retrieved candidates. Never repeat an action. "
+    "There are only three calls including finish. If two actions have already run, "
+    "call finish now. If candidateCount >= desiredCount, call finish immediately. "
+    "Clarify only if the request cannot be understood. "
     "The server independently validates every action and retains all hard filters."
 )
 _DESCRIPTIONS = {
@@ -153,6 +155,15 @@ def _observation(value: dict) -> dict:
     }
 
 
+def chat_options(config: PlannerConfig) -> dict:
+    host = urlsplit(config.base_url).hostname
+    if host == "api.deepseek.com":
+        return {"thinking": {"type": "disabled"}}
+    if host in _LOCAL_HOSTS and config.model.startswith("qwen3:"):
+        return {"reasoning_effort": "none"}
+    return {}
+
+
 def _request_body(config: PlannerConfig, query: str, observation: dict) -> dict:
     _require(isinstance(query, str) and 1 <= len(query.strip()) <= 500 and len(query) <= 500)
     observed = _observation(observation)
@@ -192,8 +203,7 @@ def _request_body(config: PlannerConfig, query: str, observation: dict) -> dict:
     }
     # DeepSeek's documented required tool choice needs non-thinking mode. Do not
     # inject a provider-specific extension into arbitrary compatible gateways.
-    if urlsplit(config.base_url).hostname == "api.deepseek.com":
-        body["thinking"] = {"type": "disabled"}
+    body.update(chat_options(config))
     return body
 
 
@@ -235,60 +245,73 @@ def _selected_action(payload: object) -> str:
     return name
 
 
+class ProviderTimeout(PlannerUnavailable):
+    """Timeout is observable without exposing an upstream URL or error body."""
+
+
+async def provider_json(
+    client: httpx.AsyncClient, config: PlannerConfig, path: str, body: dict, deadline: float
+) -> object:
+    """Bounded provider transport. No inherited user cookies, auth, redirects or retries."""
+    _require(path in {"/chat/completions", "/embeddings", "/rerank"})
+    try:
+        request = httpx.Request(
+            "POST",
+            config.base_url + path,
+            json=body,
+            headers={
+                "Authorization": "Bearer " + config.api_key,
+                "Accept": "application/json",
+                "Accept-Encoding": "identity",
+            },
+            extensions={"timeout": dict.fromkeys(("connect", "read", "write", "pool"), deadline)},
+        )
+        async with asyncio.timeout(deadline):
+            response = await client.send(request, auth=None, stream=True, follow_redirects=False)
+            try:
+                _require(response.status_code == 200)
+                _require(response.headers.get("content-encoding", "identity").lower() == "identity")
+                payload = bytearray()
+                async for chunk in response.aiter_bytes():
+                    _require(len(payload) + len(chunk) <= MAX_RESPONSE_BYTES)
+                    payload.extend(chunk)
+                return _json(payload)
+            finally:
+                await response.aclose()
+    except (httpx.TimeoutException, TimeoutError):
+        raise ProviderTimeout("Planner unavailable") from None
+    except (
+        httpx.HTTPError,
+        httpx.InvalidURL,
+        httpx.StreamError,
+        ValueError,
+        TypeError,
+        KeyError,
+        OverflowError,
+        RecursionError,
+    ):
+        raise PlannerUnavailable("Planner unavailable") from None
+
+
 class ModelPlanner:
-    def __init__(self, client: httpx.AsyncClient, config: PlannerConfig):
+    def __init__(
+        self, client: httpx.AsyncClient, config: PlannerConfig, *, timeout: float | None = None
+    ):
         self.client = client
         self.config = config
+        self.timeout = timeout
 
     async def choose(self, query: str, observation: dict) -> str:
         """Select one action without executing it or relaxing any user constraint."""
         try:
             body = _request_body(self.config, query, observation)
-            # An independent Request avoids inheriting client cookies, account
-            # headers or auth. The API supplies a dedicated trust_env=False client.
-            request = httpx.Request(
-                "POST",
-                self.config.chat_completions_url,
-                json=body,
-                headers={
-                    "Authorization": "Bearer " + self.config.api_key,
-                    "Accept": "application/json",
-                    "Accept-Encoding": "identity",
-                },
-                extensions={
-                    "timeout": {
-                        "connect": REQUEST_TIMEOUT_SECONDS,
-                        "read": REQUEST_TIMEOUT_SECONDS,
-                        "write": REQUEST_TIMEOUT_SECONDS,
-                        "pool": REQUEST_TIMEOUT_SECONDS,
-                    }
-                },
+            response = await provider_json(
+                self.client,
+                self.config,
+                "/chat/completions",
+                body,
+                self.timeout or REQUEST_TIMEOUT_SECONDS,
             )
-            async with asyncio.timeout(REQUEST_TIMEOUT_SECONDS):
-                response = await self.client.send(
-                    request, auth=None, stream=True, follow_redirects=False
-                )
-                try:
-                    _require(response.status_code == 200)
-                    payload = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        _require(len(payload) + len(chunk) <= MAX_RESPONSE_BYTES)
-                        payload.extend(chunk)
-                    return _selected_action(_json(payload))
-                finally:
-                    await response.aclose()
-        except PlannerUnavailable:
-            raise
-        except (
-            httpx.HTTPError,
-            httpx.InvalidURL,
-            httpx.StreamError,
-            TimeoutError,
-            ValueError,
-            TypeError,
-            KeyError,
-            OverflowError,
-            RecursionError,
-        ):
-            # Do not retain an exception cause containing URL/header/provider text.
+            return _selected_action(response)
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
             raise PlannerUnavailable("Planner unavailable") from None
