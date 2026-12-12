@@ -263,6 +263,17 @@ def document():
         "expiresAt": nullable(timestamp), "available": boolean, "workId": nullable(identifier),
         "editionId": nullable(identifier), "grantExpiresAt": nullable(timestamp), "evidenceRef": nullable(evidence)})
     permit = {"expiresAt": timestamp, "privateCopy": boolean}
+    schemas["GlossaryTerm"] = obj({"id": identifier, "original": string(120, 1),
+        "aliases": array(string(120, 1), 12, unique=True), "translation": string(120, 1),
+        "universe": nullable(category), "faction": nullable(identifier), "workId": nullable(identifier),
+        "sourceIds": array(identifier, 16, 1, unique=True), "status": enum("working", "reviewed")})
+    release = {"version": identifier, "terms": array(ref("GlossaryTerm"), 256, 1)}
+    schemas["GlossarySnapshot"] = obj({**release, "baseVersion": nullable(identifier),
+        "preferredIds": array(identifier, 64, unique=True)})
+    source_block = obj({"spineIndex": integer(0, 1999), "blockId": integer(0, 199999)})
+    schemas["TermMatch"] = obj({"sourceId": source_block, "start": integer(), "end": integer(1),
+        "translation": nullable(string(120, 1)), "status": enum("matched", "review_required"),
+        "termIds": array(identifier, 32, 1, unique=True)})
     schemas["DocumentPermit"] = obj(permit)
     schemas["DocumentChapter"] = obj({**permit, "revisionId": uuid, "index": integer(0, 1999),
         "total": integer(1, 2000), "format": enum("txt", "epub", "pdf"), "title": string(),
@@ -443,6 +454,21 @@ def document():
     operation(base + "/me/documents/{id}", "delete", "purgeDocument", "Revoke an owned revision and queue removal",
         obj({"purgeId": uuid}), security=mutation_security, parameters=[upload_id, origin], errors=(401, 403, 404, 503),
         description="Replays by the same owner return the original receipt even after physical removal. No text or file URLs.")
+    operation(base + "/glossaries/{version}", "get", "getGlossary", "Read a locked glossary version",
+        ref("GlossarySnapshot"), security=[{}, *session_security],
+        parameters=[param("version", identifier, "path", True), pinned_read], errors=(401, 403, 404))
+    operation(base + "/admin/glossaries", "post", "publishGlossary", "Publish an immutable glossary",
+        ref("GlossarySnapshot"), body=obj(release), security=admin_security, body_limit=2097152,
+        errors=(401, 409, 413, 415, 503))
+    operation(base + "/me/glossaries", "post", "preferTerms", "Pin personal choices from an existing publication",
+        ref("GlossarySnapshot"), security=mutation_security, parameters=[origin],
+        body=obj({"baseVersion": identifier, "preferredIds": array(identifier, 64, 1, unique=True)}),
+        errors=(401, 403, 404, 409, 413, 415), body_limit=65536)
+    operation(base + "/me/documents/{id}/terms", "post", "resolveTerms", "Match terms in authorized blocks of one chapter",
+        array(ref("TermMatch"), 256), security=mutation_security, parameters=[upload_id, origin],
+        body=obj({"glossaryVersion": identifier, "sourceIds": array(source_block, 32, 1, unique=True)}),
+        errors=(401, 403, 404, 413, 415, 422, 503), body_limit=65536,
+        description="UTF-16 offsets within each block. Conflicts have no winning translation. Does not send text to a model.")
     opt_in = {"consent": {"const": True}}
     operation(base + "/me/documents/links", "post", "linkReadingState", "Enable synchronization for one revision",
         obj({"revisionId": uuid}), security=mutation_security, parameters=[origin],

@@ -36,7 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="footer-inner">
         <Link href="/" className="footer-brand"><Sigil />LoreAtlas</Link>
         <p>一份持续整理的战锤中文阅读档案。<br /><span>书目信息、中文译本与站内全文分别核实。</span></p>
-        <div className="footer-links"><Link href="/routes">阅读路线</Link><Link href="/admin">档案管理</Link><span>非官方网站 · M7</span></div>
+        <div className="footer-links"><Link href="/routes">阅读路线</Link><Link href="/admin">档案管理</Link><Link href="/glossary">战锤术语库</Link><span>非官方网站</span></div>
       </div>
       <div className="footer-bottom"><span>为每一段阅读旅程，留下可追溯的起点。</span><span>原创界面装饰 · 无小说全文托管</span></div>
     </footer>

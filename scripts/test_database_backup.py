@@ -191,7 +191,7 @@ class DatabaseBackupTest(unittest.TestCase):
         self.assertFalse(result["applicationStarted"] or result["automaticReplayEnabled"])
 
     def test_document_tables_are_required_before_backup_or_quarantine(self):
-        for table in ("document_purges", "reading_states", "reading_mutations", "document_revisions", "document_grants", "document_grant_uses",
+        for table in ("glossary_versions", "document_purges", "reading_states", "reading_mutations", "document_revisions", "document_grants", "document_grant_uses",
                       "document_uploads", "document_upload_parts"):
             with self.subTest(table=table):
                 self.assertIn(table, db.REQUIRED_TABLES)

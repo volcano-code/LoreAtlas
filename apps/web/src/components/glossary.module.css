@@ -1,0 +1,32 @@
+.index {max-width:1190px}
+.tools,.columns {display:grid;grid-template-columns:minmax(310px, 5fr) minmax(0, 8fr);gap:38px}
+.tools {align-items:center;margin-bottom:25px}
+.tools div,.links {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.tools button {background:none;color:var(--muted);padding:8px 0;border-bottom:1px solid transparent;font-size:13px}
+.tools button:hover,.tools button[aria-pressed=true] {border-color:var(--gold);color:var(--gold-light)}
+.columns {align-items:start}
+.count,.entries button {display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+.count {color:var(--muted);font-size:12px;padding:2px 12px 12px}
+.entries {overflow-y:auto;max-height:clamp(360px,56vh,660px);scrollbar-color:var(--line) transparent}
+.entries button {width:100%;padding:13px 14px;text-align:left;background:none;border-left:2px solid transparent;outline-offset:-3px}
+.entries button:hover,.entries button[aria-pressed=true] {color:var(--gold-light);background:#c4a66c10;border-left-color:var(--gold)}
+.entries small {display:block;font-size:11px;color:var(--muted);white-space:nowrap}
+.entries small[lang] {font:14px var(--serif);margin-top:4px;white-space:normal}
+.detail {overflow-wrap:anywhere;padding:clamp(22px,3vw,42px);border:1px solid var(--line);background:radial-gradient(ellipse at top right,#6a58421c,transparent 55%),var(--panel);font-size:13px}
+.detail h2 {font:clamp(25px,2.5vw,36px) var(--serif);margin:19px 0 6px}
+.detail p[lang] {font:21px var(--serif);color:#c7bfa8}
+.detail h3 {clear:both;margin:25px 0 9px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;letter-spacing:1px}
+.mark {float:right;width:84px;height:84px;opacity:.8}
+.detail>a {display:block;color:var(--gold-light);margin:7px 0}
+.detail>a:hover {text-decoration:underline}
+.detail small {display:block;margin-top:16px;color:var(--muted)}
+.links {margin-top:25px}
+@media(max-width:840px) {
+  .tools,.columns {grid-template-columns:minmax(0,1fr);gap:14px}
+  .tools div {gap:1px 14px}
+  .tools {margin-bottom:16px}
+  .entries {max-height:180px}
+  .entries button {padding:8px}
+  .mark {width:46px;height:46px}
+  .links {gap:14px}
+}

@@ -164,8 +164,9 @@ public class DocumentGrantService {
                 INSERT INTO document_revisions(id, owner_account_id, content_sha256, created_at) VALUES(?,?,?,?)
                 """, revision, ownerId, sha256, now) : jdbc.update("""
                 INSERT INTO document_revisions(id, work_id, edition_id, edition_language, edition_isbn,
-                    edition_title, edition_publisher, edition_translator, owner_account_id, content_sha256, created_at)
-                SELECT ?, work_id, id, language, isbn, title, publisher, translator, ?, ?, ?
+                    edition_title, edition_publisher, edition_translator, owner_account_id, content_sha256, created_at, glossary_universe)
+                SELECT ?, work_id, id, language, isbn, title, publisher, translator, ?, ?, ?,
+                    (SELECT category FROM works WHERE works.id=editions.work_id)
                 FROM editions WHERE work_id=? AND id=?
                 """, revision, ownerId, sha256, now, workId, editionId);
         if (inserted != 1) throw ApiException.invalid("Edition does not belong to this work");
