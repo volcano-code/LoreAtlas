@@ -2,7 +2,7 @@
 
 M7 提供 `scripts/database_backup.py`，把单个 LoreAtlas 数据库备份为 PostgreSQL custom archive，并只向**明确命名的新数据库**恢复。脚本不会启动应用、覆盖已有数据库、自动删库或删除 Docker 卷。
 
-恢复完成后，备份中的登录会话全部撤销；`queued` / `running` 推荐任务变成 `interrupted`，追加一条带 `RUN_INTERRUPTED` 的终态事件；全部 worker claim 释放。已经结束的任务结果、账户、书架、保存的阅读计划、目录及权限信息保留。恢复验收后用户需要重新登录。
+恢复成功后，备份中的登录会话和文档授权全部失效。`queued` / `running` 推荐任务变成 `interrupted`，追加一条带 `RUN_INTERRUPTED` 的终态事件，全部 worker claim 释放。已结束的任务结果、账户、书架、保存的阅读计划、书目来源权限及文档修订记录保留。恢复验收后用户需要重新登录。重新登录不会恢复文档授权。
 
 ## 1. 支持范围与前提
 
@@ -89,14 +89,15 @@ python3 scripts/database_backup.py restore-to-new \
   --database loreatlas_restore_20261026
 ```
 
-只有报告 `status=restored` 且退出码为 `0`，才能进入下一步。成功报告包含 `sessionsRevoked`、`activeRunsInterrupted`、`claimsCleared`，以及 `applicationStarted=false`、`oldSessionsRetained=false`、`automaticReplayEnabled=false`。这些字段描述脚本完成的数据库操作，不表示应用层验收已经通过。
+只有报告 `status=restored` 且退出码为 `0`，才能进入下一步。成功报告包含 `sessionsRevoked`、`documentGrantsRevoked`、`activeRunsInterrupted`、`claimsCleared`，以及 `applicationStarted=false`、`oldSessionsRetained=false`、`automaticReplayEnabled=false`。这些字段描述脚本完成的数据库操作，不表示应用层验收已经通过。
 
 恢复流程依次完成：
 
 1. 离线校验备份和当前迁移文件，确认目标不存在，再用 `template0` 创建新库。
 2. 撤销该数据库授予 `PUBLIC` 的 `CONNECT`，然后用 `pg_restore --single-transaction --exit-on-error --no-owner --no-privileges` 恢复；不使用 `--clean` / `--create`。
-3. 核对归档中的迁移记录，然后在另一个完整事务中锁定会话、运行与事件表，校验活动任务事件序列，删除全部旧会话，中断活动任务并追加唯一终态事件，释放所有 worker claim。
-4. 返回聚合结果。脚本不启动 API / Agent / Web，不调用模型，不改部署配置。
+3. 核对归档中的迁移记录和必需表。源库备份和新库恢复都要求 V6 的 `document_revisions`、`document_grants` 和 `document_grant_uses` 三张表齐全。
+4. 在同一清理事务内锁定授权、会话、运行和事件表，撤销全部未撤销的文档授权，并检查没有漏项。校验活动任务事件序列，删除全部旧会话，中断活动任务并追加唯一终态事件，释放所有 worker claim。
+5. 返回聚合结果。脚本不启动 API / Agent / Web，不调用模型，不改部署配置。
 
 `PUBLIC CONNECT` 撤销不等于隔离所有角色：创建库的 owner 和超级用户仍可能连接。应用必须保持停止，且不要提前把应用或其他 worker 指向新库。归档恢复事务与业务清理事务是两个事务；清理失败时新库会保留归档状态，此时不能启动应用。
 
@@ -114,7 +115,7 @@ docker compose up -d --wait api agent web
 python3 scripts/deploy.py status
 ```
 
-确认就绪报告显示后台 worker 为 `disabled`。验收至少覆盖旧 cookie 访问私有接口失效、新登录成功、书架和保存计划可读取、已完成推荐结果和事件保持、恢复的活动任务显示中断。维护开关只停止后台推荐执行，不会把所有写接口变成只读；验收期间不要开放给其他用户写入。
+确认就绪报告显示后台 worker 为 `disabled`。验收至少覆盖旧 cookie 访问私有接口失效、新登录成功、登录后仍无恢复前的文档访问权限、书架和保存计划可读取、已完成推荐结果和事件保持、恢复的活动任务显示中断。维护开关只停止后台推荐执行，不会把所有写接口变成只读；验收期间不要开放给其他用户写入。
 
 确认恢复数据后，私密把 `LOREATLAS_RUN_WORKER_ENABLED` 改回 `true`，再执行 `docker compose up -d --no-deps --force-recreate api` 并检查 `python3 scripts/deploy.py status`。恢复的任务仍为终态，用户需要显式创建新的任务才会重新执行。
 
@@ -124,7 +125,9 @@ python3 scripts/deploy.py status
 
 M6 普通重启可继续处理同一数据库中尚未认领的 `queued` 任务。旧备份中的 `queued` 任务可能已在备份之后于源库执行成功，旧会话也可能在备份之后被注销。直接沿用重启语义，会产生重复调用或让已注销 cookie 再次有效。
 
-因此，恢复把备份中的 `queued` / `running` 统一改为 `interrupted`，保留原请求与事件前缀，追加一次 `terminal`，其中错误码为 `RUN_INTERRUPTED`，说明包含 `Restored from backup`。已有 `succeeded`、`failed`、`cancelled`、`interrupted` 的结果和事件不改写；即使终态任务还残留 lease，也会清除 claim。整个会话撤销、活动任务中断和 claim 清理在同一事务提交。
+因此，恢复把备份中的 `queued` / `running` 统一改为 `interrupted`，保留原请求与事件前缀，追加一次 `terminal`，其中错误码为 `RUN_INTERRUPTED`，说明包含 `Restored from backup`。已有 `succeeded`、`failed`、`cancelled`、`interrupted` 的结果和事件不改写；即使终态任务还残留 lease，也会清除 claim。文档授权撤销、会话撤销、活动任务中断和 claim 清理在同一事务提交。
+
+**文档授权需要重新核验。** 备份之后，原库可能已经撤销某项授权。恢复工具只处理新库，对所有 `revoked_at IS NULL` 的授权填写恢复事务时间，包括所有者、指定账户、公开授权以及已过期或尚未生效的记录。`documentGrantsRevoked` 统计本次新填时间的行数，可以为 0。备份里已有的撤销时间、证据引用、用途和修订不变。恢复工具不会从旧快照推断备份后的真实撤销时间。需要再次开放时，按当前依据核实修订、主体、用途、目的地和有效期，单独签发新授权。不要清空旧行的撤销时间。
 
 这避免恢复脚本重新排队历史工作，并不承诺外部模型调用的 exactly-once：备份之前或之后已在外部供应商发生的调用不能通过数据库回滚撤销。该工具没有任何供应商调用路径。
 
@@ -140,6 +143,7 @@ M6 普通重启可继续处理同一数据库中尚未认领的 `queued` 任务�
 | `UNSAFE_BACKUP_PERMISSIONS` | 拒绝访问；在可信 POSIX 文件系统中恢复当前用户所有权及 `0700` / `0600` 后再校验。符号链接不接受。 |
 | `ARCHIVE_MISMATCH` / `INVALID_DUMP_FORMAT` | 拒绝恢复；使用另一个已知完整备份，不能手改 manifest 当作修复。 |
 | `INCOMPATIBLE_CHECKOUT` / `UNSUPPORTED_SCHEMA` | 找到备份对应的源码和受支持迁移；不要自动升级归档。 |
+| `INVALID_RECOVERY_REPORT` | 恢复计数缺失或异常。保持应用停止，检查新库中的授权、会话和任务状态。 |
 | `TARGET_ALREADY_EXISTS` | 已有目标没有被改动。使用另外一个明确的新库名；不要为重试而直接删掉未知库。 |
 | `PG_COMMAND_FAILED` / `PG_COMMAND_TIMEOUT` / `PG_DIAGNOSTIC_OUTPUT` | 检查本机连接、角色权限、PG16 工具、磁盘和容器状态。不要把原始数据库错误全文上传到公共日志。 |
 | 恢复失败且 `targetRetained=true` | 新库保留供检查，不能启动应用；下次重试使用另一个新库名。没有自动 DROP。 |
@@ -171,11 +175,11 @@ python3 scripts/backup_restore_smoke.py \
   --output /tmp/loreatlas-backup-drill-compose-unique
 ```
 
-演练直接应用真实迁移 SQL，使用明确标记的合成 Flyway history 和合成账户／任务，目录来源与作品取自已有种子；它不替代应用实际启动时的 Flyway 验证。它先备份，再在源库模拟注销和任务完成，再恢复新库，比较所有保留表以及运行事件前缀。故障分支实际运行 `pg_restore`，验证损坏归档被拒绝、已有目标未改、新失败目标保留，以及非法活动事件导致整个恢复清理事务回滚。
+演练直接应用真实迁移 SQL，使用明确标记的合成 Flyway history 和合成账户／任务，目录来源与作品取自已有种子；它不替代应用实际启动时的 Flyway 验证。文档授权只关联单独创建的合成作品、版本和修订。演练在备份后模拟源库注销、任务完成和撤销公开授权。恢复到新库后，检查公开授权和另一条指定账户授权都已撤销，`documentGrantsRevoked=2`，原已撤销的所有者授权时间不变，同时比较保留表和运行事件前缀。故障分支实际运行 `pg_restore`，验证损坏归档被拒绝、已有目标未改、新失败目标保留，以及非法活动事件导致整个恢复清理事务回滚。
 
 演练创建并验证新的私有目录后，成功、失败和用户中断均会尝试写入本次 `report.json`，不会写入已有目录。成功报告记录检查名称、数量、归档哈希和测试范围。失败报告保留错误码及可用的阶段、工具和退出码，不含测试库名。若文件写入失败，查看 stdout 的脱敏 JSON。**演练目录只允许上传 `report.json`，不能上传整个目录。** `inspection.json` 中的随机库名仅供本机检查。`modelCallsMadeByTool=0` 表示这些脚本没有模型调用路径；是否存在应用级重复执行，需要另外的 worker / HTTP 验收。
 
-本轮开发环境已执行 PostgreSQL 16.15 原生客户端的 13 项真实数据库演练及备份 CLI 单元测试。Docker / Compose 执行结果须以实际 CI 或本机运行报告为准，不能用 native 结果替代。应用层验收由 `scripts/verify-stack.py` 的恢复检查单独记录。
+此前 PostgreSQL 16.15 原生客户端的 13 项演练记录不含 V6 授权隔离。新增检查后，分别核对本轮 native 与 Compose 的 `report.json`，确认 `all_restored_document_grants_revoked_without_rewriting_history` 通过。应用层验收由 `scripts/verify-stack.py` 的恢复检查单独记录。
 
 ## 8. 明确未覆盖的运维能力
 

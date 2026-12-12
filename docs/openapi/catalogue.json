@@ -3,7 +3,7 @@
   "info": {
     "title": "LoreAtlas Catalogue and Accounts API",
     "version": "0.7.0",
-    "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness and a bibliographic graph. Metadata only. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."
+    "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness a bibliographic graph and scoped access summaries. No document content. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."
   },
   "servers": [
     {
@@ -912,6 +912,149 @@
           }
         },
         "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/works/{id}/access": {
+      "get": {
+        "operationId": "visibleDocumentAccess",
+        "summary": "List readable document revisions",
+        "responses": {
+          "200": {
+            "description": "Successful result",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentAccessList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, parameter types or invalid M1/M2 request.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "WORK_NOT_FOUND. The catalogue work does not exist.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "ACCESS_CAPACITY_EXCEEDED. More than 100 visible revisions.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal failure; use requestId for correlation.",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Server generated correlation ID"
+              },
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "SessionCookie": []
+          }
+        ],
+        "description": "Empty for metadata-only works. Optional session cookie adds private and account grants. No credentials, evidence, files or destinations are disclosed. Every use needs reauthorization.",
         "parameters": [
           {
             "name": "id",
@@ -8977,6 +9120,66 @@
           "sources"
         ],
         "additionalProperties": false
+      },
+      "DocumentAccess": {
+        "type": "object",
+        "properties": {
+          "workId": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+          },
+          "editionId": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "read",
+                "host",
+                "sync",
+                "ocr",
+                "translate",
+                "sendExternal",
+                "embed",
+                "context",
+                "export"
+              ]
+            },
+            "maxItems": 9,
+            "minItems": 1,
+            "uniqueItems": true,
+            "contains": {
+              "const": "read"
+            }
+          }
+        },
+        "required": [
+          "workId",
+          "editionId",
+          "revisionId",
+          "uses"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentAccessList": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/DocumentAccess"
+        },
+        "maxItems": 100,
+        "uniqueItems": true
       },
       "Stats": {
         "type": "object",

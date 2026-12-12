@@ -132,6 +132,11 @@ def document():
         "limits": obj({"maxWorks": graph_limit, "maxEntities": {"const": 80}, "maxEdges": {"const": 200}}),
         "nodes": array(ref("GraphNode"), 120, 1), "edges": array(ref("GraphEdge"), 200),
         "sources": array(ref("Source"), 2000)})
+    document_uses = enum("read", "host", "sync", "ocr", "translate", "sendExternal", "embed", "context", "export")
+    schemas["DocumentAccess"] = obj({"workId": identifier, "editionId": identifier,
+        "revisionId": string(format="uuid", pattern="^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"),
+        "uses": {**array(document_uses, 9, 1, unique=True), "contains": {"const": "read"}}})
+    schemas["DocumentAccessList"] = array(ref("DocumentAccess"), 100, unique=True)
     schemas["Stats"] = obj({"totalWorks": integer(), "categoryCounts": obj({c: integer() for c in category["enum"]}),
         "verifiedChineseEditions": integer(), "readableWorks": integer(), "reviewedRelations": integer(),
         "datasetVersion": string()})
@@ -269,7 +274,7 @@ def document():
 
     doc = {"openapi": "3.1.0", "info": {"title": "LoreAtlas Catalogue and Accounts API",
         "version": json.loads((ROOT / "package.json").read_text())["version"],
-        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness and a bibliographic graph. Metadata only. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
+        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness a bibliographic graph and scoped access summaries. No document content. Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
         "servers": [{"url": "http://localhost:18080", "description": "Local Java API"},
                     {"url": "http://localhost:3000", "description": "Same-origin frontend proxy"}],
         "security": [], "paths": {}, "components": {"schemas": schemas, "securitySchemes": {
@@ -351,6 +356,13 @@ def document():
                     param("chineseOnly", {"type": "boolean", "default": False}), *pagination(100, 100000)])
     work_id = param("id", identifier, "path", True)
     operation(base + "/works/{id}", "get", "workDetail", "Read a work and linked sources", ref("WorkDetail"), parameters=[work_id], errors=(404,))
+    operation(base + "/works/{id}/access", "get", "visibleDocumentAccess", "List readable document revisions",
+        ref("DocumentAccessList"), parameters=[work_id], security=[{}, *session_security], errors=(404, 413),
+        description="Empty for metadata-only works. Optional session cookie adds private and account grants. "
+            "No credentials, evidence, files or destinations are disclosed. Every use needs reauthorization.")
+    access_responses = doc["paths"][base + "/works/{id}/access"]["get"]["responses"]
+    access_responses["404"]["description"] = "WORK_NOT_FOUND. The catalogue work does not exist."
+    access_responses["413"]["description"] = "ACCESS_CAPACITY_EXCEEDED. More than 100 visible revisions."
     operation(base + "/entities", "get", "findEntities", "Read bounded characters and factions", obj({"items": array(ref("Entity"), 500)}),
               parameters=[param("q", string(200)), param("category", category)])
     operation(base + "/sources", "get", "sources", "Read registered metadata source records", obj({"items": array(ref("Source"))}))

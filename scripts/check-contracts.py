@@ -53,6 +53,21 @@ def check_metadata_contract(seed):
     print("PASS legacy WorkInput and source permission counterexamples")
 
 
+def check_document_access():
+    validator = validator_for("catalogue", "#/components/schemas/DocumentAccessList")
+    valid = {"workId": "work-a", "editionId": "edition-a",
+             "revisionId": "01234567-1234-4567-89ab-0123456789ab", "uses": ["read", "translate"]}
+    if not all(validator.is_valid(payload) for payload in ([], [valid])):
+        raise RuntimeError("Document access must support empty and visible revision lists")
+    for invalid in ({"uses": ["translate"]}, {"uses": ["read", "read"]}, {"uses": ["read", "metadata"]},
+                    {"revisionId": "not-a-uuid"}, {"owner": "private"}, {"evidenceRef": "private"}):
+        if validator.is_valid([{**valid, **invalid}]):
+            raise RuntimeError("Document access contract allowed missing read, duplicate uses or private data")
+    if validator.is_valid([{**valid, "revisionId": f"01234567-1234-4567-89ab-{n:012d}"} for n in range(101)]):
+        raise RuntimeError("Document access list exceeded its declared bound")
+    print("PASS bounded document access, mandatory read and closed response fields")
+
+
 def main():
     spec = importlib.util.spec_from_file_location("export_openapi", ROOT / "scripts/export-openapi.py")
     exporter = importlib.util.module_from_spec(spec)
@@ -86,6 +101,7 @@ def main():
     print(f"PASS Java route coverage ({len(actual)} operations) and the complete seed dataset")
     check_metadata_contract(seed)
     check_graph_contract()
+    check_document_access()
     schema = documents["agent.json"]["paths"]["/v1/recommendations"]["post"]["responses"]["422"]["content"]["application/json"]["schema"]
     if not schema.get("$ref", "").endswith("/ErrorEnvelope"):
         raise RuntimeError("FastAPI 422 documentation does not describe the real error envelope")

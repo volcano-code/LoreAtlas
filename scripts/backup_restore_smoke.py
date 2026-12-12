@@ -47,6 +47,32 @@ def private_json(path, value):
         target.write((json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode())
 
 
+def document_fixture(statements, account_id, evidence, now):
+    # Keep every grant on a synthetic revision, separate from the real metadata seed.
+    digest = hashlib.sha256(b"synthetic recovery document").hexdigest()
+    work_id, edition_id = "synthetic-recovery-work", "synthetic-recovery-edition"
+    statements.append(insert("works", {"id": work_id, "title": "Synthetic recovery work",
+        "chinese_title_status": "none", "category": "fantasy", "author": "Synthetic",
+        "kind": "novel", "intro": "Synthetic recovery fixture", "intro_status": "bibliographic",
+        "verified_chinese": False, "site_readable": False, "content_hash": digest}))
+    statements.append(insert("editions", {"id": edition_id, "work_id": work_id, "language": "en",
+        "title": "Synthetic recovery edition", "verification": "unverified", "access": "unavailable"}))
+    grant_ids = {}
+    for scope, revoked_at in (("PUBLIC", None), ("ACCOUNT", None), ("OWNER", "2026-02-01T00:00:00Z")):
+        revision_id, grant_id = str(uuid.uuid4()), str(uuid.uuid4())
+        grant_ids[scope] = grant_id
+        statements.append(insert("document_revisions", {"id": revision_id, "work_id": work_id,
+            "edition_id": edition_id, "edition_language": "en", "edition_isbn": None,
+            "edition_title": "Synthetic recovery edition", "edition_publisher": None, "edition_translator": None,
+            "owner_account_id": account_id if scope == "OWNER" else None,
+            "content_sha256": hashlib.sha256((digest + scope).encode()).hexdigest(), "created_at": now}))
+        statements.append(insert("document_grants", {"id": grant_id, "revision_id": revision_id, "scope": scope,
+            "account_id": account_id if scope == "ACCOUNT" else None, "evidence_ref": evidence,
+            "destination": None, "granted_at": now, "expires_at": "2100-01-01T00:00:00Z", "revoked_at": revoked_at}))
+        statements.append(insert("document_grant_uses", {"grant_id": grant_id, "use_name": "read"}))
+    return grant_ids["PUBLIC"]
+
+
 def fixture(pg, database):
     statements = ["BEGIN;", """CREATE TABLE public.flyway_schema_history (
         installed_rank INTEGER PRIMARY KEY, version VARCHAR(50), description VARCHAR(200) NOT NULL,
@@ -90,6 +116,7 @@ def fixture(pg, database):
     statements.append(insert("accounts", {"id": account_id, "username": "drill_" + secrets.token_hex(8),
         "display_name": "Synthetic recovery account", "password_hash": password_hash,
         "shelf_revision": 1, "created_at": now}))
+    public_grant = document_fixture(statements, account_id, secret_marker, now)
     sessions = []
     for _ in range(2):
         token = secrets.token_urlsafe(32)
@@ -139,7 +166,8 @@ def fixture(pg, database):
                 "event_type": event_type, "data_json": data, "created_at": now}))
     statements.append("COMMIT;")
     pg.query(database, "\n".join(statements), stage="load_fixture")
-    return {"runIds": run_ids, "sessions": sessions, "secrets": [password, password_hash, secret_marker, *sessions]}
+    return {"runIds": run_ids, "sessions": sessions, "publicGrant": public_grant,
+            "secrets": [password, password_hash, secret_marker, *sessions]}
 
 
 def snapshot(pg, database):
@@ -194,8 +222,15 @@ def clone_bundle(source, target, replacement=None, update_digest=False):
 def assert_recovered(before, after):
     require(set(before) == set(after), "RECOVERY_TABLE_SET_CHANGED")
     for table in before:
-        if table not in {"account_sessions", "recommendation_runs", "recommendation_run_events"}:
+        if table not in {"account_sessions", "recommendation_runs", "recommendation_run_events", "document_grants"}:
             require(before[table] == after[table], "PRESERVED_DATA_CHANGED")
+    grants = {row["id"]: row for row in after["document_grants"]}
+    require(set(grants) == {row["id"] for row in before["document_grants"]}, "GRANT_HISTORY_CHANGED")
+    for original in before["document_grants"]:
+        current = grants[original["id"]]
+        require(current["revoked_at"] is not None, "RESTORED_GRANT_SURVIVED")
+        expected = original if original["revoked_at"] is not None else dict(original, revoked_at=current["revoked_at"])
+        require(current == expected, "GRANT_HISTORY_CHANGED")
     require(after["account_sessions"] == [], "RESTORED_SESSION_SURVIVED")
     runs = {row["id"]: row for row in after["recommendation_runs"]}
     require(all(row["worker_id"] is None and row["claim_deadline"] is None for row in runs.values()), "RESTORED_CLAIM_SURVIVED")
@@ -249,18 +284,25 @@ def drill(args):
         checks.append("manifest_excludes_private_fixture_values")
         queued = state["runIds"]["queued"]
         pg.query(names["src"], "BEGIN; DELETE FROM public.account_sessions WHERE token_hash=" + literal(state["sessions"][0]) + ";"
+            + "UPDATE public.document_grants SET revoked_at=CURRENT_TIMESTAMP WHERE id=" + literal(state["publicGrant"]) + ";"
             + "UPDATE public.recommendation_runs SET status='succeeded',finished_at=CURRENT_TIMESTAMP,last_sequence=2,result_json='{}' WHERE id=" + literal(queued) + ";"
             + "INSERT INTO public.recommendation_run_events SELECT id,2,'terminal','{\"status\":\"succeeded\"}',finished_at FROM public.recommendation_runs WHERE id=" + literal(queued) + "; COMMIT;",
             stage="advance_source")
         advanced_source = snapshot(pg, names["src"])
         require(len(advanced_source["account_sessions"]) == 1 and next(row for row in advanced_source["recommendation_runs"] if row["id"] == queued)["status"] == "succeeded", "SOURCE_TIME_DIFFERENCE_NOT_ESTABLISHED")
+        require(any(row["id"] == state["publicGrant"] and row["revoked_at"] is None
+                    for row in before["document_grants"]) and
+                any(row["id"] == state["publicGrant"] and row["revoked_at"] is not None
+                    for row in advanced_source["document_grants"]), "SOURCE_REVOCATION_NOT_ESTABLISHED")
         checks.append("source_logout_and_completion_after_backup")
         restored = invoke(["restore-to-new", "--backup", str(bundle), "--database", names["dst"], *common], "restored")
         require({key: restored[key] for key in ("sessionsRevoked", "activeRunsInterrupted", "claimsCleared")} == {
             "sessionsRevoked": 2, "activeRunsInterrupted": 2, "claimsCleared": 2}, "RESTORE_COUNTERS_MISMATCH")
+        require(restored.get("documentGrantsRevoked") == 2, "RESTORE_GRANT_COUNTER_MISMATCH")
         after = snapshot(pg, names["dst"])
         assert_recovered(before, after)
-        checks += ["all_restored_sessions_revoked", "active_runs_interrupted_once_without_replayable_queue",
+        checks += ["all_restored_document_grants_revoked_without_rewriting_history",
+            "all_restored_sessions_revoked", "active_runs_interrupted_once_without_replayable_queue",
             "all_claims_cleared_including_cancelled_run", "terminal_results_and_event_prefixes_preserved",
             "accounts_shelves_plans_catalogue_permissions_and_reviews_preserved"]
         require(snapshot(pg, names["src"]) == advanced_source, "SOURCE_CHANGED_DURING_RESTORE")
@@ -296,6 +338,7 @@ def drill(args):
         checks.append("invalid_event_history_rolls_back_entire_quarantine")
     report = {"schemaVersion": 1, "status": "passed", "checksPassed": len(checks), "checks": checks,
         "transport": args.transport, "postgresMajor": 16, "archiveSha256": backed_up["archiveSha256"],
+        "documentGrantsRevoked": restored["documentGrantsRevoked"],
         "syntheticDataOnly": True, "applicationStarted": False, "modelCallsMadeByTool": 0,
         "replayVerification": "The recovered database contains no queued/running runs; no application worker was started by this DB-layer drill.",
         "fixtureSchemaSetup": "Real migration SQL applied directly with synthetic Flyway history; Flyway engine and application HTTP behavior require separate acceptance tests.",

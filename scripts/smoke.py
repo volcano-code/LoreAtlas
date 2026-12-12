@@ -78,6 +78,13 @@ def main():
         assert all(not s["permissions"]["llmContext"] for s in detail["sources"])
         return {"sourceCount": len(detail["sources"])}
 
+    def document_access():
+        path = "/api/v1/works/"
+        assert call(args.api, path + "horus-rising/access") == []
+        assert call(args.api, path + "missing-work/access", expected=404)["error"]["code"] == "WORK_NOT_FOUND"
+        assert call(args.api, path + "Bad/access", expected=400)["error"]["code"] == "INVALID_REQUEST"
+        return {"metadataOnly": True, "visibleRevisions": 0}
+
     def bibliographic_graph():
         path = "/api/v1/graph?entity=horus-lupercal"
         defaults = call(args.api, path)
@@ -146,7 +153,7 @@ def main():
     for name, function in [
         ("service_health", health), ("four_category_isolation", categories),
         ("verified_chinese_editions", chinese_versions), ("alias_and_source_traceability", sources_and_aliases),
-        ("bibliographic_graph", bibliographic_graph), ("constrained_recommendation", constrained_recommendation),
+        ("document_access", document_access), ("bibliographic_graph", bibliographic_graph), ("constrained_recommendation", constrained_recommendation),
         ("no_silent_constraint_relaxation", strict_empty_and_conflict), ("error_contracts", status_codes),
     ]:
         check(name, function)

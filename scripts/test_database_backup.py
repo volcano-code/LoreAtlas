@@ -22,6 +22,8 @@ def schema():
 class FakePostgres:
     def __init__(self, *, exists=False, restore_error=False):
         self.exists, self.restore_error, self.operations = exists, restore_error, []
+        self.quarantine = {"sessionsRevoked": 1, "activeRunsInterrupted": 2, "claimsCleared": 2,
+                           "documentGrantsRevoked": 3}
 
     def check_tools(self):
         self.operations.append(("tools",))
@@ -33,7 +35,7 @@ class FakePostgres:
         if sql.startswith("CREATE DATABASE") or sql.startswith("REVOKE"):
             return b""
         if sql == db.QUARANTINE_SQL:
-            return json.dumps({"sessionsRevoked": 1, "activeRunsInterrupted": 2, "claimsCleared": 2}).encode()
+            return json.dumps(self.quarantine).encode()
         return json.dumps(schema()).encode()
 
     def run(self, tool, arguments, **kwargs):
@@ -182,8 +184,47 @@ class DatabaseBackupTest(unittest.TestCase):
         result = db.restore_to_new(pg, self.saved(), "new_recovery")
         self.assertEqual(result["status"], "restored")
         self.assertEqual(result["activeRunsInterrupted"], 2)
+        self.assertEqual(result["documentGrantsRevoked"], 3)
+        self.assertEqual([x[1] for x in pg.operations if x[0] == "query" and x[2] == db.QUARANTINE_SQL],
+                         ["new_recovery"])
         self.assertFalse(result["applicationStarted"] or result["automaticReplayEnabled"])
-        self.assertEqual(sum(x[0] == "query" and x[2] == db.QUARANTINE_SQL for x in pg.operations), 1)
+
+    def test_document_tables_are_required_before_backup_or_quarantine(self):
+        for table in ("document_revisions", "document_grants", "document_grant_uses"):
+            with self.subTest(table=table):
+                self.assertIn(table, db.REQUIRED_TABLES)
+                missing = schema()
+                missing["tablesPresent"][db.REQUIRED_TABLES.index(table)] = False
+                pg = FakePostgres()
+                with patch.object(pg, "query", return_value=json.dumps(missing).encode()):
+                    self.expect_code("UNSUPPORTED_SCHEMA", db.schema_observation, pg, "fixture")
+
+    def test_missing_or_invalid_grant_count_cannot_report_a_clean_restore(self):
+        target = self.saved()
+        for value in (None, -1, True, "2"):
+            with self.subTest(value=value):
+                pg = FakePostgres()
+                if value is None:
+                    del pg.quarantine["documentGrantsRevoked"]
+                else:
+                    pg.quarantine["documentGrantsRevoked"] = value
+                error = self.expect_code("INVALID_RECOVERY_REPORT", db.restore_to_new, pg, target, "new_recovery")
+                self.assertTrue(error.facts["targetRetained"])
+                self.assertFalse(error.facts["applicationStarted"])
+
+    def test_drill_detects_revived_grants_or_changed_revocation_history(self):
+        live = {"id": "live", "revoked_at": None, "scope": "PUBLIC"}
+        revoked = {"id": "past", "revoked_at": "2025-04-12", "scope": "ACCOUNT"}
+        before = {"document_grants": [live, revoked], "account_sessions": [],
+                  "recommendation_runs": [], "recommendation_run_events": []}
+        quarantined = {**live, "revoked_at": "2026-01-20"}
+        def restored(*rows):
+            return {**before, "document_grants": list(rows)}
+        smoke.assert_recovered(before, restored(revoked, quarantined))
+        self.expect_code("RESTORED_GRANT_SURVIVED", smoke.assert_recovered, before, restored(live, revoked))
+        for rows in ((quarantined, {**revoked, "revoked_at": "2026-01-20"}),
+                     ({**quarantined, "scope": "OWNER"}, revoked), (quarantined,)):
+            self.expect_code("GRANT_HISTORY_CHANGED", smoke.assert_recovered, before, restored(*rows))
 
     def test_password_is_replaced_with_temporary_private_passfile(self):
         with patch.dict(os.environ, {"PGPASSWORD": "unit:pass\\word", "LOREATLAS_ADMIN_TOKEN": "unit-admin"}):
