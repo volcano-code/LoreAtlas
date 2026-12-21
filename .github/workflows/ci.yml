@@ -45,6 +45,22 @@ jobs:
         if: matrix.database == 'h2'
         working-directory: apps/api
         run: mvn -B verify
+      - uses: astral-sh/setup-uv@v6
+        if: matrix.database == 'h2'
+        with:
+          version: "0.12.23"
+          python-version: "3.12"
+      - name: Translate 10,000 synthetic paragraphs with simulated receipts
+        if: matrix.database == 'h2'
+        working-directory: apps/agent
+        run: uv run --frozen python ../../scripts/translation-smoke.py | tee "$RUNNER_TEMP/translation-smoke.json"
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.database == 'h2'
+        with:
+          name: simulated-translation
+          path: ${{ runner.temp }}/translation-smoke.json
+          if-no-files-found: ignore
       - name: PostgreSQL integration tests
         if: matrix.database == 'postgres'
         working-directory: apps/api

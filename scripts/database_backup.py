@@ -32,7 +32,11 @@ REQUIRED_TABLES = ("accounts", "account_sessions", "bookshelf_items", "reading_p
                    "recommendation_runs", "recommendation_run_events", "recommendation_dispatch_lock",
                    "document_revisions", "document_grants", "document_grant_uses",
                    "document_uploads", "document_upload_parts", "reading_states", "reading_mutations", "document_purges",
-                   "glossary_versions")
+                   "glossary_versions",
+                   "usage_ledger", "translation_quotes", "translation_jobs",
+                   "translation_segments", "translation_events", "translation_attempts",
+                   "translation_cache", "translation_alignments", "translation_revisions",
+                   "translation_reviews", "glossary_imports")
 
 
 class BackupError(Exception):
@@ -323,7 +327,9 @@ SET LOCAL search_path=pg_catalog,pg_temp;
 SET LOCAL lock_timeout='5s';
 SET LOCAL statement_timeout='30s';
 LOCK TABLE public.account_sessions,public.recommendation_runs,public.recommendation_run_events,
- public.document_grants,public.document_uploads,public.document_upload_parts IN ACCESS EXCLUSIVE MODE;
+ public.document_grants,public.document_uploads,public.document_upload_parts,
+ public.translation_quotes,public.translation_jobs,public.translation_attempts,
+ public.translation_events IN ACCESS EXCLUSIVE MODE;
 CREATE TEMP TABLE loreatlas_restore_active ON COMMIT DROP AS
  SELECT id FROM public.recommendation_runs WHERE status IN ('queued','running');
 CREATE TEMP TABLE loreatlas_restore_counts ON COMMIT DROP AS SELECT
@@ -336,7 +342,36 @@ CREATE TEMP TABLE loreatlas_restore_counts ON COMMIT DROP AS SELECT
 UPDATE public.document_grants SET revoked_at=CURRENT_TIMESTAMP WHERE revoked_at IS NULL;
 -- Uncommitted uploads have no grant to revoke. Never restore a publishable draft.
 DELETE FROM public.document_uploads WHERE revision_id IS NULL;
+-- A quote may already have been spent after the snapshot. Never authorize another dispatch with it.
+DELETE FROM public.translation_quotes;
+-- A sent request can have completed on the source. Keep its ledger hold for receipt reconciliation.
+UPDATE public.translation_attempts SET state='uncertain' WHERE state='sent';
+UPDATE public.translation_jobs SET claim_id=NULL,lease_until=NULL WHERE claim_id IS NOT NULL OR lease_until IS NOT NULL;
+WITH pending AS (
+ SELECT DISTINCT job_id FROM public.translation_attempts WHERE state='uncertain'
+), transitions AS (
+ SELECT j.id,p.job_id IS NOT NULL AS unconfirmed
+ FROM public.translation_jobs j LEFT JOIN pending p ON j.id=p.job_id
+ WHERE j.status IN ('queued','running')
+    OR (p.job_id IS NOT NULL AND j.status NOT IN ('cancelled','review_required'))
+), changed AS (
+ UPDATE public.translation_jobs j
+ SET status=CASE WHEN t.unconfirmed THEN 'review_required' ELSE 'interrupted' END,
+     reason=CASE WHEN t.unconfirmed THEN 'UNCONFIRMED' ELSE 'BACKUP_RESTORED' END,
+     failed_ordinal=j.completed,version=j.version+1
+ FROM transitions t WHERE t.id=j.id
+ RETURNING j.id,j.version,j.status,j.completed
+)
+INSERT INTO public.translation_events(job_id,version,status,completed)
+ SELECT id,version,status,completed FROM changed;
 DO $$ BEGIN
+ IF EXISTS (SELECT 1 FROM public.translation_quotes)
+    OR EXISTS (SELECT 1 FROM public.translation_jobs
+               WHERE status IN ('queued','running') OR claim_id IS NOT NULL OR lease_until IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM public.translation_attempts a JOIN public.translation_jobs j ON j.id=a.job_id
+               WHERE a.state='sent' OR (a.state='uncertain' AND j.status NOT IN ('review_required','cancelled'))) THEN
+   RAISE EXCEPTION 'Incomplete translation quarantine';
+ END IF;
  IF EXISTS (SELECT 1 FROM public.document_uploads WHERE revision_id IS NULL)
     OR EXISTS (SELECT 1 FROM public.document_upload_parts p
                LEFT JOIN public.document_uploads u ON u.id=p.upload_id WHERE u.id IS NULL) THEN

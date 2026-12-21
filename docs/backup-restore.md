@@ -95,9 +95,10 @@ python3 scripts/database_backup.py restore-to-new \
 
 1. 离线校验备份和当前迁移文件，确认目标不存在，再用 `template0` 创建新库。
 2. 撤销该数据库授予 `PUBLIC` 的 `CONNECT`，然后用 `pg_restore --single-transaction --exit-on-error --no-owner --no-privileges` 恢复；不使用 `--clean` / `--create`。
-3. 核对归档中的迁移记录和必需表。源库备份和新库恢复都要求 V6 的 `document_revisions`、`document_grants` 和 `document_grant_uses` 三张表齐全，另要求 V7 的 `document_uploads`、`document_upload_parts` 和 V8 的 `reading_states`、`reading_mutations`。V9 还要求 `document_purges`，V10 要求 `glossary_versions`，恢复包含已发布术语快照和账户选择。演练对比加密状态、写入回执与已完成的清理回执，恢复后旧授权隔离同样阻断读取及重放。
+3. 核对归档中的迁移记录和必需表。源库备份和新库恢复都要求 V6 的 `document_revisions`、`document_grants` 和 `document_grant_uses` 三张表齐全，另要求 V7 的 `document_uploads`、`document_upload_parts` 和 V8 的 `reading_states`、`reading_mutations`。V9 还要求 `document_purges`，V10 要求 `glossary_versions`，恢复包含已发布术语快照和账户选择。V11 至 V15 还要求账本、报价、任务、分段、事件、尝试、缓存、对齐、修订、审查记录与私人词表导入表。演练对比加密状态、写入回执与已完成的清理回执，恢复后旧授权隔离同样阻断读取及重放。
 4. 在同一清理事务内锁定上传、分片、授权、会话、运行和事件表，删除未完成的上传并级联清理分片，撤销全部未撤销的文档授权，并检查没有漏项。校验活动任务事件序列，删除全部旧会话，中断活动任务并追加唯一终态事件，释放所有 worker claim。
-5. 返回聚合结果。脚本不启动 API / Agent / Web，不调用模型，不改部署配置。
+5. 清除未消费报价和翻译租约。将排队中、执行中的翻译标为中断。无法确定是否已发送的批次转入待核对，已取消的任务保持取消。保留历史、缓存和用量账本，不自动重发。
+6. 返回聚合结果。脚本不启动 API / Agent / Web，不调用模型，不改部署配置。
 
 `PUBLIC CONNECT` 撤销不等于隔离所有角色：创建库的 owner 和超级用户仍可能连接。应用必须保持停止，且不要提前把应用或其他 worker 指向新库。归档恢复事务与业务清理事务是两个事务；清理失败时新库会保留归档状态，此时不能启动应用。
 

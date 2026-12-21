@@ -256,7 +256,8 @@ def document():
     binding = {"workId": identifier, "editionId": identifier}
     evidence = string(128, 1, pattern="^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
     start = {**upload, "consent": {"const": True}}
-    schemas["DocumentImport"] = {"oneOf": [obj(start), obj({**start, **binding}),
+    schemas["DocumentImport"] = {"oneOf": [obj({**start, "allowTranslate": boolean}, list(start)),
+        obj({**start, **binding, "allowTranslate": boolean}, [*start, *binding]),
         obj({**start, **binding, "evidenceRef": evidence, "expiresAt": timestamp, "allowExport": {"const": True}})]}
     schemas["DocumentUpload"] = obj({**upload, "uploadId": uuid, "partSize": {"const": 1048576},
         "received": array(integer(0, 99), 100, unique=True), "revisionId": nullable(uuid),
@@ -313,7 +314,7 @@ def document():
 
     doc = {"openapi": "3.1.0", "info": {"title": "LoreAtlas Catalogue and Accounts API",
         "version": json.loads((ROOT / "package.json").read_text())["version"],
-        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness, M8 bibliographic graph and scoped access summaries, M9 private and licensed file imports (docs/document-import.md). Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
+        "description": "M1 catalogue, M2 accounts, M3 evidence-backed corrections, M4 atomic retrieval, M5 source-backed reading plans, M6 durable recommendation runs with committed SSE replay, M7 bounded dependency readiness, M8 bibliographic graph and scoped access summaries, M9 private and licensed file imports, M10 local translation and M11 private bilingual review (docs/translation.md). Cross-field rules are defined in docs/graph-contract.md, docs/run-contract.md, docs/reading-plan-contract.md, docs/retrieval-contract.md, docs/review-contract.md, docs/account-contract.md and docs/local-deployment.md."},
         "servers": [{"url": "http://localhost:18080", "description": "Local Java API"},
                     {"url": "http://localhost:3000", "description": "Same-origin frontend proxy"}],
         "security": [], "paths": {}, "components": {"schemas": schemas, "securitySchemes": {
@@ -424,7 +425,7 @@ def document():
     operation(imports, "post", "startDocumentImport", "Start or resume an encrypted import",
         ref("DocumentUpload"), body=ref("DocumentImport"), security=file_mutation, body_limit=8192,
         parameters=[file_origin], errors=(*file_errors, 415),
-        description="TXT up to 5 MiB, EPUB 30 MiB, PDF 100 MiB. Personal uploads require consent. "
+        description="TXT up to 5 MiB, EPUB 30 MiB, PDF 100 MiB. Personal uploads require consent. Only personal imports may explicitly opt into local translation. "
             "Administrator uploads additionally require an edition, traceable evidence, future expiry and public export rights.")
     operation(imports, "get", "listDocumentImports", "List owned imports or available public editions",
         obj({"items": array(ref("DocumentUpload"), 50)}), parameters=[param("workId", identifier), pinned_read],
@@ -470,6 +471,113 @@ def document():
         errors=(401, 403, 404, 413, 415, 422, 503), body_limit=65536,
         description="UTF-16 offsets within each block. Conflicts have no winning translation. Does not send text to a model.")
     opt_in = {"consent": {"const": True}}
+    # Private versions contain reader-supplied terms with no attributed public source.
+    schemas["PersonalGlossaryTerm"] = obj({**schemas["GlossaryTerm"]["properties"],
+        "sourceIds": array(identifier, 16, unique=True)})
+    schemas["GlossarySnapshot"]["properties"]["terms"] = array(ref("PersonalGlossaryTerm"), 256, 1)
+    operation(base + "/me/glossaries", "get", "personalGlossaryVersions", "List personal glossary versions",
+        obj({"versions": array(identifier, 256)}), security=session_security, parameters=[pinned_read], errors=(401, 403))
+    operation(base + "/me/glossaries/import", "post", "importGlossary", "Preview or save a private CSV glossary",
+        obj({"version": nullable(identifier), "added": integer(), "changed": integer(), "unchanged": integer(),
+             "conflicts": array(string(120), 256)}), security=mutation_security, parameters=[origin],
+        body=obj({"baseVersion": identifier, "csv": string(65536, 1), "dryRun": boolean}), body_limit=65536,
+        errors=(401, 403, 404, 409, 413, 415, 503), description="Header original,translation,universe. Conflicts block import.")
+    editorial_path = base + "/me/translations/{id}"
+    editorial_segment = editorial_path + "/segments/{ordinal}"
+    ordinal_param = param("ordinal", integer(), "path", True)
+    edit_errors = (401, 403, 404, 409, 413, 415, 503)
+    schemas["TranslationFinding"] = obj({"code": string(), "severity": enum("warning","error"),
+        "message": string(), "reason": nullable(string(500))})
+    editorial = {"editVersion": integer(), "locked": boolean, "reviewed": boolean,
+        "note": nullable(string(2000)), "candidate": nullable(string()), "findings": array(ref("TranslationFinding")),
+        "alignmentVersion": integer(), "sourceIds": array(integer(),32), "targetIds": array(integer(),32)}
+    operation(editorial_segment + "/revise", "post", "reviseTranslation", "Append a revision at the expected version",
+        obj({"version": integer()}), security=mutation_security, parameters=[upload_id, ordinal_param, origin],
+        body=obj({"action": enum("edit","lock","unlock","restore","accept","reject","note","dismiss","review"),
+            "baseVersion": integer(), "text": string(12000), "restoreVersion": integer(), "code": string()},
+            ["action","baseVersion"]), body_limit=65536, errors=edit_errors)
+    operation(editorial_segment + "/history", "get", "translationHistory", "Read revision history, newest first",
+        obj({"items": array(obj({"version": integer(), "action": string(), "text": string(),
+            "note": nullable(string(2000)), "locked": boolean, "reviewed": boolean,
+            "createdAt": nullable(timestamp), "glossaryVersion": identifier}),50), "total": integer()}),
+        security=session_security, parameters=[upload_id, ordinal_param, pinned_read, *pagination(50,10000)],
+        errors=(401,403,404,409,413,503))
+    operation(editorial_path + "/alignment", "post", "saveAlignment", "Save or reset an ordered paragraph mapping",
+        obj({"alignmentId": uuid, "version": integer()}), security=mutation_security, parameters=[upload_id,origin],
+        body=obj({"expectedVersion": integer(), "sourceIds": array(integer(),32,1,True),
+            "targetIds": array(integer(),32,0,True), "reset": boolean},["expectedVersion","sourceIds","targetIds"]),
+        body_limit=65536, errors=edit_errors)
+    operation(editorial_path + "/impact", "post", "translationImpact", "Find translated and locked glossary ranges",
+        obj({"ordinals": array(integer()), "lockedOrdinals": array(integer())}), security=mutation_security,
+        parameters=[upload_id,origin], body=obj({"glossaryVersion": identifier, "termIds": array(identifier,64,0,True)}),
+        body_limit=65536, errors=edit_errors)
+    operation(editorial_path + "/export", "get", "exportTranslation", "Export permission-checked reader files",
+        obj({"filename": string(), "content": string(), "mediaType": string()}), security=session_security,
+        parameters=[upload_id,pinned_read,param("format",enum("translation","bilingual","glossary","notes"),"query",True)],
+        errors=(401,403,404,409,413,503))
+
+    translation = base + "/me/translations"
+    local = {"model": string(200, 1), "provider": {"const": "ollama"}, "tariffVersion": identifier}
+    scope = enum("selection", "chapter", "book")
+    fee = {"currency": {"const": "CNY"}, "maxCost": string(), "estimatedTokens": integer()}
+    translation_info = {**local, "revisionId": uuid, "scope": scope, "glossaryVersion": identifier}
+    schemas["TranslationQuote"] = obj({**translation_info, **fee, "quoteId": uuid,
+        "segments": integer(1, 200000), "expiresAt": timestamp})
+    schemas["TranslationPlan"] = obj({"revisionId": uuid, "scope": scope, "chapter": integer(),
+        "fromBlock": integer(), "toBlock": integer(), "glossaryVersion": identifier,
+        "parentJobId": uuid, "ordinals": array(integer(), 1000, 1, True)}, ["revisionId", "scope"])
+    metered = {"inputTokens": integer(), "outputTokens": integer(), "cachedTokens": integer()}
+    schemas["TranslationJob"] = obj({"jobId": uuid, "revisionId": uuid, "scope": scope,
+        "model": local["model"], "provider": local["provider"], "glossaryVersion": identifier,
+        "createdAt": timestamp, "status": enum("queued", "running", "succeeded", "paused", "failed",
+            "interrupted", "cancelled", "review_required"), "version": integer(1), "completed": integer(),
+        "total": integer(1), "cacheHits": integer(), "failedOrdinal": nullable(integer()),
+        "reason": nullable(string()), "parentJobId": nullable(uuid), "canExport": boolean,
+        "pendingAttemptId": nullable(uuid),
+        "usage": obj({**fee, **metered, "cost": string()})})
+    segment = {"ordinal": integer(), "chapter": integer(), "block": integer(), "source": nullable(string()),
+               "target": nullable(string()), "termIds": array(identifier, 256)}
+    schemas["TranslationSegment"] = obj({**segment, **editorial}, list(segment))
+    read_errors = (401, 403, 404, 409, 413, 503)
+    job_errors = (*read_errors, 415, 422)
+    job_params = [upload_id, pinned_read]
+    operation(translation + "/capabilities", "get", "translationCapabilities", "Check local engine and permission",
+        obj({**local, "enabled": boolean, "canTranslate": boolean, "canExport": boolean}), security=session_security,
+        parameters=[pinned_read, param("revisionId", uuid, required=True)], errors=read_errors)
+    operation(translation + "/quote", "post", "quoteTranslation", "Estimate a private translation before consent",
+        ref("TranslationQuote"), security=mutation_security, parameters=[origin], body=ref("TranslationPlan"),
+        body_limit=65536, errors=job_errors, description="Book omits indices. Chapter takes chapter. "
+        "Selection takes chapter and inclusive block indices, or parentJobId and ordinals for candidates. "
+        "All indices start at zero. The estimate expires after 15 minutes.")
+    operation(translation, "post", "startTranslation", "Confirm an estimate exactly once", ref("TranslationJob"),
+        body=obj({"quoteId": uuid, **opt_in, "idempotencyKey": uuid}), security=mutation_security,
+        parameters=[origin], body_limit=65536, errors=job_errors)
+    operation(translation, "get", "listTranslations", "List recent authorized jobs", obj({
+        "items": array(ref("TranslationJob"), 100)}), security=session_security, parameters=[pinned_read], errors=read_errors)
+    operation(editorial_path, "get", "translationJob", "Read progress and recorded usage", ref("TranslationJob"),
+        security=session_security, parameters=job_params, errors=read_errors)
+    operation(editorial_path + "/control", "post", "controlTranslation", "Change state at the expected version",
+        ref("TranslationJob"), body=obj({"action": enum("pause", "resume", "cancel", "retry"),
+        "expectedVersion": integer(1)}), security=mutation_security, parameters=[origin, upload_id],
+        body_limit=65536, errors=job_errors)
+    operation(editorial_path + "/chapters", "get", "translationChapters", "Locate the first segment in each chapter",
+        obj({"items": array(obj({"chapter": integer(), "ordinal": integer()}))}), security=session_security,
+        parameters=job_params, errors=read_errors)
+    operation(editorial_path + "/segments", "get", "translationSegments", "Read private parallel text and review cues",
+        obj({"items": array(ref("TranslationSegment"), 50), "total": integer(), "offset": integer(), "limit": integer()}),
+        security=session_security, parameters=[*job_params, *pagination(50, 200000)], errors=read_errors)
+    progress = editorial_path + "/events"
+    operation(progress, "get", "translationEvents", "Replay progress counters or receive the latest snapshot",
+        security=session_security, parameters=[*job_params, param("Last-Event-ID", integer(), "header")],
+        errors=read_errors, description="Finite event-stream response. The progress event ID is the job version. "
+        "After 128 retained versions the server returns the current snapshot. No source or translated text.")
+    doc["paths"][progress]["get"]["responses"]["200"]["content"] = {"text/event-stream": {"schema": string()}}
+    operation(base + "/admin/translation-attempts/{id}/reconcile", "post", "reconcileTranslation",
+        "Record a verified receipt without redispatch", obj({"state": enum("not_sent", "settled")}),
+        security=admin_security, parameters=[upload_id], errors=(401, 404, 409, 413, 415, 503), body_limit=2097152,
+        body=obj({"receiptId": string(64, 1), "notSent": boolean, **metered}, ["receiptId", "notSent"]),
+        description="Provide all three token counts for confirmed delivery and none if confirmed not sent.")
+
     operation(base + "/me/documents/links", "post", "linkReadingState", "Enable synchronization for one revision",
         obj({"revisionId": uuid}), security=mutation_security, parameters=[origin],
         body={"oneOf": [obj({**opt_in, "matchKey": digest}), obj({**opt_in, "revisionId": uuid})]},

@@ -26,7 +26,7 @@ apps/agent/.venv/bin/python scripts/planner-canary.py \
 
 报告区分 local 回环和 external 非回环目标。回环地址本身无法证明网关没有上游，运行者应使用已知的自托管模型。回环 Qwen3 模型标识以 `qwen3:` 开头时使用 `reasoning_effort=none`，避免耗完 128 个输出令牌。每次探测进程只报告本次结果，不保存提示、原始输出、密钥或网关地址。模拟传输成功只标 simulated，realSuccesses 为 0。超时为 timeout，格式或内容失败为 failed。全选通过退出 0，所选均未配置退出 2，其他失败退出 1。
 
-五个小样本只验证协议与极短输入。正式推荐仍使用当前检索和特征排序。文档翻译、问答、索引和外发权限需要单独实现及验收。下文原有两条推荐链路测试仍须独立运行。
+五个小样本只验证协议与极短输入。正式推荐仍使用当前检索和特征排序。文档翻译另走[本机翻译服务](translation.md)。问答、索引和外发权限仍需单独实现及验收。下文原有两条推荐链路测试仍须独立运行。
 
 配置与执行以 [planner.py](../apps/agent/src/loreatlas_agent/planner.py)、[workflow.py](../apps/agent/src/loreatlas_agent/workflow.py) 和 [M4 合同](retrieval-contract.md) 为准。
 

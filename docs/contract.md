@@ -28,6 +28,8 @@ Category IDs: `fantasy`, `aos`, `30k`, `40k`. Source and work IDs are stable low
 
 [Glossary publication and matching](glossary.md) uses immutable releases and scoped personal choices. The [model capability probes](model-planner.md) run only from an explicit server command. Browser readiness never invokes a provider.
 
+[Personal translation](translation.md) requires explicit local translation rights on a hosted document, an authenticated owner and confirmation of a current quote. The separate [loopback translator](private-translation.md) only accepts trusted worker calls. The public Agent and web proxy expose no translation service path. [Bilingual review](translation-review.md) uses versioned alignments, private revisions and scoped exports. A personal machine rendering never changes the catalogue or edition verification record.
+
 ## Catalogue HTTP API
 
 - `GET /api/v1/health`: `{status:"ok", profile:string}`.

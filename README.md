@@ -1,9 +1,12 @@
 # LoreAtlas · 战锤中文阅读档案
 
 战锤非官方阅读图书馆，收录荷鲁斯之乱、战锤 40,000、中古战锤和西格玛时代的书目、人物与派系索引、推荐和阅读路线。
-本分支在 **Milestone 7 / v0.7.0** 的基础上开发 M8、M9 及 M10 初期功能。在已有条件 Agent、阅读计划和持久推荐任务基础上，补齐依赖就绪、启动时队列保护、本机部署诊断和数据库备份恢复。书目图谱沿用现有目录数据和来源，详见[图谱接口与边界](docs/graph-contract.md)。
+本分支在 **Milestone 7 / v0.7.0** 的基础上开发 M8 至 M11 的个人双语译审功能。在已有条件 Agent、阅读计划和持久推荐任务基础上，补齐依赖就绪、启动时队列保护、本机部署诊断和数据库备份恢复。书目图谱沿用现有目录数据和来源，详见[图谱接口与边界](docs/graph-contract.md)。
 
 ## 当前可用
+
+- 在[私有书库](http://localhost:3000/library)明确授权后，可用书库主机上的 Qwen3 按段、按章或整书英译中。支持用量预估、暂停恢复、个人缓存和待核对回执。[任务与费用](docs/translation.md) · [本机模型配置](docs/private-translation.md)
+- 在[翻译记录](http://localhost:3000/translations)打开本人译稿，双语对照、调整对齐、改译锁定、检查专名与数字、按个人词表差异生成候选，并按授权导出。[译审和导出](docs/translation-review.md) · [战锤通用参考 CSV](apps/web/public/warhammer-terms.csv)
 
 - [战锤术语库](http://localhost:3000/glossary)支持按世界、原名和别名查询。首版 24 个人物和派系按世界拆分为 26 条参考记录。[版本、个人选择与文档查词](docs/glossary.md)
 
@@ -50,7 +53,7 @@
 - 推荐页面展示策略、实际规划器、调用次数、执行轨迹、来源依据与排序分数，分数明确不等于置信度。
 - M4 的 30 部语料与 34 个 provisional 查询 / qrels 独立冻结，逐项比较五策略并记录 nDCG／Recall／MRR 与约束违规。首次失败和 held-out 曝光记录保留，M5、M6 复跑作为回归检查。
 - 新增人工标注准备、双人复核、分歧裁决、冻结与评分工具；模板不预填相关性答案，当前尚无真实完成的独立标注或新盲测。
-- Java 61 项、Python 6 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
+- Java 78 项、Python 6 项业务操作的 OpenAPI 文件，包含鉴权、请求响应、字段约束与错误；CI 配置了路由覆盖、文件漂移和实栈 HTTP 响应检查。
 - 本地／真实 PostgreSQL 后端测试、Python 工作流测试、前端检查和浏览器回归脚本。
 
 ## 当前数据与能力范围
@@ -273,7 +276,7 @@ HTTP 检查使用 Python 开发环境中的 JSON Schema 校验器验证真实响
 
 ## OpenAPI
 
-`docs/openapi/catalogue.json` 描述 Java 的 61 项业务操作，包含书目图谱、文档授权摘要、存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 6 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
+`docs/openapi/catalogue.json` 描述 Java 的 78 项业务操作，包含书目图谱、文档授权摘要、存活与依赖就绪；`docs/openapi/agent.json` 由实际 FastAPI 应用导出 6 项业务操作，包含就绪检查与 NDJSON 推荐执行流。两份规范的版本均为 `0.7.0`。
 可直接导入支持 OpenAPI 的客户端工具。生成与核对方法见 [docs/api-contracts.md](docs/api-contracts.md)。
 Java 文件当前随源码分发，未新增在线 Swagger UI；Python 仍提供自身的 `/openapi.json`。
 
@@ -285,6 +288,8 @@ Java 文件当前随源码分发，未新增在线 Swagger UI；Python 仍提供
 代码许可证不授予战锤名称、作品、译文、商标或来源页面的使用权。
 
 ## 下一里程碑
+
+S12 计划推进个人编辑角色、审核留痕和授权管理。双语试用还需要获许可的真实长文本与独立双语评审。短样本和模拟整书回归无法代表整本小说的翻译质量。
 
 首先按 [本机部署指南](docs/local-deployment.md) 完成真实 Docker 构建、同版本就绪和浏览器验收，将本机结果加入部署证据；当前源码包可以直接用于这一步。
 

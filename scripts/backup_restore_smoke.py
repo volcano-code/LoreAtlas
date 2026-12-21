@@ -91,7 +91,62 @@ def document_fixture(statements, account_id, evidence, now):
             "encrypted_manifest": secrets.token_hex(20) if committed else None}))
         statements.append(insert("document_upload_parts", {"upload_id": upload_id, "part_number": 0,
             "part_sha256": part_hash, "encrypted_bytes": secrets.token_hex(20)}))
+    translation_fixture(statements, account_id, private_revision_id, now)
     return grant_ids["PUBLIC"]
+
+
+def translation_fixture(statements, account_id, revision_id, now):
+    # No model calls or real private material. Opaque fixture bytes must round-trip exactly.
+    def identifier():
+        return str(uuid.uuid4())
+
+    private = "personal-" + identifier()
+    statements.append(insert("glossary_versions", {"version_id": private, "owner_account_id": account_id,
+        "base_version": "warhammer-1", "payload": "import-" + secrets.token_hex(32)}))
+    statements.append(insert("glossary_imports", {"version_id": private, "encrypted_terms": secrets.token_hex(32)}))
+    context = {"account_id": account_id, "revision_id": revision_id, "model": "fixture",
+               "tariff_version": "synthetic", "estimated_tokens": 100}
+    statements.append(insert("translation_quotes", {**context, "id": identifier(),
+        "plan_json": {"scope": "book"}, "expires_at": "2100-01-01T00:00:00Z"}))
+    for status, attempt, claimed in (
+            ("queued", None, False), ("running", None, True), ("running", "sent", True),
+            ("paused", "sent", True), ("paused", None, False), ("cancelled", "sent", True),
+            ("review_required", "uncertain", False), ("failed", "not_sent", False),
+            ("succeeded", "settled", False)):
+        job = identifier()
+        done = status == "succeeded"
+        fields = {"status": status, "version": 1, "completed": int(done)}
+        statements.append(insert("translation_jobs", {**context, **fields, "id": job,
+            "quote_id": identifier(), "request_key": identifier(), "scope": "chapter", "total": 1,
+            "glossary_version": private, "claim_id": identifier() if claimed else None,
+            "lease_until": "2100-01-01T00:00:00Z" if claimed else None, "created_at": now}))
+        statements.append(insert("translation_events", {"job_id": job, **fields}))
+        segment = {"job_id": job, "ordinal": 0}
+        statements.append(insert("translation_segments", {**segment, "chapter": 0, "block_index": 0,
+            "source_text": secrets.token_hex(32) if attempt else None,
+            "target_text": secrets.token_hex(32) if done else None}))
+        if not attempt:
+            continue
+        request = identifier()
+        state = {"settled": "settled", "not_sent": "released"}.get(attempt, "held")
+        statements.append(insert("usage_ledger", {"attempt_id": request, "job_id": job, "account_id": account_id,
+            "day_utc": "2026-01-01", "state": state, "provider": "synthetic", "model": context["model"],
+            "currency": "CNY", "tariff_version": context["tariff_version"], "input_rate": 0,
+            "output_rate": 0, "cache_rate": 0, "max_cost": 0, "input_tokens": 65 if done else 0,
+            "output_tokens": 28 if done else 0}))
+        statements.append(insert("translation_attempts", {"id": request, "job_id": job, "state": attempt,
+            "first_ordinal": 0, "batch_size": 1, "fingerprint": secrets.token_hex(32),
+            "receipt_id": request if done else None}))
+        if done:
+            statements.append(insert("translation_cache", {"account_id": account_id, "revision_id": revision_id,
+                "fingerprint": secrets.token_hex(32), "translated": secrets.token_hex(32)}))
+            statements.append(insert("translation_alignments", {"job_id": job, "version": 1,
+                "alignment_id": identifier(), "first_source": 0, "last_source": 0, "first_target": 0,
+                "last_target": 0, "first_affected": 0, "last_affected": 0, "active": True, "is_reset": False}))
+            statements.append(insert("translation_revisions", {**segment, "version": 1,
+                "encrypted_state": secrets.token_hex(32)}))
+            statements.append(insert("translation_reviews", {**segment, "version": 1, "code": "number",
+                "encrypted_reason": secrets.token_hex(32)}))
 
 
 def fixture(pg, database):
@@ -240,10 +295,45 @@ def clone_bundle(source, target, replacement=None, update_digest=False):
     private_json(target / backup.MANIFEST_NAME, manifest)
 
 
+def assert_translation_quarantine(before, after):
+    require(before["translation_quotes"] and not after["translation_quotes"], "RESTORED_QUOTE_SURVIVED")
+    attempts = {a["id"]: a for a in after["translation_attempts"]}
+    require(len(attempts) == len(before["translation_attempts"]), "TRANSLATION_ATTEMPTS_CHANGED")
+    pending = set()
+    for attempt in before["translation_attempts"]:
+        expected = dict(attempt, state="uncertain") if attempt["state"] == "sent" else attempt
+        require(attempts.get(attempt["id"]) == expected, "TRANSLATION_DISPATCH_STATE_INCORRECT")
+        if expected["state"] == "uncertain":
+            pending.add(attempt["job_id"])
+    jobs = {job["id"]: job for job in after["translation_jobs"]}
+    require(len(jobs) == len(before["translation_jobs"]), "TRANSLATION_JOB_SET_CHANGED")
+    events = list(before["translation_events"])
+    for job in before["translation_jobs"]:
+        expected = dict(job, claim_id=None, lease_until=None)
+        if job["id"] in pending and job["status"] not in {"cancelled", "review_required"}:
+            expected.update(status="review_required", reason="UNCONFIRMED")
+        elif job["status"] in {"queued", "running"}:
+            expected.update(status="interrupted", reason="BACKUP_RESTORED")
+        if expected["status"] != job["status"]:
+            expected.update(version=job["version"] + 1, failed_ordinal=job["completed"])
+            events.append({"job_id": job["id"], "version": expected["version"],
+                           "status": expected["status"], "completed": job["completed"]})
+        require(jobs.get(job["id"]) == expected, "RESTORED_TRANSLATION_STATE_INCORRECT")
+
+    def cursor(event):
+        return event["job_id"], event["version"]
+
+    require(sorted(after["translation_events"], key=cursor) == sorted(events, key=cursor),
+            "TRANSLATION_EVENT_HISTORY_CHANGED")
+
+
 def assert_recovered(before, after):
     require(set(before) == set(after), "RECOVERY_TABLE_SET_CHANGED")
+    if "translation_jobs" in before:
+        assert_translation_quarantine(before, after)
     for table in before:
         if table not in {"account_sessions", "recommendation_runs", "recommendation_run_events", "document_grants",
+                          "translation_quotes", "translation_jobs", "translation_events", "translation_attempts",
                           "document_uploads", "document_upload_parts"}:
             require(before[table] == after[table], "PRESERVED_DATA_CHANGED")
     retained = [row for row in before["document_uploads"] if row["revision_id"] is not None]
@@ -329,6 +419,9 @@ def drill(args):
         after = snapshot(pg, names["dst"])
         assert_recovered(before, after)
         checks += ["pending_uploads_purged_and_published_bytes_preserved",
+            "translation_quotes_removed_claims_cleared_and_jobs_not_replayable",
+            "unconfirmed_translation_attempts_quarantined_without_changing_ledger_or_reviving_cancellations",
+            "completed_translations_events_reviews_and_private_glossaries_preserved",
             "all_restored_document_grants_revoked_without_rewriting_history",
             "all_restored_sessions_revoked", "active_runs_interrupted_once_without_replayable_queue",
             "all_claims_cleared_including_cancelled_run", "terminal_results_and_event_prefixes_preserved",
@@ -369,7 +462,7 @@ def drill(args):
         "pendingUploadsRemoved": restored["pendingUploadsRemoved"],
         "documentGrantsRevoked": restored["documentGrantsRevoked"],
         "syntheticDataOnly": True, "applicationStarted": False, "modelCallsMadeByTool": 0,
-        "replayVerification": "The recovered database contains no queued/running runs; no application worker was started by this DB-layer drill.",
+        "replayVerification": "The recovered database contains no queued/running recommendations or translations and no pending quotes. This drill did not start an application worker.",
         "fixtureSchemaSetup": "Real migration SQL applied directly with synthetic Flyway history; Flyway engine and application HTTP behavior require separate acceptance tests.",
         "databasesCreated": 4, "databasesAutomaticallyDropped": 0,
         "retainedInspection": "inspection.json contains generated test database names, no credentials."}
