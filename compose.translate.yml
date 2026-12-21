@@ -1,0 +1,30 @@
+# Opt-in Linux host-only worker. This file is independent of the default compose project.
+name: loreatlas-translation
+services:
+  translation:
+    build:
+      context: ./apps/agent
+    network_mode: host
+    command:
+      - uvicorn
+      - loreatlas_agent.private_api:app
+      - --host
+      - 127.0.0.1
+      - --port
+      - "18088"
+      - --no-access-log
+    healthcheck:
+      disable: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      LOREATLAS_TRANSLATION_SECRET: "${LOREATLAS_TRANSLATION_SECRET:?Set a random shared service secret}"
+      LOREATLAS_TRANSLATE_ENABLED: "true"
+      LOREATLAS_TRANSLATE_ALLOW_LOCAL_HTTP: "true"
+      LOREATLAS_TRANSLATE_BASE_URL: http://127.0.0.1:11434/v1
+      LOREATLAS_TRANSLATE_MODEL: qwen3:8b-q4_K_M
+      LOREATLAS_TRANSLATE_API_KEY: local-only
+      LOREATLAS_TRANSLATE_TIMEOUT_SECONDS: "30"
