@@ -7,6 +7,7 @@ import { useApi } from "@/lib/use-api";
 import { CATEGORIES, categoryInfo, safeExternalUrl } from "@/lib/catalogue";
 import type { CategoryId, Source } from "@/lib/types";
 import { WorldMark } from "./art";
+import { GlossaryEditor } from "./glossary-editor";
 import styles from "./glossary.module.css";
 
 type Term = {id:string; original:string; translation:string; aliases:string[]; faction:string|null;
@@ -31,6 +32,7 @@ export function Glossary() {
       <h1>战锤术语库</h1>
       <p>查找人物与派系的原名、参考译名和别名。跨世界出现的词条分别列出，方便核对出处。</p>
     </header>
+    <GlossaryEditor />
     <div className={styles.tools}>
       <input aria-label="查找术语" type="search" maxLength={120} value={query}
         onChange={e=>setQuery(e.target.value)} placeholder="搜索荷鲁斯、Horus、卢佩卡尔…"/>

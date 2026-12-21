@@ -3,7 +3,7 @@ import { withRequestDeadline } from "./request-deadline.ts";
 export type Access = { csrfToken: string } | { token: string } | { workId: string };
 export class DocumentSessionChanged extends Error {}
 type Publish = { title: string; consent: boolean; workId?: string; editionId?: string;
-  evidenceRef?: string; expiresAt?: string; allowExport?: boolean };
+  evidenceRef?: string; expiresAt?: string; allowExport?: boolean; allowTranslate?: boolean };
 const limits = { txt: 5, epub: 30, pdf: 100 };
 const unit = 1024 * 1024;
 type Format = keyof typeof limits;

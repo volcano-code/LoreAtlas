@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { checkPermit, PermissionLost, readChapter, type Chapter } from "@/lib/library-api";
 import { toggleAnchor, type Position } from "@/lib/reader-position";
 import { compareAnchors, type Anchor } from "@/lib/reader-anchor";
+import { TranslationLauncher } from "./translation-launcher";
 import { ReadingSync } from "./reading-sync";
 import { Icon } from "./icon";
 import ui from "./local-reader.module.css";
@@ -150,6 +151,8 @@ export function ChapterReader({revisionId,workId,title,token,close}:Props) {
             <option value="" disabled>{bookmarks.length ? bookmarks.length+" 处书签":"暂无书签"}</option>
             {bookmarks.map((m,i)=><option key={i} value={i}>第 {m.spineIndex+1} {unit}{pdf?"":" · 第 "+(m.blockId+1)+" 段"}</option>)}
           </select>
+          {loaded && selected?.privateCopy && token && <TranslationLauncher key={index}
+            {...{revisionId,token,title,index,pdf,paragraphs}} block={anchor.blockId} total={selected.total} />}
           {page.privateCopy && <div className={styles.sync} inert={!loaded}>
             <ReadingSync pdf={pdf} revisionId={revisionId} position={position} apply={apply} valid={valid}/>
           </div>}

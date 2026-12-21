@@ -125,6 +125,7 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
       const settings = {
         title: resume?.title ?? value("title"), consent: data.has("consent"),
         ...(!resume && value("workId") && { workId: value("workId"), editionId: value("editionId") }),
+        ...(!admin && !resume && data.has("allowTranslate") && { allowTranslate: true }),
         ...(!resume && admin && { evidenceRef: value("evidence"), expiresAt: new Date(value("until")).toISOString(),
           allowExport: data.has("allowExport") }),
       };
@@ -167,6 +168,7 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
       {admin ? <button className="text-link inline-button" onClick={clear}>退出管理</button>
         : <div className={styles.links}>
           <Link className="text-link" href={work ? "/works/" + encodeURIComponent(access.workId) : "/shelf"}>{work ? "返回作品" : "我的书架"}</Link>
+          {!work && <Link className="text-link" href="/translations">翻译记录</Link>}
           <Link className="text-link" href="/reader">本机阅读</Link>
         </div>}
     </header>
@@ -201,6 +203,8 @@ function Collection({ access, username, clear, binding }: { binding?: Binding; a
           </details>}
           <label className={styles.consent}><input type="checkbox" name="consent" required />
             {admin ? "我已核验此版本的托管与公开阅读许可。" : "我有权上传此文件，同意本站为本人保存原件，供我阅读和取回。"}</label>
+          {!admin && !resume && <label className={styles.consent}><input type="checkbox" name="allowTranslate" />
+            我有翻译权限，允许本机模型翻译此文件（可选）。逐章阅读时另行确认范围，原文仅送至书库主机上的模型。</label>}
           {admin && <label className={styles.consent}><input type="checkbox" name="allowExport" required />
             我已确认许可允许公开提供完整原件。</label>}
           <div className={styles.actions}>
