@@ -28,7 +28,7 @@ public class DocumentImportService {
     private static final Map<String,Integer> LIMITS = Map.of("txt",5, "epub",30, "pdf",100);
     private static final String COLUMNS = """
             SELECT id,owner_account_id,format,byte_length,content_sha256,work_id,edition_id,edition_identity,
-                   evidence_ref,grant_expires_at,expires_at,revision_id,encrypted_title
+                   evidence_ref,grant_expires_at,expires_at,revision_id,encrypted_title,allow_translate
             FROM document_uploads
             """;
     private final JdbcTemplate jdbc;
@@ -44,7 +44,7 @@ public class DocumentImportService {
     }
 
     public record Request(String title, String format, long byteLength, String sha256, boolean consent,
-                          String workId, String editionId, String evidenceRef, OffsetDateTime expiresAt, Boolean allowExport) {
+                          String workId, String editionId, String evidenceRef, OffsetDateTime expiresAt, Boolean allowExport, Boolean allowTranslate) {
         @Override public String toString() { return "Request[redacted]"; }
     }
 
@@ -57,7 +57,7 @@ public class DocumentImportService {
     record Part(byte[] bytes, String sha256) {}
     private record Row(String id, String owner, String format, int length, String digest, String work, String edition,
                        String identity, String evidence, OffsetDateTime until, OffsetDateTime expiry,
-                       String revision, byte[] title) {
+                       String revision, byte[] title,boolean translate) {
         int count() { return (length + PART_SIZE - 1) / PART_SIZE; }
         int size(int n) {
             if (n < 0 || n >= count()) throw ApiException.invalid("Invalid part number");
@@ -76,7 +76,7 @@ public class DocumentImportService {
                 rs.getInt("byte_length"), rs.getString("content_sha256"), rs.getString("work_id"),
                 rs.getString("edition_id"), rs.getString("edition_identity"), rs.getString("evidence_ref"),
                 rs.getObject("grant_expires_at", OffsetDateTime.class), rs.getObject("expires_at", OffsetDateTime.class),
-                rs.getString("revision_id"), rs.getBytes("encrypted_title"));
+                rs.getString("revision_id"), rs.getBytes("encrypted_title"),rs.getBoolean("allow_translate"));
     }
 
     Upload create(String owner, Request request) {
@@ -95,7 +95,7 @@ public class DocumentImportService {
         for (Row row : existing) {
             reserved += row.length;
             if (!row.digest.equals(request.sha256)) continue;
-            if (row.length != request.byteLength || !row.format.equals(request.format)
+            if (row.translate!=Boolean.TRUE.equals(request.allowTranslate) || row.length != request.byteLength || !row.format.equals(request.format)
                     || !Objects.equals(row.work, request.workId) || !Objects.equals(row.edition, request.editionId)
                     || (owner == null && (!row.evidence.equals(request.evidenceRef)
                     || !row.until.isEqual(request.expiresAt.truncatedTo(ChronoUnit.MICROS)))))
@@ -113,14 +113,14 @@ public class DocumentImportService {
         var until = owner == null ? request.expiresAt.truncatedTo(ChronoUnit.MICROS) : now.plusYears(100);
         Row initial = new Row(id, owner, request.format, (int) request.byteLength, request.sha256, request.workId,
                 request.editionId, identity, owner == null ? request.evidenceRef : "owner-consent:" + id,
-                until, until.isBefore(now.plusDays(1)) ? until : now.plusDays(1), null, null);
+                until, until.isBefore(now.plusDays(1)) ? until : now.plusDays(1), null, null, Boolean.TRUE.equals(request.allowTranslate));
         jdbc.update("""
                 INSERT INTO document_uploads(id,owner_account_id,encrypted_title,format,byte_length,content_sha256,
-                    work_id,edition_id,edition_identity,evidence_ref,grant_expires_at,created_at,expires_at)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    work_id,edition_id,edition_identity,evidence_ref,grant_expires_at,created_at,expires_at,allow_translate)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """, id, owner, cipher.encrypt(request.title.strip().getBytes(UTF_8), initial.context("title")),
                 initial.format, initial.length, initial.digest, initial.work, initial.edition, identity,
-                initial.evidence, until, now, initial.expiry);
+                initial.evidence, until, now, initial.expiry,initial.translate);
         return summary(find(owner, id));
     }
 
@@ -132,7 +132,7 @@ public class DocumentImportService {
             throw ApiException.invalid("Invalid document metadata or missing consent");
         if (r.byteLength > LIMITS.get(r.format) * PART_SIZE) throw DocumentInspector.limit();
         if (owner == null) {
-            if (r.workId == null || r.evidenceRef == null || !r.evidenceRef.matches("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
+            if (r.allowTranslate!=null || r.workId == null || r.evidenceRef == null || !r.evidenceRef.matches("[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
                     || r.expiresAt == null || !r.expiresAt.isAfter(now) || !Boolean.TRUE.equals(r.allowExport))
                 throw ApiException.invalid("Public imports require edition, evidence, expiry and export authorization");
         } else if (r.evidenceRef != null || r.expiresAt != null || r.allowExport != null) {
@@ -249,7 +249,7 @@ public class DocumentImportService {
         }
         if (!row.expiry.isAfter(now()) || !row.until.isAfter(now())) throw missing();
         var grant = new Grant(owner == null ? Scope.PUBLIC : Scope.OWNER, null,
-                Set.of(READ, HOST, EXPORT), row.evidence, null, row.until);
+                row.translate && owner!=null ? Set.of(READ, HOST, EXPORT, TRANSLATE) : Set.of(READ, HOST, EXPORT), row.evidence, null, row.until);
         var registered = grants.register(row.work, row.edition, owner, row.digest, List.of(grant));
         jdbc.update("UPDATE document_uploads SET revision_id=?,encrypted_manifest=?,expires_at=NULL WHERE id=?",
                 registered.revisionId(), cipher.encrypt(manifest.getBytes(UTF_8), row.context("manifest:" + registered.revisionId())), id);
@@ -314,6 +314,15 @@ public class DocumentImportService {
         var part=load(row,n);
         requireAccess(row);
         return part;
+    }
+
+    // Caller enforces live read, host and translate grants; export is independent.
+    byte[] translationManifest(String revision) {
+        var rows=jdbc.query(COLUMNS+" WHERE revision_id=?",this::row,revision);
+        if (rows.isEmpty()) throw DocumentLifecycleService.unavailable();
+        var row=rows.getFirst();
+        var manifest=jdbc.queryForObject("SELECT encrypted_manifest FROM document_uploads WHERE id=?",byte[].class,row.id);
+        return cipher.decrypt(manifest,row.context("manifest:"+revision));
     }
 
     byte[] readingManifest(String actor, String revision) {
