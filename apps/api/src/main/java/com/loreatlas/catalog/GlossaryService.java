@@ -1,5 +1,7 @@
 package com.loreatlas.catalog;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.*;
@@ -25,8 +27,10 @@ public class GlossaryService {
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final DocumentContentService documents;
+    private final DocumentCipher cipher;
 
-    public GlossaryService(JdbcTemplate db, ObjectMapper json, DocumentContentService documents) {
+    public GlossaryService(JdbcTemplate db, ObjectMapper json, DocumentContentService documents,DocumentCipher cipher) {
+        this.cipher=cipher;
         this.db=db;
         this.json=json;
         this.documents=documents;
@@ -53,16 +57,22 @@ public class GlossaryService {
     public Snapshot read(String actor,String version) {
         check(slug(version));
         var snapshots=db.query("""
-            SELECT g.base_version,g.payload,base.payload AS parent
+            SELECT g.base_version,g.payload,base.payload AS parent,i.encrypted_terms
             FROM glossary_versions g LEFT JOIN glossary_versions base ON base.version_id=g.base_version
+            LEFT JOIN glossary_imports i ON i.version_id=g.version_id
             WHERE g.version_id=? AND (g.owner_account_id IS NULL OR g.owner_account_id=?)
             """,(rs,n)->{
                 String base=rs.getString("base_version");
                 try {
+                    var encrypted=rs.getBytes("encrypted_terms");
+                    if (encrypted!=null) {
+                        byte[] bytes=cipher.decrypt(encrypted,"personal-v1:"+actor+":"+version);
+                        return json.readValue(bytes,Snapshot.class);
+                    }
                     var terms=List.of(json.readValue(rs.getString(base==null?"payload":"parent"),Term[].class));
                     List<String> choices=base==null ? List.of() : List.of(json.readValue(rs.getString("payload"),String[].class));
                     return new Snapshot(version,base,terms,choices);
-                } catch (JsonProcessingException e) { throw new IllegalStateException("Invalid stored glossary"); }
+                } catch (IOException e) { throw new IllegalStateException("Invalid stored glossary"); }
             },version,actor);
         if (snapshots.isEmpty()) throw new ApiException(404,"GLOSSARY_NOT_FOUND","Glossary unavailable");
         return snapshots.getFirst();
@@ -103,10 +113,13 @@ public class GlossaryService {
     public Snapshot prefer(String actor, Preference input) {
         check(actor!=null && input.preferredIds!=null && !input.preferredIds.isEmpty() && input.preferredIds.size()<=64
                 && input.preferredIds.stream().allMatch(GlossaryService::slug));
-        var base=read(null,input.baseVersion);
+        var base=read(actor,input.baseVersion);
         var ordered=new TreeSet<>(input.preferredIds);
         check(ordered.size()==input.preferredIds.size()
                 && base.terms.stream().map(Term::id).toList().containsAll(ordered));
+        if (base.preferredIds.equals(List.copyOf(ordered))) return base;
+        if (base.baseVersion!=null)
+            return saveImport(actor,base,base.terms,List.copyOf(ordered));
         String payload=encode(ordered);
         db.queryForObject("SELECT id FROM accounts WHERE id=? FOR UPDATE",String.class,actor);
         var existing=db.queryForList("""
@@ -119,6 +132,26 @@ public class GlossaryService {
         db.update("INSERT INTO glossary_versions(version_id,owner_account_id,base_version,payload) VALUES(?,?,?,?)",
                 id,actor,input.baseVersion,payload);
         return read(actor,id);
+    }
+
+    @Transactional
+    Snapshot saveImport(String actor,Snapshot base,List<Term> terms,List<String> preferred) {
+        String root=base.baseVersion==null ? base.version : base.baseVersion;
+        String payload="import-"+AccountService.digest(encode(List.of(actor,root,terms,preferred)));
+        db.queryForObject("SELECT id FROM accounts WHERE id=? FOR UPDATE",String.class,actor);
+        var existing=db.queryForList("""
+                SELECT version_id FROM glossary_versions WHERE owner_account_id=? AND base_version=? AND payload=?
+                """,String.class,actor,root,payload);
+        if (!existing.isEmpty()) return read(actor,existing.getFirst());
+        if (db.queryForObject("SELECT COUNT(*) FROM glossary_versions WHERE owner_account_id=?",Integer.class,actor)>=256)
+            throw new ApiException(409,"GLOSSARY_LIMIT","Personal glossary limit reached");
+        String id="personal-"+UUID.randomUUID();
+        var snapshot=new Snapshot(id,root,terms,preferred);
+        byte[] encrypted=cipher.encrypt(encode(snapshot).getBytes(StandardCharsets.UTF_8),"personal-v1:"+actor+":"+id);
+        db.update("INSERT INTO glossary_versions(version_id,owner_account_id,base_version,payload) VALUES(?,?,?,?)",
+                id,actor,root,payload);
+        db.update("INSERT INTO glossary_imports(version_id,encrypted_terms) VALUES(?,?)",id,encrypted);
+        return snapshot;
     }
 
     public List<TermMatch> resolveTerms(String actor,String revisionId,List<SourceId> sourceIds,String glossaryVersion) {

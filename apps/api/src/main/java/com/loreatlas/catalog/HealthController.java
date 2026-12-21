@@ -52,6 +52,18 @@ public class HealthController {
               (SELECT encrypted_state FROM reading_states WHERE 1=0),
               (SELECT request_hash FROM reading_mutations WHERE 1=0),
               (SELECT purge_id FROM document_purges WHERE 1=0),
+              (SELECT allow_translate FROM document_uploads WHERE 1=0),
+              (SELECT cost FROM usage_ledger WHERE 1=0),
+              (SELECT plan_json FROM translation_quotes WHERE 1=0),
+              (SELECT lease_until FROM translation_jobs WHERE 1=0),
+              (SELECT target_text FROM translation_segments WHERE 1=0),
+              (SELECT version FROM translation_events WHERE 1=0),
+              (SELECT fingerprint FROM translation_attempts WHERE 1=0),
+              (SELECT translated FROM translation_cache WHERE 1=0),
+              (SELECT version FROM translation_alignments WHERE 1=0),
+              (SELECT version FROM translation_revisions WHERE 1=0),
+              (SELECT code FROM translation_reviews WHERE 1=0),
+              (SELECT version_id FROM glossary_imports WHERE 1=0),
               (SELECT success FROM flyway_schema_history WHERE 1=0)
             FROM catalogue_lock c
             CROSS JOIN auth_rate_lock a

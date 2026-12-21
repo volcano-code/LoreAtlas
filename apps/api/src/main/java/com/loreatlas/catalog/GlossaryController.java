@@ -11,8 +11,10 @@ public class GlossaryController {
     private final AccountSecurity accounts;
     private final AdminSecurity admins;
     private final GlossaryService glossaries;
+    private final PersonalGlossaryService personal;
 
-    public GlossaryController(AccountSecurity accounts,AdminSecurity admins,GlossaryService glossaries) {
+    public GlossaryController(AccountSecurity accounts,AdminSecurity admins,GlossaryService glossaries,PersonalGlossaryService personal) {
+        this.personal=personal;
         this.accounts=accounts;
         this.admins=admins;
         this.glossaries=glossaries;
@@ -28,6 +30,17 @@ public class GlossaryController {
     public Snapshot publish(@RequestHeader(value="X-Admin-Token",required=false) String token,@RequestBody Publication body) {
         admins.authorize(token);
         return glossaries.publish(body);
+    }
+
+    @GetMapping("/me/glossaries")
+    public java.util.Map<String,List<String>> versions(HttpServletRequest request) {
+        return java.util.Map.of("versions",personal.versions(accounts.documentRead(request,true).user().id()));
+    }
+
+    @PostMapping(value="/me/glossaries/import",consumes="application/json")
+    public PersonalGlossaryService.Preview importTerms(@RequestBody PersonalGlossaryService.Input input,
+                                                        HttpServletRequest request) {
+        return personal.csv(accounts.mutation(request,true).user().id(),input);
     }
 
     @PostMapping(value="/me/glossaries",consumes="application/json")
